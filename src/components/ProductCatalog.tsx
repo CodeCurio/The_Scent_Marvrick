@@ -36,12 +36,21 @@ export default function ProductCatalog() {
   const middleEasternCount = PRODUCTS.filter((p) => p.category === 'middle-eastern').length
   const frenchNicheCount = PRODUCTS.filter((p) => p.category === 'french-niche').length
 
-  // Auto-scroll loop every 3.5 seconds (pauses when user hovers or touches)
+  // Auto-scroll loop only when section is visible in viewport
   React.useEffect(() => {
     if (isPaused) return
+    let isVisible = false
+
+    const observer = new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting
+    })
+
+    if (scrollContainerRef.current) {
+      observer.observe(scrollContainerRef.current)
+    }
 
     const timer = setInterval(() => {
-      if (scrollContainerRef.current) {
+      if (isVisible && scrollContainerRef.current) {
         const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current
         const maxScroll = scrollWidth - clientWidth - 10
         if (scrollLeft >= maxScroll) {
@@ -50,9 +59,12 @@ export default function ProductCatalog() {
           scrollContainerRef.current.scrollBy({ left: 350, behavior: 'smooth' })
         }
       }
-    }, 3500)
+    }, 3800)
 
-    return () => clearInterval(timer)
+    return () => {
+      observer.disconnect()
+      clearInterval(timer)
+    }
   }, [isPaused, filteredProducts])
 
   const handleScroll = (direction: 'left' | 'right') => {

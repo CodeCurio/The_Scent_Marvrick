@@ -102,16 +102,16 @@ export default function ScentReels() {
     'reel-luxury-women': 1630,
   })
 
-  // ── High Performance Physics Lerp Loop ──
-  // Directly updates DOM transforms for butter-smooth 60/120fps continuous gliding (no React state lag!)
+  // ── High Performance Physics Lerp Loop (Optimized with Viewport Culling & GPU acceleration) ──
   useEffect(() => {
     let targetProgress = 0
     let currentProgress = 0
     let currentActiveIdx = 0
     let animId: number
+    let isVisible = false
 
     const handleScroll = () => {
-      if (!containerRef.current) return
+      if (!containerRef.current || !isVisible) return
       const rect = containerRef.current.getBoundingClientRect()
       const totalScrollable = rect.height - window.innerHeight
       if (totalScrollable <= 0) return
@@ -121,7 +121,12 @@ export default function ScentReels() {
     }
 
     const renderLoop = () => {
-      // Smooth dampening / inertia (lerp factor 0.1 for gentle glide)
+      if (!isVisible) {
+        animId = requestAnimationFrame(renderLoop)
+        return
+      }
+
+      // Smooth dampening / inertia (lerp factor 0.12 for gentle glide)
       currentProgress += (targetProgress - currentProgress) * 0.12
 
       const floatIndex = currentProgress * (totalReels - 1)
@@ -132,7 +137,7 @@ export default function ScentReels() {
         setActiveIndex(roundedIndex)
       }
 
-      // Update 3D card transforms directly via DOM
+      // Update 3D card transforms directly via DOM using GPU hardware compositing
       const isMobile = window.innerWidth < 768
       const stepX = isMobile ? 220 : 330
 
@@ -141,7 +146,7 @@ export default function ScentReels() {
         const delta = idx - floatIndex
         const absDelta = Math.abs(delta)
 
-        // Hide cards that are far away
+        // Hide cards that are far away from view to save GPU cycles
         if (absDelta > (isMobile ? 1.6 : 2.4)) {
           card.style.opacity = '0'
           card.style.pointerEvents = 'none'
@@ -152,7 +157,7 @@ export default function ScentReels() {
         card.style.visibility = 'visible'
         card.style.pointerEvents = absDelta < 0.4 ? 'auto' : 'none'
 
-        // Continuous silky smooth geometry
+        // Continuous silky smooth geometry (Hardware-accelerated 3D)
         const translateX = delta * stepX
         const translateZ = -absDelta * (isMobile ? 90 : 160)
         const rotateY = delta * (isMobile ? -14 : -18)
@@ -160,10 +165,10 @@ export default function ScentReels() {
         const opacity = Math.max(0, 1 - absDelta * (isMobile ? 0.6 : 0.45))
         const zIndex = Math.round(50 - absDelta * 15)
 
-        card.style.transform = `translate(-50%, -50%) translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`
+        card.style.transform = `translate3d(-50%, -50%, 0) translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`
         card.style.opacity = `${opacity}`
         card.style.zIndex = `${zIndex}`
-        card.style.filter = absDelta < 0.2 ? 'none' : `blur(${Math.min(absDelta * 2, 3)}px)`
+        card.style.willChange = 'transform, opacity'
       })
 
       // Update story progress bars
@@ -182,17 +187,33 @@ export default function ScentReels() {
       animId = requestAnimationFrame(renderLoop)
     }
 
+    // Viewport Intersection Observer: Only runs when Reels section is on-screen
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting
+        if (isVisible) {
+          handleScroll()
+        }
+      },
+      { rootMargin: '200px 0px' }
+    )
+
+    if (containerRef.current) {
+      observer.observe(containerRef.current)
+    }
+
     window.addEventListener('scroll', handleScroll, { passive: true })
     handleScroll()
     animId = requestAnimationFrame(renderLoop)
 
     return () => {
+      observer.disconnect()
       window.removeEventListener('scroll', handleScroll)
       cancelAnimationFrame(animId)
     }
   }, [totalReels])
 
-  // ── Single-Video Playback Management ──
+  // ── Single-Video Playback Management (Only Active Video Decodes) ──
   useEffect(() => {
     videoRefs.current.forEach((video, idx) => {
       if (!video) return

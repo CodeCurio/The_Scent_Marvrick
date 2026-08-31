@@ -58,6 +58,15 @@ body {
   color: var(--foreground);
   font-family: var(--font-montserrat), 'Montserrat', sans-serif;
   position: relative;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Mobile Touch & GPU Compositing Optimization */
+@media (max-width: 768px) {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 
 /* Typography Hierarchy */

@@ -9,6 +9,7 @@ export default function CustomCursor() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return
+    if (window.matchMedia('(hover: none) and (pointer: coarse)').matches) return
 
     let animId = 0
     let mouseX = -100
