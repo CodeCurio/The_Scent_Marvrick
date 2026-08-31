@@ -35,48 +35,61 @@ export default function Footer() {
       <div className="absolute top-0 right-1/4 w-96 h-96 rounded-full bg-[#C5A059]/5 blur-[120px] pointer-events-none" />
       <div className="absolute bottom-0 left-1/4 w-96 h-96 rounded-full bg-[#C5A059]/5 blur-[120px] pointer-events-none" />
 
-      {/* 1. Top VIP Invitation Banner */}
+      {/* 1. Compact Luxury VIP Invitation Banner */}
       <div className="border-b border-[#C5A059]/15">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 lg:py-16">
-          <div className="rounded-3xl p-8 sm:p-12 bg-gradient-to-r from-[#131318] via-[#16161D] to-[#131318] border border-[#C5A059]/30 relative overflow-hidden shadow-2xl flex flex-col lg:flex-row items-center justify-between gap-8">
-            <div className="max-w-xl text-center lg:text-left space-y-2">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full gold-badge text-[10px] uppercase font-bold tracking-[0.3em]">
-                <Sparkles className="w-3.5 h-3.5 text-[#C5A059]" />
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10">
+          <div className="rounded-2xl sm:rounded-3xl p-4 sm:p-7 lg:p-8 bg-gradient-to-r from-[#121217] via-[#16161D] to-[#121217] border border-[#C5A059]/30 relative overflow-hidden shadow-xl flex flex-col lg:flex-row items-center justify-between gap-4 lg:gap-8">
+            {/* Ambient gold glow */}
+            <div className="absolute top-0 right-0 w-64 h-64 bg-[#C5A059]/10 blur-3xl pointer-events-none" />
+
+            <div className="text-center lg:text-left space-y-1 sm:space-y-1.5 z-10">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full gold-badge text-[9px] uppercase font-black tracking-widest">
+                <Sparkles className="w-3 h-3 text-[#C5A059]" />
                 <span>The Maverick Inner Circle</span>
               </div>
-              <h3 className="font-display text-2xl sm:text-4xl font-extrabold text-[#FAF6ED] tracking-tight">
+              <h3 className="font-display text-base sm:text-2xl lg:text-3xl font-extrabold text-[#FAF6ED] tracking-tight">
                 Unlock Private Fragrance Allocations
               </h3>
-              <p className="text-xs sm:text-sm text-[#B8B2A7] font-normal leading-relaxed">
-                Receive confidential drop notices before limited-run Middle Eastern batches and French niche imports sell out.
+              <p className="text-[11px] sm:text-xs text-[#A8A196] font-normal leading-relaxed max-w-lg">
+                Confidential drop notices before limited-run Middle Eastern batches and French niche imports sell out.
               </p>
             </div>
 
             {/* Newsletter Subscription Form */}
-            <form onSubmit={handleSubscribe} className="w-full max-w-md">
-              <div className="flex flex-col sm:flex-row rounded-2xl overflow-hidden bg-[#0B0B0D] border border-[#C5A059]/40 focus-within:border-[#C5A059] transition-colors p-1.5 gap-2 shadow-inner">
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your VIP email address"
-                  required
-                  className="w-full bg-transparent px-4 py-3 text-xs text-[#FAF6ED] placeholder-[#7A7268] focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="gold-button px-6 py-3 rounded-xl flex items-center justify-center gap-2 text-xs font-extrabold uppercase tracking-wider cursor-pointer shrink-0"
-                >
-                  <span>Join List</span>
-                  <Send className="w-3.5 h-3.5 text-[#0B0B0D]" />
-                </button>
-              </div>
-              {subscribed && (
-                <p className="text-xs text-[#C5A059] flex items-center justify-center lg:justify-start gap-1.5 font-bold mt-2.5 animate-in fade-in duration-200">
-                  <Check className="w-4 h-4" /> You have been registered for VIP allocation access.
-                </p>
-              )}
-            </form>
+            <div className="w-full lg:w-auto z-10 shrink-0">
+              <form onSubmit={handleSubscribe} className="w-full max-w-md mx-auto lg:mx-0">
+                <div className="flex items-center rounded-xl sm:rounded-2xl overflow-hidden bg-[#09090C] border border-[#C5A059]/40 focus-within:border-[#C5A059] transition-colors p-1 gap-1.5 shadow-inner">
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Enter your VIP email"
+                    required
+                    className="w-full bg-transparent px-3 py-1.5 text-xs text-[#FAF6ED] placeholder-[#7A7268] focus:outline-none min-w-0"
+                  />
+                  <button
+                    type="submit"
+                    className="gold-button px-4 py-2 rounded-lg sm:rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-black uppercase tracking-wider cursor-pointer shrink-0 shadow-sm"
+                  >
+                    <span>Join</span>
+                    <Send className="w-3 h-3 text-[#0B0B0D]" />
+                  </button>
+                </div>
+                {subscribed ? (
+                  <p className="text-[10px] sm:text-xs text-[#C5A059] flex items-center justify-center lg:justify-start gap-1 font-bold mt-1.5 animate-in fade-in duration-200">
+                    <Check className="w-3.5 h-3.5 text-[#C5A059]" /> Registered for VIP private allocations!
+                  </p>
+                ) : (
+                  <div className="flex items-center justify-center lg:justify-start gap-3 text-[9px] text-[#7A7268] mt-1.5 font-medium">
+                    <span>🔒 No spam</span>
+                    <span>•</span>
+                    <span>⚡ Early drop access</span>
+                    <span>•</span>
+                    <span>💎 Rare batches</span>
+                  </div>
+                )}
+              </form>
+            </div>
           </div>
         </div>
       </div>

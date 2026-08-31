@@ -1,0 +1,719 @@
+'use client'
+
+import React, { useState, useMemo } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import {
+  Search,
+  SlidersHorizontal,
+  X,
+  Star,
+  ShoppingBag,
+  Check,
+  Sparkles,
+  ArrowUpDown,
+  RotateCcw,
+  Crown,
+  Zap,
+  Flame,
+} from 'lucide-react'
+import { PRODUCTS, Product, formatINR } from '@/data/fragrances'
+import { useCart } from '@/context/CartContext'
+
+const HOUSES = [
+  'Ahmed Al Maghribi',
+  'Afnan',
+  'Rayhaan',
+  'Christian Dior',
+  'Parfums de Marly',
+  'Giorgio Armani',
+  'Paco Rabanne',
+]
+
+const ALL_NOTES = [
+  'Oud',
+  'Vanilla',
+  'Lavender',
+  'Bergamot',
+  'Cinnamon',
+  'Leather',
+  'Rose',
+  'Ambergris',
+  'Cardamom',
+  'Apple',
+  'Patchouli',
+  'Sandalwood',
+]
+
+const SEASONS = [
+  { id: 'winter', label: 'Winter & Cold' },
+  { id: 'summer', label: 'Summer Fresh' },
+  { id: 'autumn', label: 'Autumn Gourmand' },
+  { id: 'spring', label: 'Spring Floral' },
+]
+
+export default function ShopPageContent() {
+  const { addToCart } = useCart()
+
+  // State
+  const [searchQuery, setSearchQuery] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState<'all' | 'middle-eastern' | 'french-niche'>('all')
+  const [selectedHouses, setSelectedHouses] = useState<string[]>([])
+  const [selectedNotes, setSelectedNotes] = useState<string[]>([])
+  const [selectedSeasons, setSelectedSeasons] = useState<string[]>([])
+  const [priceMax, setPriceMax] = useState<number>(30000)
+  const [sortBy, setSortBy] = useState<'featured' | 'price-low' | 'price-high' | 'rating' | 'reviews'>('featured')
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+  const [addedId, setAddedId] = useState<string | null>(null)
+
+  // Filter handlers
+  const toggleHouse = (house: string) => {
+    setSelectedHouses((prev) =>
+      prev.includes(house) ? prev.filter((h) => h !== house) : [...prev, house]
+    )
+  }
+
+  const toggleNote = (note: string) => {
+    setSelectedNotes((prev) =>
+      prev.includes(note) ? prev.filter((n) => n !== note) : [...prev, note]
+    )
+  }
+
+  const toggleSeason = (season: string) => {
+    setSelectedSeasons((prev) =>
+      prev.includes(season) ? prev.filter((s) => s !== season) : [...prev, season]
+    )
+  }
+
+  const clearAllFilters = () => {
+    setSearchQuery('')
+    setSelectedCategory('all')
+    setSelectedHouses([])
+    setSelectedNotes([])
+    setSelectedSeasons([])
+    setPriceMax(30000)
+    setSortBy('featured')
+  }
+
+  const hasActiveFilters =
+    searchQuery !== '' ||
+    selectedCategory !== 'all' ||
+    selectedHouses.length > 0 ||
+    selectedNotes.length > 0 ||
+    selectedSeasons.length > 0 ||
+    priceMax < 30000
+
+  // Filtered & Sorted list
+  const filteredProducts = useMemo(() => {
+    let list = PRODUCTS.filter((product) => {
+      // Search
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase()
+        const matchName = product.name.toLowerCase().includes(q)
+        const matchHouse = product.house.toLowerCase().includes(q)
+        const matchNotes = product.notes.some((n) => n.toLowerCase().includes(q))
+        const matchDesc = product.description.toLowerCase().includes(q)
+        if (!matchName && !matchHouse && !matchNotes && !matchDesc) return false
+      }
+
+      // Category
+      if (selectedCategory !== 'all' && product.category !== selectedCategory) {
+        return false
+      }
+
+      // Houses
+      if (selectedHouses.length > 0 && !selectedHouses.includes(product.house)) {
+        return false
+      }
+
+      // Notes
+      if (selectedNotes.length > 0) {
+        const hasNote = selectedNotes.some((note) =>
+          product.notes.some((pn) => pn.toLowerCase().includes(note.toLowerCase())) ||
+          (product.topNotes && product.topNotes.some((pn) => pn.toLowerCase().includes(note.toLowerCase()))) ||
+          (product.baseNotes && product.baseNotes.some((pn) => pn.toLowerCase().includes(note.toLowerCase())))
+        )
+        if (!hasNote) return false
+      }
+
+      // Season
+      if (selectedSeasons.length > 0 && !selectedSeasons.includes(product.season)) {
+        return false
+      }
+
+      // Price
+      if (product.price > priceMax) {
+        return false
+      }
+
+      return true
+    })
+
+    // Sorting
+    if (sortBy === 'price-low') {
+      list.sort((a, b) => a.price - b.price)
+    } else if (sortBy === 'price-high') {
+      list.sort((a, b) => b.price - a.price)
+    } else if (sortBy === 'rating') {
+      list.sort((a, b) => b.rating - a.rating)
+    } else if (sortBy === 'reviews') {
+      list.sort((a, b) => b.reviewsCount - a.reviewsCount)
+    }
+
+    return list
+  }, [
+    searchQuery,
+    selectedCategory,
+    selectedHouses,
+    selectedNotes,
+    selectedSeasons,
+    priceMax,
+    sortBy,
+  ])
+
+  const handleAdd = (product: Product, e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    addToCart(product, 1)
+    setAddedId(product.id)
+    setTimeout(() => setAddedId(null), 1800)
+  }
+
+  const getBadgeIcon = (badge: string) => {
+    const lower = badge.toLowerCase()
+    if (lower.includes('royal') || lower.includes('grail')) return <Crown className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#C5A059]" />
+    if (lower.includes('beast') || lower.includes('victory')) return <Zap className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#C5A059]" />
+    return <Flame className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#C5A059]" />
+  }
+
+  const middleEasternCount = PRODUCTS.filter((p) => p.category === 'middle-eastern').length
+  const frenchNicheCount = PRODUCTS.filter((p) => p.category === 'french-niche').length
+
+  return (
+    <div className="w-full bg-[#0B0B0D]">
+      {/* ── TOP STICKY TOOLBAR (Optimized for Mobile & Desktop) ── */}
+      <div className="sticky top-[68px] sm:top-[73px] z-30 px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 border-b border-[#C5A059]/20 bg-[#0E0E12]/95 backdrop-blur-md shadow-md space-y-2">
+        <div className="flex items-center justify-between gap-2.5">
+          {/* Mobile Filter Button & Quick Count */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setMobileFiltersOpen(true)}
+              className="lg:hidden px-3 py-1.5 rounded-xl bg-[#16161D] border border-[#C5A059]/40 text-[11px] font-extrabold text-[#FAF6ED] flex items-center gap-1.5 hover:bg-[#C5A059] hover:text-[#0B0B0D] transition-all cursor-pointer shadow-sm shrink-0"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#C5A059]" />
+              <span>Filters</span>
+              {hasActiveFilters && (
+                <span className="w-1.5 h-1.5 rounded-full bg-[#C5A059]" />
+              )}
+            </button>
+
+            <span className="text-[11px] sm:text-xs text-[#A8A196] font-medium whitespace-nowrap">
+              <strong className="text-[#FAF6ED]">{filteredProducts.length}</strong> Bottles
+            </span>
+          </div>
+
+          {/* Search + Sort */}
+          <div className="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
+            <div className="relative flex-1 sm:w-52 max-w-[180px] sm:max-w-none">
+              <Search className="w-3 h-3 text-[#C5A059] absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search..."
+                className="w-full pl-7 pr-6 py-1 rounded-xl bg-[#141419] border border-white/10 text-[11px] text-[#FAF6ED] placeholder:text-[#7A746B] focus:border-[#C5A059] outline-none"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#7A746B] hover:text-[#FAF6ED]"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1 bg-[#141419] border border-white/10 rounded-xl px-2 py-1 shrink-0">
+              <ArrowUpDown className="w-3 h-3 text-[#C5A059]" />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                className="bg-transparent text-[10px] sm:text-xs text-[#FAF6ED] font-bold outline-none cursor-pointer pr-1"
+              >
+                <option value="featured" className="bg-[#141419]">Featured</option>
+                <option value="price-low" className="bg-[#141419]">₹ Low → High</option>
+                <option value="price-high" className="bg-[#141419]">₹ High → Low</option>
+                <option value="rating" className="bg-[#141419]">Top Rated</option>
+                <option value="reviews" className="bg-[#141419]">Popular</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* ── MOBILE HORIZONTAL QUICK CATEGORY PILLS (Instant 1-Tap Category Switch) ── */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+          <button
+            onClick={() => setSelectedCategory('all')}
+            className={`px-3 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
+              selectedCategory === 'all'
+                ? 'gold-button shadow'
+                : 'bg-white/[0.04] text-[#B8B2A7] hover:text-[#FAF6ED]'
+            }`}
+          >
+            All Vault ({PRODUCTS.length})
+          </button>
+          <button
+            onClick={() => setSelectedCategory('middle-eastern')}
+            className={`px-3 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
+              selectedCategory === 'middle-eastern'
+                ? 'gold-button shadow'
+                : 'bg-white/[0.04] text-[#B8B2A7] hover:text-[#FAF6ED]'
+            }`}
+          >
+            Middle Eastern ({middleEasternCount})
+          </button>
+          <button
+            onClick={() => setSelectedCategory('french-niche')}
+            className={`px-3 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
+              selectedCategory === 'french-niche'
+                ? 'gold-button shadow'
+                : 'bg-white/[0.04] text-[#B8B2A7] hover:text-[#FAF6ED]'
+            }`}
+          >
+            French Niche ({frenchNicheCount})
+          </button>
+
+          {hasActiveFilters && (
+            <button
+              onClick={clearAllFilters}
+              className="text-[10px] text-[#C5A059] font-bold underline whitespace-nowrap ml-auto cursor-pointer"
+            >
+              Reset
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* ── MAIN CONTENT WORKSPACE ── */}
+      <div className="max-w-[1700px] mx-auto px-2.5 sm:px-6 lg:px-8 py-4 sm:py-6 flex gap-6 lg:gap-8 items-start">
+        {/* ── DESKTOP FIXED LEFT SIDEBAR (STICKY WITH DATA-LENIS-PREVENT) ── */}
+        <aside
+          data-lenis-prevent
+          className="hidden lg:flex flex-col w-[270px] xl:w-[295px] shrink-0 sticky top-[148px] h-[calc(100vh-170px)] overflow-y-auto no-scrollbar rounded-3xl border border-[#C5A059]/25 bg-[#121217] p-5 space-y-5 shadow-xl select-none"
+        >
+          <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal className="w-4 h-4 text-[#C5A059]" />
+              <h3 className="font-display font-bold text-sm text-[#FAF6ED]">Filter Vault</h3>
+            </div>
+            {hasActiveFilters && (
+              <button
+                onClick={clearAllFilters}
+                className="text-[10px] text-[#C5A059] hover:underline font-extrabold uppercase tracking-wider cursor-pointer"
+              >
+                Clear All
+              </button>
+            )}
+          </div>
+
+          {/* 1. Category */}
+          <div className="space-y-1.5">
+            <label className="text-[9px] uppercase tracking-wider font-black text-[#A8A196] block">
+              Origin &amp; Category
+            </label>
+            <div className="space-y-1 text-xs">
+              {[
+                { id: 'all', label: 'All Fragrances' },
+                { id: 'middle-eastern', label: 'Middle Eastern Oud' },
+                { id: 'french-niche', label: 'French Niche Icons' },
+              ].map((cat) => (
+                <button
+                  key={cat.id}
+                  onClick={() => setSelectedCategory(cat.id as any)}
+                  className={`w-full text-left px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer flex items-center justify-between text-xs ${
+                    selectedCategory === cat.id
+                      ? 'bg-[#C5A059] text-[#0B0B0D] shadow'
+                      : 'text-[#D8D2C5] hover:bg-white/[0.04]'
+                  }`}
+                >
+                  <span>{cat.label}</span>
+                  {selectedCategory === cat.id && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 2. Max Price */}
+          <div className="space-y-2 pt-3 border-t border-white/[0.06]">
+            <div className="flex items-center justify-between text-xs">
+              <label className="text-[9px] uppercase tracking-wider font-black text-[#A8A196]">
+                Max Price
+              </label>
+              <span className="font-extrabold text-[#C5A059]">{formatINR(priceMax)}</span>
+            </div>
+            <input
+              type="range"
+              min={3000}
+              max={30000}
+              step={500}
+              value={priceMax}
+              onChange={(e) => setPriceMax(Number(e.target.value))}
+              className="w-full accent-[#C5A059] cursor-pointer h-1.5"
+            />
+            <div className="flex justify-between text-[9px] text-[#7A746B]">
+              <span>₹3,000</span>
+              <span>₹30,000+</span>
+            </div>
+          </div>
+
+          {/* 3. Maison / House */}
+          <div className="space-y-1.5 pt-3 border-t border-white/[0.06]">
+            <label className="text-[9px] uppercase tracking-wider font-black text-[#A8A196] block">
+              Maison / House
+            </label>
+            <div className="space-y-1">
+              {HOUSES.map((house) => {
+                const isSelected = selectedHouses.includes(house)
+                return (
+                  <label
+                    key={house}
+                    onClick={() => toggleHouse(house)}
+                    className="flex items-center gap-2 text-xs text-[#FAF6ED] cursor-pointer p-1 rounded-lg hover:bg-white/[0.04] transition-colors"
+                  >
+                    <div
+                      className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors shrink-0 ${
+                        isSelected
+                          ? 'bg-[#C5A059] border-[#C5A059] text-[#0B0B0D]'
+                          : 'border-white/20'
+                      }`}
+                    >
+                      {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                    </div>
+                    <span className="truncate text-[11px] font-medium">{house}</span>
+                  </label>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* 4. Notes */}
+          <div className="space-y-1.5 pt-3 border-t border-white/[0.06]">
+            <label className="text-[9px] uppercase tracking-wider font-black text-[#A8A196] block">
+              Olfactory Notes
+            </label>
+            <div className="flex flex-wrap gap-1">
+              {ALL_NOTES.map((note) => {
+                const isSelected = selectedNotes.includes(note)
+                return (
+                  <button
+                    key={note}
+                    onClick={() => toggleNote(note)}
+                    className={`text-[10px] px-2 py-0.5 rounded-md border font-semibold transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#C5A059] text-[#0B0B0D] border-[#C5A059] font-bold shadow'
+                        : 'bg-white/[0.03] text-[#FAF6ED] border-white/10 hover:border-[#C5A059]/40'
+                    }`}
+                  >
+                    {note}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* 5. Season */}
+          <div className="space-y-1.5 pt-3 border-t border-white/[0.06]">
+            <label className="text-[9px] uppercase tracking-wider font-black text-[#A8A196] block">
+              Season &amp; Climate
+            </label>
+            <div className="space-y-1">
+              {SEASONS.map((season) => {
+                const isSelected = selectedSeasons.includes(season.id)
+                return (
+                  <label
+                    key={season.id}
+                    onClick={() => toggleSeason(season.id)}
+                    className="flex items-center gap-2 text-xs text-[#FAF6ED] cursor-pointer p-1 rounded-lg hover:bg-white/[0.04] transition-colors"
+                  >
+                    <div
+                      className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors shrink-0 ${
+                        isSelected
+                          ? 'bg-[#C5A059] border-[#C5A059] text-[#0B0B0D]'
+                          : 'border-white/20'
+                      }`}
+                    >
+                      {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                    </div>
+                    <span className="text-[11px] font-medium">{season.label}</span>
+                  </label>
+                )
+              })}
+            </div>
+          </div>
+        </aside>
+
+        {/* ── PRODUCT GRID (2-COLUMNS ON MOBILE, 3-COLUMNS ON DESKTOP) ── */}
+        <section className="flex-1 min-w-0">
+          {filteredProducts.length === 0 ? (
+            /* Empty State */
+            <div className="p-10 text-center rounded-3xl bg-[#141419] border border-[#C5A059]/30 space-y-4 shadow-xl max-w-md mx-auto mt-8">
+              <Sparkles className="w-8 h-8 text-[#C5A059] mx-auto opacity-70" />
+              <h3 className="font-display text-lg font-bold text-[#FAF6ED]">
+                No Fragrances Match
+              </h3>
+              <p className="text-xs text-[#A8A196]">
+                Try clearing active filters to view other bottles.
+              </p>
+              <button
+                onClick={clearAllFilters}
+                className="gold-button px-4 py-2 rounded-full text-xs font-black uppercase tracking-wider cursor-pointer shadow inline-flex items-center gap-1.5"
+              >
+                <RotateCcw className="w-3 h-3 text-[#0B0B0D]" />
+                <span>Reset Filters</span>
+              </button>
+            </div>
+          ) : (
+            /* 
+              MOBILE: 2 Columns (grid-cols-2 gap-2.5) -> 3 rows = 6 products visible in glance!
+              DESKTOP: 3 Columns (lg:grid-cols-3 xl:grid-cols-3 gap-5)
+            */
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-2.5 sm:gap-4 lg:gap-5">
+              {filteredProducts.map((product) => {
+                const discountPercent = product.originalPrice
+                  ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+                  : 0
+
+                return (
+                  <Link
+                    key={product.id}
+                    href={`/product/${product.id}`}
+                    className="group relative bg-gradient-to-b from-[#16161D] via-[#121217] to-[#0E0E12] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 border border-[#C5A059]/20 hover:border-[#C5A059] hover:shadow-[0_20px_45px_rgba(0,0,0,0.85),0_0_30px_rgba(197,160,89,0.18)] transition-all duration-500 flex flex-col justify-between overflow-hidden"
+                  >
+                    <div>
+                      {/* Top Badges & Rating */}
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="px-1.5 sm:px-2.5 py-0.5 rounded-full text-[8px] sm:text-[9px] font-black uppercase tracking-wider gold-badge flex items-center gap-1 shadow-sm truncate max-w-[90px] sm:max-w-none">
+                          {getBadgeIcon(product.badge)}
+                          <span className="truncate">{product.badge}</span>
+                        </span>
+
+                        <div className="flex items-center gap-0.5 sm:gap-1 text-[9px] sm:text-[10px] text-[#FAF6ED] bg-black/60 backdrop-blur-md px-1.5 py-0.5 rounded-full border border-white/[0.08] shrink-0">
+                          <Star className="w-2.5 h-2.5 fill-[#C5A059] text-[#C5A059]" />
+                          <span className="font-extrabold">{product.rating}</span>
+                        </div>
+                      </div>
+
+                      {/* Bottle Showcase Podium */}
+                      <div className="my-2 sm:my-3 relative w-full h-32 sm:h-44 xl:h-48 rounded-xl sm:rounded-2xl bg-gradient-to-b from-[#FAF8F5] via-[#F3EDE3] to-[#E5DCD0] flex items-center justify-center p-2 overflow-hidden border border-[#C5A059]/30 shadow-inner group-hover:border-[#C5A059]/60 transition-all duration-500">
+                        <Image
+                          src={product.image}
+                          alt={product.name}
+                          fill
+                          className="object-contain p-1.5 sm:p-2 mix-blend-multiply transition-transform duration-700 group-hover:scale-110"
+                          sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+                        />
+                        <span className="absolute bottom-1 left-1 sm:bottom-2 sm:left-2 bg-[#0B0B0D]/85 backdrop-blur-md px-1.5 py-0.5 rounded text-[7px] sm:text-[8px] font-extrabold text-[#F5E8C7] uppercase tracking-wider border border-white/10 truncate max-w-[100px]">
+                          {product.size}
+                        </span>
+                      </div>
+
+                      {/* House & Category Header */}
+                      <div className="flex items-center justify-between gap-1 pt-0.5">
+                        <p className="text-[8px] sm:text-[9px] uppercase tracking-[0.18em] text-[#C5A059] font-extrabold truncate">
+                          {product.house}
+                        </p>
+                        <span className="text-[7px] sm:text-[8px] text-[#A8A196] uppercase tracking-wider font-semibold truncate hidden xs:inline">
+                          {product.season}
+                        </span>
+                      </div>
+
+                      {/* Fragrance Name */}
+                      <h3 className="font-display text-xs sm:text-sm xl:text-base font-bold text-[#FAF6ED] group-hover:text-[#F5E8C7] transition-colors leading-snug mt-0.5 line-clamp-1">
+                        {product.name}
+                      </h3>
+
+                      {/* Olfactory Notes Tags (Desktop & Tablet) */}
+                      <div className="hidden sm:flex flex-wrap gap-1 pt-1.5">
+                        {product.notes.slice(0, 2).map((note, nIdx) => (
+                          <span
+                            key={nIdx}
+                            className="text-[8px] sm:text-[9px] px-1.5 py-0.5 rounded bg-white/[0.04] border border-[#C5A059]/20 text-[#E8E2D5] font-medium truncate max-w-[110px]"
+                          >
+                            {note}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Pricing & Add to Bag Footer */}
+                    <div className="pt-2 sm:pt-3 mt-2 sm:mt-3 border-t border-white/[0.08] flex items-center justify-between gap-1.5">
+                      <div className="min-w-0">
+                        <div className="flex items-baseline gap-1">
+                          <p className="font-display text-xs sm:text-base xl:text-lg font-extrabold text-[#FAF6ED] truncate">
+                            {formatINR(product.price)}
+                          </p>
+                          {discountPercent > 0 && (
+                            <span className="text-[7px] sm:text-[8px] font-bold text-[#C5A059] bg-[#C5A059]/15 px-1 py-0.2 rounded shrink-0">
+                              -{discountPercent}%
+                            </span>
+                          )}
+                        </div>
+                        {product.originalPrice && (
+                          <p className="text-[8px] sm:text-[9px] text-[#7A746B] line-through truncate">
+                            {formatINR(product.originalPrice)}
+                          </p>
+                        )}
+                      </div>
+
+                      <button
+                        onClick={(e) => handleAdd(product, e)}
+                        aria-label={`Add ${product.name} to bag`}
+                        className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full flex items-center gap-1 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider transition-all duration-300 cursor-pointer shadow-md whitespace-nowrap shrink-0 ${
+                          addedId === product.id
+                            ? 'bg-[#FAF6ED] text-[#0B0B0D] scale-105'
+                            : 'gold-button hover:scale-105'
+                        }`}
+                      >
+                        {addedId === product.id ? (
+                          <>
+                            <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#0B0B0D]" />
+                            <span className="hidden xs:inline">Added</span>
+                          </>
+                        ) : (
+                          <>
+                            <ShoppingBag className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#0B0B0D]" />
+                            <span>Add</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </Link>
+                )
+              })}
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* ── MOBILE SLIDE-OVER FILTER DRAWER WITH SMOOTH SPRING ANIMATION ── */}
+      <div
+        className={`fixed inset-0 z-50 flex justify-end bg-black/80 backdrop-blur-md lg:hidden transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          mobileFiltersOpen
+            ? 'opacity-100 pointer-events-auto'
+            : 'opacity-0 pointer-events-none'
+        }`}
+        onClick={() => setMobileFiltersOpen(false)}
+      >
+        <div
+          data-lenis-prevent
+          className={`w-[85vw] max-w-sm h-full bg-gradient-to-b from-[#16161D] via-[#121217] to-[#0A0A0D] border-l border-[#C5A059]/40 p-5 flex flex-col justify-between overflow-y-auto shadow-[-20px_0_50px_rgba(0,0,0,0.9)] transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            mobileFiltersOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+              <div className="flex items-center gap-2">
+                <SlidersHorizontal className="w-4 h-4 text-[#C5A059]" />
+                <h3 className="font-display font-bold text-base text-[#FAF6ED]">Vault Filters</h3>
+              </div>
+              <button
+                onClick={() => setMobileFiltersOpen(false)}
+                className="p-1.5 rounded-full bg-white/[0.06] text-[#FAF6ED] hover:text-[#C5A059] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Category */}
+            <div className="space-y-1.5">
+              <label className="text-[9px] uppercase tracking-wider font-extrabold text-[#A8A196] block">
+                Category
+              </label>
+              <div className="grid grid-cols-1 gap-1 text-xs">
+                {[
+                  { id: 'all', label: 'All Fragrances' },
+                  { id: 'middle-eastern', label: 'Middle Eastern' },
+                  { id: 'french-niche', label: 'French Niche' },
+                ].map((cat) => (
+                  <button
+                    key={cat.id}
+                    onClick={() => setSelectedCategory(cat.id as any)}
+                    className={`text-left px-3 py-1.5 rounded-xl font-bold transition-colors ${
+                      selectedCategory === cat.id
+                        ? 'bg-[#C5A059] text-[#0B0B0D]'
+                        : 'text-[#D8D2C5] bg-white/[0.03]'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Max Price */}
+            <div className="space-y-1.5 pt-3 border-t border-white/[0.08]">
+              <div className="flex justify-between text-xs font-bold">
+                <span className="text-[#A8A196]">Max Price:</span>
+                <span className="text-[#C5A059]">{formatINR(priceMax)}</span>
+              </div>
+              <input
+                type="range"
+                min={3000}
+                max={30000}
+                step={500}
+                value={priceMax}
+                onChange={(e) => setPriceMax(Number(e.target.value))}
+                className="w-full accent-[#C5A059] h-1.5"
+              />
+            </div>
+
+            {/* House */}
+            <div className="space-y-1.5 pt-3 border-t border-white/[0.08]">
+              <label className="text-[9px] uppercase tracking-wider font-extrabold text-[#A8A196] block">
+                Maison / House
+              </label>
+              <div className="space-y-1 max-h-44 overflow-y-auto pr-1">
+                {HOUSES.map((house) => {
+                  const isSelected = selectedHouses.includes(house)
+                  return (
+                    <label
+                      key={house}
+                      onClick={() => toggleHouse(house)}
+                      className="flex items-center gap-2 text-xs text-[#FAF6ED] p-1 cursor-pointer"
+                    >
+                      <div
+                        className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors ${
+                          isSelected ? 'bg-[#C5A059] border-[#C5A059] text-[#0B0B0D]' : 'border-white/20'
+                        }`}
+                      >
+                        {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                      </div>
+                      <span className="text-[11px]">{house}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Actions */}
+          <div className="pt-4 border-t border-white/[0.08] flex gap-2">
+            <button
+              onClick={clearAllFilters}
+              className="flex-1 py-2.5 rounded-xl bg-white/[0.06] text-xs font-bold text-[#FAF6ED] cursor-pointer"
+            >
+              Reset
+            </button>
+            <button
+              onClick={() => setMobileFiltersOpen(false)}
+              className="flex-1 gold-button py-2.5 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer shadow-lg"
+            >
+              Apply ({filteredProducts.length})
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

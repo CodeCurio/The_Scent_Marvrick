@@ -1,0 +1,112 @@
+'use client'
+
+import React from 'react'
+import { Clock, Wind, Star, Zap, ShieldCheck, Flame, Sun, Snowflake } from 'lucide-react'
+
+interface ScentPerformanceRadarProps {
+  longevity: string
+  sillage: string
+  occasion: string
+  concentration: string
+  origin: string
+  rating: number
+  reviewsCount: number
+}
+
+export default function ScentPerformanceRadar({
+  longevity,
+  sillage,
+  occasion,
+  concentration,
+  origin,
+  rating,
+  reviewsCount,
+}: ScentPerformanceRadarProps) {
+  return (
+    <div className="rounded-3xl p-6 sm:p-8 bg-[#121217] border border-[#C5A059]/25 shadow-xl space-y-6">
+      <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+        <div>
+          <div className="flex items-center gap-1.5 text-[10px] uppercase font-extrabold tracking-[0.25em] text-[#C5A059]">
+            <Zap className="w-3.5 h-3.5" />
+            <span>High-Heat &amp; Longevity Benchmark</span>
+          </div>
+          <h3 className="font-display text-xl sm:text-2xl font-bold text-[#FAF6ED] mt-1">
+            Performance &amp; Sillage Metrics
+          </h3>
+        </div>
+        <div className="flex items-center gap-1.5 text-xs text-[#FAF6ED] font-bold bg-[#C5A059]/15 px-3 py-1 rounded-full border border-[#C5A059]/40">
+          <Star className="w-3.5 h-3.5 text-[#C5A059] fill-current" />
+          <span>{rating} / 5</span>
+          <span className="text-[#A8A196] font-normal">({reviewsCount})</span>
+        </div>
+      </div>
+
+      {/* Benchmark Metric Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* 1. Longevity Gauge */}
+        <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-2">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-[#C5A059] text-xs font-bold">
+              <Clock className="w-4 h-4" />
+              <span>Skin &amp; Fabric Longevity</span>
+            </div>
+            <span className="text-[10px] font-black text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">
+              Beast Mode
+            </span>
+          </div>
+          <p className="text-sm font-extrabold text-[#FAF6ED]">{longevity}</p>
+          <div className="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+            <div className="h-full bg-gradient-to-r from-[#C5A059] to-emerald-400 w-[95%] rounded-full shadow-[0_0_8px_rgba(52,211,153,0.5)]" />
+          </div>
+        </div>
+
+        {/* 2. Sillage & Projection Radius */}
+        <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-2">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-[#C5A059] text-xs font-bold">
+              <Wind className="w-4 h-4" />
+              <span>Sillage &amp; Projection Trail</span>
+            </div>
+            <span className="text-[10px] font-black text-[#F5E8C7] bg-[#C5A059]/20 px-2 py-0.5 rounded">
+              Heavy Trail
+            </span>
+          </div>
+          <p className="text-sm font-extrabold text-[#FAF6ED]">{sillage}</p>
+          <div className="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+            <div className="h-full bg-gradient-to-r from-[#C5A059] to-[#F5E8C7] w-[90%] rounded-full shadow-[0_0_8px_rgba(197,160,89,0.5)]" />
+          </div>
+        </div>
+
+        {/* 3. Concentration & Oil Purity */}
+        <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-2">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-[#C5A059] text-xs font-bold">
+              <Flame className="w-4 h-4" />
+              <span>Oil Concentration</span>
+            </div>
+            <span className="text-[10px] font-black text-[#FAF6ED] bg-white/[0.08] px-2 py-0.5 rounded">
+              High Maceration
+            </span>
+          </div>
+          <p className="text-sm font-extrabold text-[#FAF6ED]">{concentration}</p>
+          <p className="text-[11px] text-[#A8A196]">Directly distilled in {origin}</p>
+        </div>
+
+        {/* 4. Ideal Occasion */}
+        <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-2">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-[#C5A059] text-xs font-bold">
+              <ShieldCheck className="w-4 h-4" />
+              <span>Ideal Occasion Match</span>
+            </div>
+            <span className="text-[10px] font-black text-[#C5A059] bg-[#C5A059]/10 px-2 py-0.5 rounded">
+              Signature
+            </span>
+          </div>
+          <p className="text-sm font-extrabold text-[#FAF6ED]">{occasion}</p>
+          <p className="text-[11px] text-[#A8A196]">Tested in extreme Indian weather</p>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import {
   ShoppingBag,
   Star,
@@ -239,9 +240,15 @@ export default function ProductCatalog() {
                 </div>
 
                 {/* Fragrance Name */}
-                <h3 className="font-display text-lg sm:text-xl font-bold text-[#FAF6ED] group-hover:text-[#F5E8C7] transition-colors leading-snug mt-1.5 line-clamp-1">
-                  {product.name}
-                </h3>
+                <Link
+                  href={`/product/${product.id}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="block hover:text-[#C5A059] transition-colors"
+                >
+                  <h3 className="font-display text-lg sm:text-xl font-bold text-[#FAF6ED] group-hover:text-[#F5E8C7] transition-colors leading-snug mt-1.5 line-clamp-1">
+                    {product.name}
+                  </h3>
+                </Link>
 
                 {/* Olfactory Notes Tags */}
                 <div className="flex flex-wrap gap-1.5 pt-3">
@@ -386,7 +393,7 @@ export default function ProductCatalog() {
                   </div>
                 </div>
 
-                <div className="pt-4 flex items-center justify-between border-t border-white/[0.08]">
+                <div className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 border-t border-white/[0.08]">
                   <div>
                     <span className="font-display text-3xl font-extrabold text-[#FAF6ED] block">
                       {formatINR(selectedProduct.price)}
@@ -398,16 +405,24 @@ export default function ProductCatalog() {
                     )}
                   </div>
 
-                  <button
-                    onClick={() => {
-                      handleAdd(selectedProduct)
-                      setSelectedProduct(null)
-                    }}
-                    className="gold-button px-7 py-3.5 rounded-full text-xs font-extrabold uppercase tracking-wider cursor-pointer shadow-lg shadow-[#C5A059]/25 flex items-center gap-2"
-                  >
-                    <ShoppingBag className="w-4 h-4 text-[#0B0B0D]" />
-                    <span>Add to Bag</span>
-                  </button>
+                  <div className="flex items-center gap-3">
+                    <Link
+                      href={`/product/${selectedProduct.id}`}
+                      className="px-5 py-3 rounded-full text-xs font-bold text-[#F5E8C7] hover:text-[#FAF6ED] bg-white/[0.06] hover:bg-white/10 border border-[#C5A059]/40 text-center transition-all"
+                    >
+                      Full Details &amp; Radar →
+                    </Link>
+                    <button
+                      onClick={() => {
+                        handleAdd(selectedProduct)
+                        setSelectedProduct(null)
+                      }}
+                      className="gold-button px-7 py-3 rounded-full text-xs font-extrabold uppercase tracking-wider cursor-pointer shadow-lg shadow-[#C5A059]/25 flex items-center justify-center gap-2"
+                    >
+                      <ShoppingBag className="w-4 h-4 text-[#0B0B0D]" />
+                      <span>Add to Bag</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
