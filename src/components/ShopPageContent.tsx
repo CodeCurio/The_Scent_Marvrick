@@ -212,28 +212,23 @@ export default function ShopPageContent() {
             </span>
           </div>
 
-          {/* Search + Sort */}
-          <div className="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
-            <div className="relative flex-1 sm:w-52 max-w-[180px] sm:max-w-none">
-              <Search className="w-3 h-3 text-[#C5A059] absolute left-2.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search..."
-                className="w-full pl-7 pr-6 py-1 rounded-xl bg-[#141419] border border-white/10 text-[11px] text-[#FAF6ED] placeholder:text-[#7A746B] focus:border-[#C5A059] outline-none"
-              />
-              {searchQuery && (
+          {/* Active Search Filter indicator (if searched from Navbar) + Sort */}
+          <div className="flex items-center gap-2.5 justify-end">
+            {searchQuery && (
+              <div className="flex items-center gap-1.5 bg-[#C5A059]/15 border border-[#C5A059]/40 px-2.5 py-1 rounded-xl text-[11px] text-[#FAF6ED]">
+                <span className="text-[#A8A196]">Query:</span>
+                <strong className="text-[#C5A059] truncate max-w-[100px] sm:max-w-[140px]">&ldquo;{searchQuery}&rdquo;</strong>
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#7A746B] hover:text-[#FAF6ED]"
+                  className="p-0.5 rounded-full hover:bg-[#C5A059] hover:text-[#0B0B0D] text-[#A8A196] cursor-pointer transition-colors ml-0.5"
+                  title="Clear search query"
                 >
                   <X className="w-3 h-3" />
                 </button>
-              )}
-            </div>
+              </div>
+            )}
 
-            <div className="flex items-center gap-1 bg-[#141419] border border-white/10 rounded-xl px-2 py-1 shrink-0">
+            <div className="flex items-center gap-1 bg-[#141419] border border-white/10 rounded-xl px-2.5 py-1 shrink-0">
               <ArrowUpDown className="w-3 h-3 text-[#C5A059]" />
               <select
                 value={sortBy}

@@ -67,7 +67,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
     if (isSearchOpen && searchInputRef.current) {
       setTimeout(() => {
         searchInputRef.current?.focus()
-      }, 60)
+      }, 150)
     }
   }, [isSearchOpen])
 
@@ -192,7 +192,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
         }`}
       >
         <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-3 relative">
-          {/* Brand Logo */}
+          {/* 1. Brand Logo (NEVER VANISHES, STAYS FIXED ON LEFT) */}
           <Link href="/" className="flex items-center group cursor-pointer shrink-0 py-0.5 z-10">
             <img
               src="/images/logo-dark.png"
@@ -201,171 +201,203 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
             />
           </Link>
 
-          {/* ── DESKTOP CENTER NAVIGATION LINKS ── */}
-          <nav
-            className={`hidden lg:flex items-center justify-center gap-4 xl:gap-6 2xl:gap-8 text-[11px] xl:text-xs font-semibold uppercase tracking-[0.14em] text-[#D8D2C5] transition-opacity duration-300 ${
-              isSearchOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
-            }`}
-          >
-            {/* Fragrances Mega Dropdown Trigger */}
-            <div
-              className="relative py-2"
-              onMouseEnter={handleMouseEnter}
-              onMouseLeave={handleMouseLeave}
+          {/* 2. CENTER WORKSPACE: NAV LINKS (Vanish leftwards) & EXPANDING SEARCH BAR (Expands leftwards) */}
+          <div className="hidden lg:flex items-center justify-end flex-1 min-w-0 relative mx-2">
+            {/* Desktop Navigation Links */}
+            <nav
+              className={`flex items-center justify-center gap-4 xl:gap-6 2xl:gap-8 text-[11px] xl:text-xs font-semibold uppercase tracking-[0.14em] text-[#D8D2C5] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] whitespace-nowrap overflow-hidden origin-left ${
+                isSearchOpen
+                  ? 'opacity-0 pointer-events-none -translate-x-12 max-w-0 select-none pr-0'
+                  : 'opacity-100 translate-x-0 max-w-[850px] pr-4'
+              }`}
             >
-              <Link
-                href="/shop"
-                className="inline-flex items-center gap-1.5 hover:text-[#C5A059] transition-colors relative py-1 text-[#F5E8C7]"
+              {/* Fragrances Mega Dropdown Trigger */}
+              <div
+                className="relative py-2"
+                onMouseEnter={handleMouseEnter}
+                onMouseLeave={handleMouseLeave}
               >
-                <span>Shop Vault</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 text-[#C5A059] transition-transform duration-200 ${
-                    fragrancesDropdownOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </Link>
+                <Link
+                  href="/shop"
+                  className="inline-flex items-center gap-1.5 hover:text-[#C5A059] transition-colors relative py-1 text-[#F5E8C7]"
+                >
+                  <span>Shop Vault</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-[#C5A059] transition-transform duration-200 ${
+                      fragrancesDropdownOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </Link>
 
-              {/* Dropdown Menu */}
-              {fragrancesDropdownOpen && (
-                <div className="absolute top-full left-1/2 -translate-x-1/2 w-[500px] bg-[#121217] border border-[#C5A059]/35 rounded-3xl p-4 shadow-[0_25px_60px_rgba(0,0,0,0.9),0_0_30px_rgba(197,160,89,0.15)] animate-in fade-in slide-in-from-top-2 duration-200 z-50">
-                  <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.08] mb-2.5">
-                    <div className="flex items-center gap-1.5 text-[10px] uppercase font-extrabold text-[#C5A059] tracking-wider">
-                      <Sparkles className="w-3 h-3" />
-                      <span>Curated Vault Bottles</span>
-                    </div>
-                    <Link
-                      href="/shop"
-                      onClick={() => setFragrancesDropdownOpen(false)}
-                      className="text-[10px] font-bold text-[#FAF6ED] hover:text-[#C5A059] flex items-center gap-1"
-                    >
-                      <span>Open Catalog ({PRODUCTS.length})</span>
-                      <ArrowUpRight className="w-3 h-3 text-[#C5A059]" />
-                    </Link>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    {PRODUCTS.slice(0, 6).map((p: Product) => (
+                {/* Dropdown Menu */}
+                {fragrancesDropdownOpen && (
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 w-[500px] bg-[#121217] border border-[#C5A059]/35 rounded-3xl p-4 shadow-[0_25px_60px_rgba(0,0,0,0.9),0_0_30px_rgba(197,160,89,0.15)] animate-in fade-in slide-in-from-top-2 duration-200 z-50">
+                    <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.08] mb-2.5">
+                      <div className="flex items-center gap-1.5 text-[10px] uppercase font-extrabold text-[#C5A059] tracking-wider">
+                        <Sparkles className="w-3 h-3" />
+                        <span>Curated Vault Bottles</span>
+                      </div>
                       <Link
-                        key={p.id}
-                        href={`/product/${p.id}`}
+                        href="/shop"
                         onClick={() => setFragrancesDropdownOpen(false)}
-                        className="p-2 rounded-2xl bg-white/[0.03] hover:bg-[#C5A059]/15 border border-transparent hover:border-[#C5A059]/40 transition-all flex items-center gap-2.5 group"
+                        className="text-[10px] font-bold text-[#FAF6ED] hover:text-[#C5A059] flex items-center gap-1"
                       >
-                        <div className="relative w-9 h-11 shrink-0 bg-[#F5EEDB] rounded-lg p-0.5 flex items-center justify-center overflow-hidden">
-                          <Image
-                            src={p.image}
-                            alt={p.name}
-                            fill
-                            className="object-contain mix-blend-multiply"
-                          />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[9px] uppercase font-bold text-[#C5A059] truncate tracking-wider">
-                            {p.house}
-                          </p>
-                          <h4 className="text-xs font-bold text-[#FAF6ED] group-hover:text-[#F5E8C7] truncate leading-tight">
-                            {p.name}
-                          </h4>
-                          <span className="text-[10px] text-[#A8A196] font-semibold">
-                            {formatINR(p.price)}
-                          </span>
-                        </div>
+                        <span>Open Catalog ({PRODUCTS.length})</span>
+                        <ArrowUpRight className="w-3 h-3 text-[#C5A059]" />
                       </Link>
-                    ))}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      {PRODUCTS.slice(0, 6).map((p: Product) => (
+                        <Link
+                          key={p.id}
+                          href={`/product/${p.id}`}
+                          onClick={() => setFragrancesDropdownOpen(false)}
+                          className="p-2 rounded-2xl bg-white/[0.03] hover:bg-[#C5A059]/15 border border-transparent hover:border-[#C5A059]/40 transition-all flex items-center gap-2.5 group"
+                        >
+                          <div className="relative w-9 h-11 shrink-0 bg-[#F5EEDB] rounded-lg p-0.5 flex items-center justify-center overflow-hidden">
+                            <Image
+                              src={p.image}
+                              alt={p.name}
+                              fill
+                              className="object-contain mix-blend-multiply"
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[9px] uppercase font-bold text-[#C5A059] truncate tracking-wider">
+                              {p.house}
+                            </p>
+                            <h4 className="text-xs font-bold text-[#FAF6ED] group-hover:text-[#F5E8C7] truncate leading-tight">
+                              {p.name}
+                            </h4>
+                            <span className="text-[10px] text-[#A8A196] font-semibold">
+                              {formatINR(p.price)}
+                            </span>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
 
-            <Link
-              href="/#catalog"
-              className="whitespace-nowrap hover:text-[#C5A059] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-gradient-to-r after:from-[#FAF6ED] after:to-[#C5A059] hover:after:w-full after:transition-all duration-300"
-            >
-              Middle Eastern
-            </Link>
-            <Link
-              href="/#catalog"
-              className="whitespace-nowrap hover:text-[#C5A059] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-gradient-to-r after:from-[#FAF6ED] after:to-[#C5A059] hover:after:w-full after:transition-all duration-300"
-            >
-              French Niche
-            </Link>
-            <Link
-              href="/#notes"
-              className="whitespace-nowrap hover:text-[#C5A059] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-gradient-to-r after:from-[#FAF6ED] after:to-[#C5A059] hover:after:w-full after:transition-all duration-300"
-            >
-              Notes
-            </Link>
-            <Link
-              href="/about"
-              className="whitespace-nowrap hover:text-[#C5A059] transition-colors relative py-1 text-[#F5E8C7] after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#C5A059] hover:after:w-full after:transition-all duration-300"
-            >
-              About Us
-            </Link>
-            <Link
-              href="/contact"
-              className="whitespace-nowrap hover:text-[#C5A059] transition-colors relative py-1 text-[#F5E8C7] after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#C5A059] hover:after:w-full after:transition-all duration-300"
-            >
-              Contact
-            </Link>
-            <Link
-              href="/#blog"
-              className="whitespace-nowrap hover:text-[#C5A059] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-gradient-to-r after:from-[#FAF6ED] after:to-[#C5A059] hover:after:w-full after:transition-all duration-300"
-            >
-              Journal
-            </Link>
-          </nav>
+              <Link
+                href="/#catalog"
+                className="whitespace-nowrap hover:text-[#C5A059] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-gradient-to-r after:from-[#FAF6ED] after:to-[#C5A059] hover:after:w-full after:transition-all duration-300"
+              >
+                Middle Eastern
+              </Link>
+              <Link
+                href="/#catalog"
+                className="whitespace-nowrap hover:text-[#C5A059] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-gradient-to-r after:from-[#FAF6ED] after:to-[#C5A059] hover:after:w-full after:transition-all duration-300"
+              >
+                French Niche
+              </Link>
+              <Link
+                href="/#notes"
+                className="whitespace-nowrap hover:text-[#C5A059] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-gradient-to-r after:from-[#FAF6ED] after:to-[#C5A059] hover:after:w-full after:transition-all duration-300"
+              >
+                Notes
+              </Link>
+              <Link
+                href="/about"
+                className="whitespace-nowrap hover:text-[#C5A059] transition-colors relative py-1 text-[#F5E8C7] after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#C5A059] hover:after:w-full after:transition-all duration-300"
+              >
+                About Us
+              </Link>
+              <Link
+                href="/contact"
+                className="whitespace-nowrap hover:text-[#C5A059] transition-colors relative py-1 text-[#F5E8C7] after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#C5A059] hover:after:w-full after:transition-all duration-300"
+              >
+                Contact
+              </Link>
+              <Link
+                href="/#blog"
+                className="whitespace-nowrap hover:text-[#C5A059] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-gradient-to-r after:from-[#FAF6ED] after:to-[#C5A059] hover:after:w-full after:transition-all duration-300"
+              >
+                Journal
+              </Link>
+            </nav>
 
-          {/* ── EXPANDED SEARCH OVERLAY (FLUID SMOOTH TAKEOVER) ── */}
-          {isSearchOpen && (
+            {/* ── EXPANDING SEARCH CONTAINER (Always in DOM so width transitions interpolate continuously) ── */}
             <div
               ref={searchContainerRef}
-              className="absolute inset-x-3 sm:inset-x-6 top-1/2 -translate-y-1/2 z-30 flex items-center justify-between gap-3 animate-in fade-in zoom-in-95 duration-200"
+              className={`relative flex items-center transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] z-20 ${
+                isSearchOpen
+                  ? 'w-full max-w-[580px] xl:max-w-[680px]'
+                  : 'w-9 min-w-[36px] max-w-[36px]'
+              }`}
             >
               <form
                 onSubmit={handleSearchSubmit}
-                className="flex-1 relative flex items-center"
+                onClick={() => {
+                  if (!isSearchOpen) {
+                    setIsSearchOpen(true)
+                  }
+                }}
+                className={`w-full relative flex items-center rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden cursor-pointer ${
+                  isSearchOpen
+                    ? 'bg-[#131318] border border-[#C5A059] shadow-[0_0_30px_rgba(197,160,89,0.3)] pl-3.5 pr-2 py-1.5'
+                    : 'bg-white/[0.04] hover:bg-white/[0.08] border border-[#C5A059]/30 hover:border-[#C5A059] h-9 w-9 p-0 justify-center'
+                }`}
               >
-                <div className="relative w-full flex items-center bg-[#131318] border border-[#C5A059] rounded-full shadow-[0_0_30px_rgba(197,160,89,0.3)] pl-4 pr-3 py-1.5 sm:py-2">
-                  <Search className="w-4 h-4 text-[#C5A059] shrink-0 mr-2.5" />
-                  <input
-                    ref={searchInputRef}
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => {
-                      setSearchQuery(e.target.value)
-                      setSelectedIndex(-1)
-                    }}
-                    placeholder="Search fragrance masterpieces, notes, houses (e.g. Oud, Dior, Afnan)..."
-                    className="w-full bg-transparent text-xs sm:text-sm text-[#FAF6ED] placeholder-[#7A7268] focus:outline-none font-medium"
-                  />
-                  {searchQuery && (
+                <Search
+                  className={`text-[#C5A059] shrink-0 transition-transform duration-300 ${
+                    isSearchOpen ? 'w-4 h-4 mr-2' : 'w-4 h-4'
+                  }`}
+                />
+
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value)
+                    setSelectedIndex(-1)
+                  }}
+                  placeholder="Search fragrance masterpieces, oud, vanilla, Dior, Afnan..."
+                  className={`bg-transparent text-xs text-[#FAF6ED] placeholder-[#7A7268] focus:outline-none font-medium transition-all duration-300 ${
+                    isSearchOpen
+                      ? 'w-full opacity-100 pointer-events-auto'
+                      : 'w-0 opacity-0 pointer-events-none p-0'
+                  }`}
+                />
+
+                {isSearchOpen && (
+                  <div className="flex items-center gap-1.5 shrink-0 ml-1 animate-in fade-in duration-200">
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setSearchQuery('')
+                          setSelectedIndex(-1)
+                        }}
+                        className="p-1 rounded-full text-[#8E877D] hover:text-[#FAF6ED] transition-colors cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setIsSearchOpen(false)
                         setSearchQuery('')
                         setSelectedIndex(-1)
                       }}
-                      className="p-1 rounded-full text-[#8E877D] hover:text-[#FAF6ED] transition-colors cursor-pointer mr-1"
+                      className="p-1.5 rounded-full bg-white/[0.06] hover:bg-[#C5A059] text-[#FAF6ED] hover:text-[#0B0B0D] transition-all cursor-pointer"
+                      title="Close Search (Esc)"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsSearchOpen(false)
-                      setSearchQuery('')
-                      setSelectedIndex(-1)
-                    }}
-                    className="p-1.5 rounded-full bg-white/[0.06] hover:bg-[#C5A059] text-[#FAF6ED] hover:text-[#0B0B0D] transition-all cursor-pointer"
-                    title="Close Search (Esc)"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
+                  </div>
+                )}
+              </form>
 
-                {/* Rich Live Dropdown */}
-                <div className="absolute top-full left-0 right-0 mt-2 bg-[#121217] border border-[#C5A059]/40 rounded-3xl p-4 shadow-[0_25px_60px_rgba(0,0,0,0.9),0_0_30px_rgba(197,160,89,0.15)] z-50 space-y-3">
+              {/* Rich Live Search Dropdown */}
+              {isSearchOpen && (
+                <div className="absolute top-full left-0 right-0 mt-2 bg-[#121217] border border-[#C5A059]/40 rounded-3xl p-4 shadow-[0_25px_60px_rgba(0,0,0,0.9),0_0_30px_rgba(197,160,89,0.15)] z-50 space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
                   {searchQuery.trim() ? (
                     previewResults.length > 0 ? (
                       <>
@@ -379,7 +411,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                           </span>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 gap-2">
                           {previewResults.map((p: Product, idx) => {
                             const isHighlighted = idx === selectedIndex
                             return (
@@ -423,7 +455,8 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
 
                         <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between text-xs px-1">
                           <button
-                            type="submit"
+                            type="button"
+                            onClick={handleSearchSubmit}
                             className="text-xs font-bold text-[#C5A059] hover:underline flex items-center gap-1 cursor-pointer"
                           >
                             <span>Press Enter to explore all results in Vault</span>
@@ -448,7 +481,8 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                           <button
                             key={term}
                             type="button"
-                            onClick={() => {
+                            onClick={(e) => {
+                              e.stopPropagation()
                               setSearchQuery(term)
                               searchInputRef.current?.focus()
                             }}
@@ -461,29 +495,36 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                     </div>
                   )}
                 </div>
-              </form>
+              )}
             </div>
-          )}
+          </div>
 
-          {/* ── RIGHT ACTION ICONS & BUTTONS ── */}
+          {/* 3. RIGHT ICONS (CART & LOGO NEVER VANISH) */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0 z-10">
-            {/* Search Trigger Button */}
-            <button
-              onClick={() => setIsSearchOpen(!isSearchOpen)}
-              aria-label="Search Fragrances"
-              className="w-9 h-9 min-w-[36px] min-h-[36px] max-w-[36px] max-h-[36px] rounded-full aspect-square bg-white/[0.04] hover:bg-white/[0.08] text-[#FAF6ED] hover:text-[#C5A059] border border-[#C5A059]/30 hover:border-[#C5A059] flex items-center justify-center transition-all duration-300 hover:scale-105 cursor-pointer shadow-sm group shrink-0"
-            >
-              <Search className="w-4 h-4 text-[#C5A059] group-hover:scale-110 transition-transform shrink-0" />
-            </button>
-
             {/* Phone / Concierge (Desktop) */}
             <a
               href="tel:+918858984994"
-              className="hidden xl:flex items-center gap-2 whitespace-nowrap text-xs font-semibold text-[#FAF6ED] hover:text-[#C5A059] bg-white/[0.04] hover:bg-white/[0.08] px-3.5 py-1.5 rounded-full transition-all border border-[#C5A059]/25 hover:border-[#C5A059]/50 shadow-sm shrink-0"
+              className={`hidden xl:flex items-center gap-2 whitespace-nowrap text-xs font-semibold text-[#FAF6ED] hover:text-[#C5A059] bg-white/[0.04] hover:bg-white/[0.08] px-3.5 py-1.5 rounded-full transition-all border border-[#C5A059]/25 hover:border-[#C5A059]/50 shadow-sm shrink-0 ${
+                isSearchOpen ? 'opacity-0 pointer-events-none max-w-0 px-0 overflow-hidden border-0' : 'opacity-100'
+              }`}
             >
               <Phone className="w-3.5 h-3.5 text-[#C5A059] shrink-0" />
               <span className="tracking-wide text-[11px] font-sans-brand whitespace-nowrap">+91 8858984994</span>
             </a>
+
+            {/* Mobile Search Icon Trigger */}
+            <button
+              onClick={() => {
+                const term = prompt('Search The Scent Maverick Vault:')
+                if (term && term.trim()) {
+                  router.push(`/shop?q=${encodeURIComponent(term.trim())}`)
+                }
+              }}
+              aria-label="Search Fragrances"
+              className="w-8 h-8 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-[#FAF6ED] hover:text-[#C5A059] lg:hidden flex items-center justify-center cursor-pointer border border-[#C5A059]/30 shrink-0 aspect-square"
+            >
+              <Search className="w-3.5 h-3.5 text-[#C5A059]" />
+            </button>
 
             {/* User Sign In Trigger */}
             <button
@@ -494,7 +535,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
               <User className="w-4 h-4" />
             </button>
 
-            {/* Cart Trigger */}
+            {/* Cart Trigger (NEVER VANISHES, STAYS FIXED ON RIGHT) */}
             <button
               onClick={() => setIsCartOpen(true)}
               aria-label="Open Shopping Bag"
