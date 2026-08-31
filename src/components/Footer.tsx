@@ -1,0 +1,295 @@
+'use client'
+
+import React, { useState } from 'react'
+import Link from 'next/link'
+import {
+  Sparkles,
+  Truck,
+  ShieldCheck,
+  Lock,
+  Phone,
+  Mail,
+  Send,
+  Check,
+  MapPin,
+  Clock,
+  ArrowUpRight,
+  Award,
+} from 'lucide-react'
+
+export default function Footer() {
+  const [email, setEmail] = useState('')
+  const [subscribed, setSubscribed] = useState(false)
+
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!email) return
+    setSubscribed(true)
+    setEmail('')
+    setTimeout(() => setSubscribed(false), 4000)
+  }
+
+  return (
+    <footer className="border-t border-[#C5A059]/25 bg-[#08080A] text-[#FAF6ED] relative overflow-hidden">
+      {/* Subtle Ambient Gold Glow in Footer Background */}
+      <div className="absolute top-0 right-1/4 w-96 h-96 rounded-full bg-[#C5A059]/5 blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-0 left-1/4 w-96 h-96 rounded-full bg-[#C5A059]/5 blur-[120px] pointer-events-none" />
+
+      {/* 1. Top VIP Invitation Banner */}
+      <div className="border-b border-[#C5A059]/15">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 lg:py-16">
+          <div className="rounded-3xl p-8 sm:p-12 bg-gradient-to-r from-[#131318] via-[#16161D] to-[#131318] border border-[#C5A059]/30 relative overflow-hidden shadow-2xl flex flex-col lg:flex-row items-center justify-between gap-8">
+            <div className="max-w-xl text-center lg:text-left space-y-2">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full gold-badge text-[10px] uppercase font-bold tracking-[0.3em]">
+                <Sparkles className="w-3.5 h-3.5 text-[#C5A059]" />
+                <span>The Maverick Inner Circle</span>
+              </div>
+              <h3 className="font-display text-2xl sm:text-4xl font-extrabold text-[#FAF6ED] tracking-tight">
+                Unlock Private Fragrance Allocations
+              </h3>
+              <p className="text-xs sm:text-sm text-[#B8B2A7] font-normal leading-relaxed">
+                Receive confidential drop notices before limited-run Middle Eastern batches and French niche imports sell out.
+              </p>
+            </div>
+
+            {/* Newsletter Subscription Form */}
+            <form onSubmit={handleSubscribe} className="w-full max-w-md">
+              <div className="flex flex-col sm:flex-row rounded-2xl overflow-hidden bg-[#0B0B0D] border border-[#C5A059]/40 focus-within:border-[#C5A059] transition-colors p-1.5 gap-2 shadow-inner">
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter your VIP email address"
+                  required
+                  className="w-full bg-transparent px-4 py-3 text-xs text-[#FAF6ED] placeholder-[#7A7268] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="gold-button px-6 py-3 rounded-xl flex items-center justify-center gap-2 text-xs font-extrabold uppercase tracking-wider cursor-pointer shrink-0"
+                >
+                  <span>Join List</span>
+                  <Send className="w-3.5 h-3.5 text-[#0B0B0D]" />
+                </button>
+              </div>
+              {subscribed && (
+                <p className="text-xs text-[#C5A059] flex items-center justify-center lg:justify-start gap-1.5 font-bold mt-2.5 animate-in fade-in duration-200">
+                  <Check className="w-4 h-4" /> You have been registered for VIP allocation access.
+                </p>
+              )}
+            </form>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Main Footer Navigation Grid */}
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 py-16 lg:py-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+        {/* Brand & Concierge Column (4 cols) */}
+        <div className="lg:col-span-4 space-y-5">
+          <Link href="/" className="inline-block group cursor-pointer">
+            <img
+              src="/images/logo-dark.png"
+              alt="The Scent Maverick"
+              className="h-12 sm:h-14 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
+            />
+          </Link>
+
+          <p className="text-xs text-[#C5A059] font-extrabold tracking-[0.25em] uppercase font-sans-brand">
+            DROP JAWS. DROP PANTIES.
+          </p>
+
+          <p className="text-xs text-[#B8B2A7] leading-relaxed font-normal max-w-sm">
+            Curating strictly 100% full-size collectible fragrance masterpieces.
+            Beast-mode formulations crafted for the Indian climate.
+          </p>
+
+          {/* Concierge Contact Badges */}
+          <div className="space-y-2.5 pt-2 text-xs font-semibold">
+            <a
+              href="tel:+918858984994"
+              className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:border-[#C5A059]/50 text-[#FAF6ED] hover:text-[#C5A059] transition-all group"
+            >
+              <div className="w-8 h-8 rounded-lg bg-[#C5A059]/15 flex items-center justify-center text-[#C5A059]">
+                <Phone className="w-4 h-4" />
+              </div>
+              <div>
+                <span className="text-[10px] text-[#7A7268] uppercase tracking-wider block font-bold">
+                  Direct Scent Concierge
+                </span>
+                <span>+91 8858984994</span>
+              </div>
+            </a>
+
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] text-[#FAF6ED]">
+              <div className="w-8 h-8 rounded-lg bg-[#C5A059]/15 flex items-center justify-center text-[#C5A059]">
+                <Mail className="w-4 h-4" />
+              </div>
+              <div>
+                <span className="text-[10px] text-[#7A7268] uppercase tracking-wider block font-bold">
+                  Client Inquiries & Orders
+                </span>
+                <span>Private VIP Concierge Desk</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Collections Column (3 cols) */}
+        <div className="lg:col-span-3 space-y-4">
+          <h4 className="font-display text-xs font-extrabold uppercase tracking-[0.25em] text-[#FAF6ED] border-b border-white/[0.08] pb-3">
+            Olfactive Collections
+          </h4>
+          <ul className="space-y-2.5 text-xs text-[#B8B2A7] font-medium">
+            <li>
+              <Link href="/#catalog" className="hover:text-[#C5A059] transition-colors flex items-center justify-between group">
+                <span>Middle Eastern Extrait & EDP</span>
+                <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+              </Link>
+            </li>
+            <li>
+              <Link href="/#catalog" className="hover:text-[#C5A059] transition-colors flex items-center justify-between group">
+                <span>French Niche Rare Drops</span>
+                <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+              </Link>
+            </li>
+            <li>
+              <Link href="/#seasons" className="hover:text-[#C5A059] transition-colors flex items-center justify-between group">
+                <span>Winter Royal Oud & Leather</span>
+                <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+              </Link>
+            </li>
+            <li>
+              <Link href="/#seasons" className="hover:text-[#C5A059] transition-colors flex items-center justify-between group">
+                <span>Summer Aquatic & Bergamot</span>
+                <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+              </Link>
+            </li>
+            <li>
+              <Link href="/about" className="hover:text-[#C5A059] transition-colors flex items-center justify-between group text-[#F5E8C7]">
+                <span>The Maverick Manifesto (About)</span>
+                <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        {/* Guarantees & Pillars Column (3 cols) */}
+        <div className="lg:col-span-3 space-y-4">
+          <h4 className="font-display text-xs font-extrabold uppercase tracking-[0.25em] text-[#FAF6ED] border-b border-white/[0.08] pb-3">
+            Maverick Assurance
+          </h4>
+          <ul className="space-y-3.5 text-xs text-[#B8B2A7] font-medium">
+            <li className="flex items-start gap-2.5">
+              <Sparkles className="w-4 h-4 text-[#C5A059] shrink-0 mt-0.5" />
+              <div>
+                <span className="font-bold text-[#FAF6ED] block">100% Full-Size Sealed</span>
+                <span className="text-[11px] text-[#7A7268]">Zero decants, zero testers, zero clones</span>
+              </div>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <Truck className="w-4 h-4 text-[#C5A059] shrink-0 mt-0.5" />
+              <div>
+                <span className="font-bold text-[#FAF6ED] block">Express Temperature Air</span>
+                <span className="text-[11px] text-[#7A7268]">24-48h dispatched across 28,000+ PIN codes</span>
+              </div>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <Award className="w-4 h-4 text-[#C5A059] shrink-0 mt-0.5" />
+              <div>
+                <span className="font-bold text-[#FAF6ED] block">Direct Scent Sourcing</span>
+                <span className="text-[11px] text-[#7A7268]">Procured directly from Dubai & Paris</span>
+              </div>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <Lock className="w-4 h-4 text-[#C5A059] shrink-0 mt-0.5" />
+              <div>
+                <span className="font-bold text-[#FAF6ED] block">256-Bit SSL Encrypted</span>
+                <span className="text-[11px] text-[#7A7268]">Instant UPI, credit cards & Google OAuth</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        {/* Editorial Notes Column (2 cols) */}
+        <div className="lg:col-span-2 space-y-4">
+          <h4 className="font-display text-xs font-extrabold uppercase tracking-[0.25em] text-[#FAF6ED] border-b border-white/[0.08] pb-3">
+            Journal
+          </h4>
+          <ul className="space-y-2.5 text-xs text-[#B8B2A7] font-medium">
+            <li>
+              <Link href="/about" className="hover:text-[#C5A059] transition-colors block text-[#F5E8C7]">
+                Our Brand Story
+              </Link>
+            </li>
+            <li>
+              <Link href="/#blog" className="hover:text-[#C5A059] transition-colors block">
+                Oud Layering Secrets
+              </Link>
+            </li>
+            <li>
+              <Link href="/#blog" className="hover:text-[#C5A059] transition-colors block">
+                Extrait vs. EDP Guide
+              </Link>
+            </li>
+            <li>
+              <Link href="/#reels" className="hover:text-[#C5A059] transition-colors block">
+                Community Video Reviews
+              </Link>
+            </li>
+            <li>
+              <Link href="#top" className="hover:text-[#C5A059] transition-colors block">
+                Back to Top ↑
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      {/* 3. Express Shipping Coverage Ribbon */}
+      <div className="border-t border-white/[0.06] bg-[#060608] py-4 px-5 sm:px-8">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 text-xs text-[#7A7268]">
+          <div className="flex items-center gap-2">
+            <MapPin className="w-3.5 h-3.5 text-[#C5A059]" />
+            <span className="text-neutral-300 font-semibold">Express Air Hubs:</span>
+            <span>Mumbai · Delhi NCR · Bengaluru · Hyderabad · Dubai Logistics Center</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Clock className="w-3.5 h-3.5 text-[#C5A059]" />
+            <span>Average Dispatch Time: <strong className="text-white">Under 18 Hours</strong></span>
+          </div>
+        </div>
+      </div>
+
+      {/* 4. Bottom Legal, Payment Badges & Copyright */}
+      <div className="border-t border-white/[0.08] py-8 px-5 sm:px-8 max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left text-xs text-[#7A7268]">
+        <div>
+          <p>© 2026 THE SCENT MAVERICK. All rights reserved.</p>
+          <p className="text-[11px] text-[#B8B2A7] mt-0.5">
+            Drop jaws. Drop panties.
+          </p>
+        </div>
+
+        {/* Security & Verification Tags & Admin Portal */}
+        <div className="flex flex-wrap items-center justify-center gap-3 text-[10px] font-bold uppercase tracking-wider text-[#B8B2A7]">
+          <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08]">
+            Instant UPI
+          </span>
+          <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08]">
+            RuPay & Visa
+          </span>
+          <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08]">
+            256-Bit SSL
+          </span>
+          <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08]">
+            100% Sealed
+          </span>
+          <Link
+            href="/admin"
+            className="px-2.5 py-1 rounded-md bg-[#C5A059]/15 text-[#C5A059] border border-[#C5A059]/40 hover:bg-[#C5A059] hover:text-[#0B0B0D] transition-colors"
+          >
+            🔒 Admin Portal
+          </Link>
+        </div>
+      </div>
+    </footer>
+  )
+}

@@ -1,26 +1,176 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    /* Color Palette extracted from The Scent Maverick Logo */
+    --maverick-gold: #C5A059;
+    --maverick-gold-light: #F5E8C7;
+    --maverick-gold-dark: #9E7B35;
+    --maverick-onyx: #0B0B0D;
+    --maverick-card: #131317;
+    --maverick-card-subtle: #18181E;
+    --maverick-champagne: #FAF6ED;
+    --maverick-platinum: #B8B2A7;
+    --maverick-border: rgba(197, 160, 89, 0.22);
+    --maverick-border-glow: rgba(197, 160, 89, 0.45);
+
+    /* Theme Tokens */
+    --background: #0B0B0D;
+    --foreground: #FAF6ED;
+    --card: #131317;
+    --card-foreground: #FAF6ED;
+    --primary: #C5A059;
+    --primary-foreground: #0B0B0D;
+    --secondary: #18181E;
+    --secondary-foreground: #FAF6ED;
+    --muted: #18181E;
+    --muted-foreground: #B8B2A7;
+    --accent: #C5A059;
+    --accent-foreground: #0B0B0D;
+    --border: rgba(197, 160, 89, 0.22);
+    --ring: #C5A059;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+html.lenis, html.lenis body {
+  height: auto;
 }
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+html, body {
+  max-width: 100vw;
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-montserrat), 'Montserrat', sans-serif;
+  position: relative;
+}
+
+/* Typography Hierarchy */
+.font-display {
+  font-family: var(--font-playfair), 'Playfair Display', Georgia, serif;
+}
+
+.font-sans-brand {
+  font-family: var(--font-montserrat), 'Montserrat', sans-serif;
+}
+
+/* Signature Maverick Gold Gradients */
+.gold-text {
+  background: linear-gradient(120deg, #FAF6ED 0%, #E8CD96 35%, #C5A059 70%, #9E7B35 100%);
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.gold-badge {
+  background: linear-gradient(135deg, rgba(197, 160, 89, 0.18), rgba(197, 160, 89, 0.05));
+  border: 1px solid rgba(197, 160, 89, 0.45);
+  color: #F5E8C7;
+}
+
+.gold-button {
+  background: linear-gradient(135deg, #F5E8C7 0%, #C5A059 55%, #9E7B35 100%);
+  color: #0B0B0D !important;
+  font-family: var(--font-montserrat), 'Montserrat', sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 20px -2px rgba(197, 160, 89, 0.4);
+}
+
+.gold-button:hover {
+  box-shadow: 0 6px 28px rgba(197, 160, 89, 0.6);
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+/* Luxury Glassmorphism */
+.glass {
+  background: rgba(19, 19, 23, 0.82);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(197, 160, 89, 0.22);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+}
+
+.glass-subtle {
+  background: rgba(19, 19, 23, 0.5);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(197, 160, 89, 0.15);
+}
+
+.glass-nav {
+  background: rgba(11, 11, 13, 0.92);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(197, 160, 89, 0.25);
+}
+
+/* Custom Scrollbars in Maverick Gold */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0B0B0D;
+}
+::-webkit-scrollbar-thumb {
+  background: #C5A059;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #E8CD96;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ── Gravity Well: Zero-G Floating Bob Animation ── */
+@keyframes gravity-bob {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-16px) rotate(1.2deg);
+  }
+  60% {
+    transform: translateY(8px) rotate(-0.8deg);
+  }
+  80% {
+    transform: translateY(-6px) rotate(0.4deg);
+  }
+}
+
+.animate-gravity-bob {
+  animation: gravity-bob 5s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-gravity-bob {
+    animation: none !important;
+  }
+}
+

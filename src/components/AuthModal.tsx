@@ -1,0 +1,283 @@
+'use client'
+
+import React, { useState } from 'react'
+import {
+  X,
+  Mail,
+  Lock,
+  Sparkles,
+  Check,
+  Crown,
+  Truck,
+  ShieldCheck,
+  Compass,
+} from 'lucide-react'
+import { createClient } from '@/lib/supabase/client'
+
+interface AuthModalProps {
+  isOpen: boolean
+  onClose: () => void
+}
+
+export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [isSignUp, setIsSignUp] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+
+  if (!isOpen) return null
+
+  const handleOAuthLogin = async (provider: 'google') => {
+    try {
+      setLoading(true)
+      const supabase = createClient()
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+        },
+      })
+      if (error) throw error
+    } catch (err: any) {
+      setMessage({ type: 'error', text: err.message || 'OAuth sign-in failed' })
+      setLoading(false)
+    }
+  }
+
+  const handleEmailAuth = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!email || !password) return
+
+    setLoading(true)
+    setMessage(null)
+
+    try {
+      const supabase = createClient()
+      if (isSignUp) {
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+        })
+        if (error) throw error
+        setMessage({
+          type: 'success',
+          text: 'Account created! Check your email to confirm.',
+        })
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        })
+        if (error) throw error
+        setMessage({ type: 'success', text: 'Welcome back! Signed in successfully.' })
+        setTimeout(() => {
+          onClose()
+        }, 1000)
+      }
+    } catch (err: any) {
+      setMessage({
+        type: 'error',
+        text: err.message || 'Authentication failed. Check your credentials.',
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="absolute inset-0" onClick={onClose} />
+      
+      {/* 2-Column Split Luxury Modal Window */}
+      <div className="relative z-10 max-w-2xl w-full rounded-3xl overflow-hidden border border-[#C5A059]/40 bg-[#131317] shadow-2xl grid grid-cols-1 md:grid-cols-12">
+        {/* Close Button */}
+        <button
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute top-4 right-4 z-20 p-1.5 rounded-full bg-white/[0.08] text-[#FAF6ED] hover:text-[#C5A059] hover:scale-105 transition-transform cursor-pointer border border-[#C5A059]/30"
+        >
+          <X className="w-4 h-4" />
+        </button>
+
+        {/* 1. Left Column: Luxury Member Benefits & Scent Society Branding (5 Cols) */}
+        <div className="md:col-span-5 bg-gradient-to-b from-[#181820] via-[#141419] to-[#0F0F13] p-6 sm:p-7 border-b md:border-b-0 md:border-r border-white/[0.08] flex flex-col justify-between relative overflow-hidden">
+          {/* Subtle Ambient Glow */}
+          <div className="absolute -top-12 -left-12 w-48 h-48 rounded-full bg-[#C5A059]/10 blur-3xl pointer-events-none" />
+
+          <div className="space-y-4 relative z-10">
+            {/* Logo Badge */}
+            <div className="bg-[#FAF6ED] px-3 py-1 rounded-xl border border-[#C5A059]/40 shadow-md inline-flex items-center">
+              <img
+                src="/images/logo.png"
+                alt="The Scent Maverick"
+                className="h-6 w-auto object-contain"
+              />
+            </div>
+
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full gold-badge text-[9px] uppercase font-bold tracking-widest mb-1.5">
+                <Crown className="w-3 h-3 text-[#C5A059]" /> VIP Society
+              </div>
+              <h3 className="font-display text-xl font-bold text-[#FAF6ED] leading-snug">
+                Collector Privileges
+              </h3>
+              <p className="text-[11px] text-[#B8B2A7] mt-1 leading-relaxed">
+                Join our private circle for priority fragrance allocations.
+              </p>
+            </div>
+
+            {/* Member Perks List */}
+            <ul className="space-y-2.5 pt-2 text-[11px] text-[#FAF6ED]">
+              <li className="flex items-start gap-2">
+                <Sparkles className="w-3.5 h-3.5 text-[#C5A059] shrink-0 mt-0.5" />
+                <span>Private limited batch drop notices</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Truck className="w-3.5 h-3.5 text-[#C5A059] shrink-0 mt-0.5" />
+                <span>Priority temperature air transit</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Compass className="w-3.5 h-3.5 text-[#C5A059] shrink-0 mt-0.5" />
+                <span>1-on-1 WhatsApp olfactive advice</span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Bottom Security Guarantee */}
+          <div className="pt-4 mt-4 border-t border-white/[0.08] flex items-center gap-2 text-[10px] text-[#7A7268] relative z-10">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#C5A059] shrink-0" />
+            <span>100% Sealed · 256-Bit SSL Encrypted</span>
+          </div>
+        </div>
+
+        {/* 2. Right Column: Compact, Sleek Authentication Form (7 Cols) */}
+        <div className="md:col-span-7 p-6 sm:p-7 flex flex-col justify-center bg-[#131317]">
+          {/* Header */}
+          <div className="mb-4">
+            <h4 className="font-display text-lg sm:text-xl font-extrabold text-[#FAF6ED]">
+              {isSignUp ? 'Create VIP Account' : 'Member Sign In'}
+            </h4>
+            <p className="text-[11px] text-[#B8B2A7] mt-0.5">
+              {isSignUp
+                ? 'Sign up in seconds to access your collection dashboard.'
+                : 'Enter your credentials to access your private vault.'}
+            </p>
+          </div>
+
+          {/* Status Alert */}
+          {message && (
+            <div
+              className={`mb-3 p-2.5 rounded-xl text-xs flex items-center gap-2 ${
+                message.type === 'success'
+                  ? 'bg-[#C5A059]/15 border border-[#C5A059]/40 text-[#F5E8C7]'
+                  : 'bg-red-500/10 border border-red-500/30 text-red-300'
+              }`}
+            >
+              {message.type === 'success' && <Check className="w-3.5 h-3.5 text-[#C5A059] shrink-0" />}
+              <span className="text-[11px] leading-tight">{message.text}</span>
+            </div>
+          )}
+
+          {/* Google OAuth Single-Click */}
+          <button
+            onClick={() => handleOAuthLogin('google')}
+            disabled={loading}
+            className="w-full py-2.5 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.1] hover:border-[#C5A059]/40 text-xs font-bold uppercase tracking-wider text-[#FAF6ED] flex items-center justify-center gap-2.5 transition-all cursor-pointer shadow-sm"
+          >
+            <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+              <path
+                fill="#4285F4"
+                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.98 0 12s.45 3.82 1.25 5.42l4.03-3.15z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
+              />
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+
+          {/* Divider */}
+          <div className="my-3 flex items-center gap-2.5">
+            <div className="flex-1 h-[1px] bg-white/[0.08]" />
+            <span className="text-[9px] text-[#7A7268] uppercase tracking-widest font-semibold">
+              or with email
+            </span>
+            <div className="flex-1 h-[1px] bg-white/[0.08]" />
+          </div>
+
+          {/* Email / Password Form */}
+          <form onSubmit={handleEmailAuth} className="space-y-2.5">
+            <div className="relative">
+              <Mail className="w-3.5 h-3.5 text-[#7A7268] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Email address"
+                required
+                className="w-full bg-[#18181E] border border-[#C5A059]/25 focus:border-[#C5A059] rounded-xl py-2.5 pl-9 pr-3 text-xs text-[#FAF6ED] placeholder-[#7A7268] focus:outline-none transition-colors"
+              />
+            </div>
+
+            <div className="relative">
+              <Lock className="w-3.5 h-3.5 text-[#7A7268] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                required
+                className="w-full bg-[#18181E] border border-[#C5A059]/25 focus:border-[#C5A059] rounded-xl py-2.5 pl-9 pr-3 text-xs text-[#FAF6ED] placeholder-[#7A7268] focus:outline-none transition-colors"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full gold-button py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider cursor-pointer shadow-md mt-1"
+            >
+              {loading ? 'Authenticating...' : isSignUp ? 'Create VIP Account' : 'Sign In'}
+            </button>
+          </form>
+
+          {/* Switcher */}
+          <div className="mt-3.5 text-center text-xs text-[#B8B2A7]">
+            {isSignUp ? (
+              <span>
+                Already a member?{' '}
+                <button
+                  type="button"
+                  onClick={() => setIsSignUp(false)}
+                  className="text-[#C5A059] font-bold hover:underline cursor-pointer"
+                >
+                  Sign In
+                </button>
+              </span>
+            ) : (
+              <span>
+                New to The Scent Maverick?{' '}
+                <button
+                  type="button"
+                  onClick={() => setIsSignUp(true)}
+                  className="text-[#C5A059] font-bold hover:underline cursor-pointer"
+                >
+                  Create Account
+                </button>
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
