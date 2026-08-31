@@ -14,16 +14,12 @@ import EditorialJournal from '@/components/EditorialJournal'
 import CartDrawer from '@/components/CartDrawer'
 import AuthModal from '@/components/AuthModal'
 import Footer from '@/components/Footer'
-import CustomCursor from '@/components/CustomCursor'
 
 export default function HomePage() {
   const [isAuthOpen, setIsAuthOpen] = useState(false)
 
   return (
     <div id="top" className="min-h-screen bg-[var(--background)] flex flex-col">
-      {/* Luxury Dynamic Glowing Cursor & Spotlight */}
-      <CustomCursor />
-
       {/* Top Banner */}
       <AnnouncementBar />
 
