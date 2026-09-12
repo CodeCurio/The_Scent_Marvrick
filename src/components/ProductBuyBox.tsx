@@ -63,7 +63,7 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
     : null
 
   return (
-    <div className="rounded-3xl p-6 sm:p-8 bg-[#121217] border border-[#C5A059]/35 shadow-2xl space-y-6">
+    <div className="rounded-3xl p-6 sm:p-8 bg-card border border-primary/35 shadow-2xl space-y-6">
       {/* House & Category Header */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
@@ -72,7 +72,7 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
               {product.house}
             </span>
             <span className="text-white/20">·</span>
-            <span className="text-xs text-[#A8A196] font-medium">
+            <span className="text-xs text-muted-foreground font-medium">
               {product.category === 'middle-eastern' ? 'Middle Eastern Haute' : 'French Niche'}
             </span>
           </div>
@@ -80,17 +80,17 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
           <button
             onClick={handleShare}
             aria-label="Share Fragrance"
-            className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-[#FAF6ED] hover:text-[#C5A059] border border-white/10 transition-all cursor-pointer"
+            className="p-2 rounded-xl bg-foreground/[0.04] hover:bg-foreground/[0.08] text-foreground hover:text-[#C5A059] border border-foreground/10 transition-all cursor-pointer"
           >
             <Share2 className="w-4 h-4" />
           </button>
         </div>
 
-        <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#FAF6ED] tracking-tight leading-tight">
+        <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight leading-tight">
           {product.name}
         </h1>
 
-        <p className="text-xs sm:text-sm text-[#F5E8C7] font-semibold">
+        <p className="text-xs sm:text-sm text-foreground font-semibold">
           {product.subtitle} · {product.size}
         </p>
       </div>
@@ -99,11 +99,11 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
       <div className="p-4 sm:p-5 rounded-2xl bg-[#16161D] border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-baseline gap-3">
-            <span className="font-display text-3xl sm:text-4xl font-extrabold text-[#FAF6ED]">
+            <span className="font-display text-3xl sm:text-4xl font-extrabold text-foreground">
               {formatINR(product.price * qty)}
             </span>
             {product.originalPrice && (
-              <span className="text-sm text-[#A8A196] line-through font-semibold">
+              <span className="text-sm text-muted-foreground line-through font-semibold">
                 {formatINR(product.originalPrice * qty)}
               </span>
             )}
@@ -113,7 +113,7 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
               </span>
             )}
           </div>
-          <p className="text-[11px] text-[#A8A196]">
+          <p className="text-[11px] text-muted-foreground">
             Inclusive of all taxes · Free air express shipping across India
           </p>
         </div>
@@ -128,7 +128,7 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
       </div>
 
       {/* Description */}
-      <p className="text-xs sm:text-sm text-[#B8B2A7] leading-relaxed font-normal">
+      <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-normal">
         {product.description}
       </p>
 
@@ -136,22 +136,22 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
       <div className="space-y-3 pt-2">
         <div className="flex items-center gap-3">
           {/* Quantity Counter */}
-          <div className="flex items-center bg-[#181820] rounded-2xl border border-white/10 p-1">
+          <div className="flex items-center bg-[#181820] rounded-2xl border border-foreground/10 p-1">
             <button
               onClick={() => setQty(Math.max(1, qty - 1))}
               disabled={qty <= 1}
               aria-label="Decrease Quantity"
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-[#FAF6ED] hover:bg-white/[0.06] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-xl flex items-center justify-center text-foreground hover:bg-white/[0.06] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
             >
               <Minus className="w-4 h-4" />
             </button>
-            <span className="w-10 text-center font-bold text-sm text-[#FAF6ED]">
+            <span className="w-10 text-center font-bold text-sm text-foreground">
               {qty}
             </span>
             <button
               onClick={() => setQty(qty + 1)}
               aria-label="Increase Quantity"
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-[#FAF6ED] hover:bg-white/[0.06] transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-xl flex items-center justify-center text-foreground hover:bg-white/[0.06] transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
             </button>

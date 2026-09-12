@@ -23,21 +23,21 @@ export default function ScentPerformanceRadar({
   reviewsCount,
 }: ScentPerformanceRadarProps) {
   return (
-    <div className="rounded-3xl p-6 sm:p-8 bg-[#121217] border border-[#C5A059]/25 shadow-xl space-y-6">
+    <div className="rounded-3xl p-6 sm:p-8 bg-card border border-[#C5A059]/25 shadow-xl space-y-6">
       <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
         <div>
           <div className="flex items-center gap-1.5 text-[10px] uppercase font-extrabold tracking-[0.25em] text-[#C5A059]">
             <Zap className="w-3.5 h-3.5" />
             <span>High-Heat &amp; Longevity Benchmark</span>
           </div>
-          <h3 className="font-display text-xl sm:text-2xl font-bold text-[#FAF6ED] mt-1">
+          <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground mt-1">
             Performance &amp; Sillage Metrics
           </h3>
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-[#FAF6ED] font-bold bg-[#C5A059]/15 px-3 py-1 rounded-full border border-[#C5A059]/40">
+        <div className="flex items-center gap-1.5 text-xs text-foreground font-bold bg-[#C5A059]/15 px-3 py-1 rounded-full border border-[#C5A059]/40">
           <Star className="w-3.5 h-3.5 text-[#C5A059] fill-current" />
           <span>{rating} / 5</span>
-          <span className="text-[#A8A196] font-normal">({reviewsCount})</span>
+          <span className="text-muted-foreground font-normal">({reviewsCount})</span>
         </div>
       </div>
 
@@ -54,8 +54,8 @@ export default function ScentPerformanceRadar({
               Beast Mode
             </span>
           </div>
-          <p className="text-sm font-extrabold text-[#FAF6ED]">{longevity}</p>
-          <div className="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+          <p className="text-sm font-extrabold text-foreground">{longevity}</p>
+          <div className="w-full h-1.5 rounded-full bg-foreground/[0.08] overflow-hidden">
             <div className="h-full bg-gradient-to-r from-[#C5A059] to-emerald-400 w-[95%] rounded-full shadow-[0_0_8px_rgba(52,211,153,0.5)]" />
           </div>
         </div>
@@ -67,12 +67,12 @@ export default function ScentPerformanceRadar({
               <Wind className="w-4 h-4" />
               <span>Sillage &amp; Projection Trail</span>
             </div>
-            <span className="text-[10px] font-black text-[#F5E8C7] bg-[#C5A059]/20 px-2 py-0.5 rounded">
+            <span className="text-[10px] font-black text-foreground bg-[#C5A059]/20 px-2 py-0.5 rounded">
               Heavy Trail
             </span>
           </div>
-          <p className="text-sm font-extrabold text-[#FAF6ED]">{sillage}</p>
-          <div className="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+          <p className="text-sm font-extrabold text-foreground">{sillage}</p>
+          <div className="w-full h-1.5 rounded-full bg-foreground/[0.08] overflow-hidden">
             <div className="h-full bg-gradient-to-r from-[#C5A059] to-[#F5E8C7] w-[90%] rounded-full shadow-[0_0_8px_rgba(197,160,89,0.5)]" />
           </div>
         </div>
@@ -84,12 +84,12 @@ export default function ScentPerformanceRadar({
               <Flame className="w-4 h-4" />
               <span>Oil Concentration</span>
             </div>
-            <span className="text-[10px] font-black text-[#FAF6ED] bg-white/[0.08] px-2 py-0.5 rounded">
+            <span className="text-[10px] font-black text-foreground bg-foreground/[0.08] px-2 py-0.5 rounded">
               High Maceration
             </span>
           </div>
-          <p className="text-sm font-extrabold text-[#FAF6ED]">{concentration}</p>
-          <p className="text-[11px] text-[#A8A196]">Directly distilled in {origin}</p>
+          <p className="text-sm font-extrabold text-foreground">{concentration}</p>
+          <p className="text-[11px] text-muted-foreground">Directly distilled in {origin}</p>
         </div>
 
         {/* 4. Ideal Occasion */}
@@ -103,8 +103,8 @@ export default function ScentPerformanceRadar({
               Signature
             </span>
           </div>
-          <p className="text-sm font-extrabold text-[#FAF6ED]">{occasion}</p>
-          <p className="text-[11px] text-[#A8A196]">Tested in extreme Indian weather</p>
+          <p className="text-sm font-extrabold text-foreground">{occasion}</p>
+          <p className="text-[11px] text-muted-foreground">Tested in extreme Indian weather</p>
         </div>
       </div>
     </div>

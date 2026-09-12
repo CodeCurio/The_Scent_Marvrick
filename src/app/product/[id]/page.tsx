@@ -76,25 +76,25 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   ).slice(0, 3)
 
   return (
-    <div className="min-h-screen bg-[#0B0B0D] text-[#FAF6ED] flex flex-col font-sans-brand selection:bg-[#C5A059]/30 selection:text-[#F5E8C7]">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans-brand selection:bg-[#C5A059]/30 selection:text-foreground">
       {/* Navigation */}
       <Navbar />
 
       {/* Main Container */}
       <main className="flex-1 max-w-[1500px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         {/* ════════════ BREADCRUMBS ════════════ */}
-        <nav className="flex items-center gap-2 text-xs text-[#A8A196] pb-6 border-b border-white/[0.06] mb-8 overflow-x-auto no-scrollbar whitespace-nowrap">
-          <Link href="/" className="hover:text-[#FAF6ED] transition-colors">
+        <nav className="flex items-center gap-2 text-xs text-muted-foreground pb-6 border-b border-white/[0.06] mb-8 overflow-x-auto no-scrollbar whitespace-nowrap">
+          <Link href="/" className="hover:text-foreground transition-colors">
             Home
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-[#C5A059]/60 shrink-0" />
-          <Link href="/#catalog" className="hover:text-[#FAF6ED] transition-colors">
+          <Link href="/#catalog" className="hover:text-foreground transition-colors">
             Vault Catalog
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-[#C5A059]/60 shrink-0" />
           <span className="text-[#C5A059] font-medium">{product.house}</span>
           <ChevronRight className="w-3.5 h-3.5 text-[#C5A059]/60 shrink-0" />
-          <span className="text-[#FAF6ED] font-bold truncate">{product.name}</span>
+          <span className="text-foreground font-bold truncate">{product.name}</span>
         </nav>
 
         {/* ════════════ HERO STAGE (GALLERY & BUY CONSOLE) ════════════ */}
@@ -118,7 +118,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               </div>
 
               {/* Climate Season Pill */}
-              <div className="absolute top-5 right-5 z-20 text-[10px] font-bold text-[#F5E8C7] bg-white/[0.08] backdrop-blur-md px-3 py-1 rounded-full border border-white/10 uppercase tracking-wider">
+              <div className="absolute top-5 right-5 z-20 text-[10px] font-bold text-foreground bg-foreground/[0.08] backdrop-blur-md px-3 py-1 rounded-full border border-foreground/10 uppercase tracking-wider">
                 {product.season} Edition
               </div>
 
@@ -134,7 +134,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               </div>
 
               {/* Authentication Stamp */}
-              <div className="absolute bottom-5 inset-x-5 z-20 flex items-center justify-between text-xs bg-black/75 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/10 text-[#FAF6ED]">
+              <div className="absolute bottom-5 inset-x-5 z-20 flex items-center justify-between text-xs bg-black/75 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-foreground/10 text-foreground">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-[#C5A059]" />
                   <span className="font-bold text-[11px]">Official Batch Verified</span>
@@ -155,11 +155,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 return (
                   <div
                     key={i}
-                    className="p-3 rounded-2xl bg-[#141419] border border-white/[0.06] space-y-1"
+                    className="p-3 rounded-2xl bg-secondary border border-white/[0.06] space-y-1"
                   >
                     <Icon className="w-4 h-4 text-[#C5A059] mx-auto" />
-                    <p className="text-[11px] font-bold text-[#FAF6ED] leading-tight">{pill.label}</p>
-                    <p className="text-[9px] text-[#A8A196]">{pill.sub}</p>
+                    <p className="text-[11px] font-bold text-foreground leading-tight">{pill.label}</p>
+                    <p className="text-[9px] text-muted-foreground">{pill.sub}</p>
                   </div>
                 )
               })}
@@ -208,7 +208,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   <Flame className="w-3.5 h-3.5" />
                   <span>Curated Pairings</span>
                 </div>
-                <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#FAF6ED] mt-1">
+                <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground mt-1">
                   You May Also Admire
                 </h3>
               </div>
@@ -225,7 +225,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 <Link
                   key={rel.id}
                   href={`/product/${rel.id}`}
-                  className="p-5 rounded-3xl bg-[#141419] border border-[#C5A059]/20 hover:border-[#C5A059] transition-all hover:-translate-y-1.5 shadow-xl flex flex-col justify-between group"
+                  className="p-5 rounded-3xl bg-secondary border border-[#C5A059]/20 hover:border-[#C5A059] transition-all hover:-translate-y-1.5 shadow-xl flex flex-col justify-between group"
                 >
                   <div className="relative aspect-square w-full rounded-2xl bg-[#F5EEDB] p-4 flex items-center justify-center overflow-hidden mb-4 shadow-inner">
                     <Image
@@ -243,11 +243,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                     <span className="text-[10px] uppercase font-bold text-[#C5A059] tracking-wider block">
                       {rel.house}
                     </span>
-                    <h4 className="font-display text-base font-bold text-[#FAF6ED] group-hover:text-[#F5E8C7] transition-colors truncate">
+                    <h4 className="font-display text-base font-bold text-foreground group-hover:text-foreground transition-colors truncate">
                       {rel.name}
                     </h4>
                     <div className="flex items-center justify-between pt-2">
-                      <span className="text-sm font-extrabold text-[#FAF6ED]">
+                      <span className="text-sm font-extrabold text-foreground">
                         {formatINR(rel.price)}
                       </span>
                       <span className="text-[10px] font-bold text-[#C5A059] uppercase tracking-wider">

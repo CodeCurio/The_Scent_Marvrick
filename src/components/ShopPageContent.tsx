@@ -190,7 +190,7 @@ export default function ShopPageContent() {
   const frenchNicheCount = PRODUCTS.filter((p) => p.category === 'french-niche').length
 
   return (
-    <div className="w-full bg-[#0B0B0D]">
+    <div className="w-full bg-background">
       {/* ── TOP STICKY TOOLBAR (Optimized for Mobile & Desktop) ── */}
       <div className="sticky top-[68px] sm:top-[73px] z-30 px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 border-b border-[#C5A059]/20 bg-[#0E0E12]/95 backdrop-blur-md shadow-md space-y-2">
         <div className="flex items-center justify-between gap-2.5">
@@ -198,7 +198,7 @@ export default function ShopPageContent() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setMobileFiltersOpen(true)}
-              className="lg:hidden px-3 py-1.5 rounded-xl bg-[#16161D] border border-[#C5A059]/40 text-[11px] font-extrabold text-[#FAF6ED] flex items-center gap-1.5 hover:bg-[#C5A059] hover:text-[#0B0B0D] transition-all cursor-pointer shadow-sm shrink-0"
+              className="lg:hidden px-3 py-1.5 rounded-xl bg-[#16161D] border border-[#C5A059]/40 text-[11px] font-extrabold text-foreground flex items-center gap-1.5 hover:bg-[#C5A059] hover:text-[#0B0B0D] transition-all cursor-pointer shadow-sm shrink-0"
             >
               <SlidersHorizontal className="w-3.5 h-3.5 text-[#C5A059]" />
               <span>Filters</span>
@@ -207,20 +207,20 @@ export default function ShopPageContent() {
               )}
             </button>
 
-            <span className="text-[11px] sm:text-xs text-[#A8A196] font-medium whitespace-nowrap">
-              <strong className="text-[#FAF6ED]">{filteredProducts.length}</strong> Bottles
+            <span className="text-[11px] sm:text-xs text-muted-foreground font-medium whitespace-nowrap">
+              <strong className="text-foreground">{filteredProducts.length}</strong> Bottles
             </span>
           </div>
 
           {/* Active Search Filter indicator (if searched from Navbar) + Sort */}
           <div className="flex items-center gap-2.5 justify-end">
             {searchQuery && (
-              <div className="flex items-center gap-1.5 bg-[#C5A059]/15 border border-[#C5A059]/40 px-2.5 py-1 rounded-xl text-[11px] text-[#FAF6ED]">
-                <span className="text-[#A8A196]">Query:</span>
+              <div className="flex items-center gap-1.5 bg-[#C5A059]/15 border border-[#C5A059]/40 px-2.5 py-1 rounded-xl text-[11px] text-foreground">
+                <span className="text-muted-foreground">Query:</span>
                 <strong className="text-[#C5A059] truncate max-w-[100px] sm:max-w-[140px]">&ldquo;{searchQuery}&rdquo;</strong>
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="p-0.5 rounded-full hover:bg-[#C5A059] hover:text-[#0B0B0D] text-[#A8A196] cursor-pointer transition-colors ml-0.5"
+                  className="p-0.5 rounded-full hover:bg-[#C5A059] hover:text-[#0B0B0D] text-muted-foreground cursor-pointer transition-colors ml-0.5"
                   title="Clear search query"
                 >
                   <X className="w-3 h-3" />
@@ -228,18 +228,18 @@ export default function ShopPageContent() {
               </div>
             )}
 
-            <div className="flex items-center gap-1 bg-[#141419] border border-white/10 rounded-xl px-2.5 py-1 shrink-0">
+            <div className="flex items-center gap-1 bg-secondary border border-foreground/10 rounded-xl px-2.5 py-1 shrink-0">
               <ArrowUpDown className="w-3 h-3 text-[#C5A059]" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="bg-transparent text-[10px] sm:text-xs text-[#FAF6ED] font-bold outline-none cursor-pointer pr-1"
+                className="bg-transparent text-[10px] sm:text-xs text-foreground font-bold outline-none cursor-pointer pr-1"
               >
-                <option value="featured" className="bg-[#141419]">Featured</option>
-                <option value="price-low" className="bg-[#141419]">₹ Low → High</option>
-                <option value="price-high" className="bg-[#141419]">₹ High → Low</option>
-                <option value="rating" className="bg-[#141419]">Top Rated</option>
-                <option value="reviews" className="bg-[#141419]">Popular</option>
+                <option value="featured" className="bg-secondary">Featured</option>
+                <option value="price-low" className="bg-secondary">₹ Low → High</option>
+                <option value="price-high" className="bg-secondary">₹ High → Low</option>
+                <option value="rating" className="bg-secondary">Top Rated</option>
+                <option value="reviews" className="bg-secondary">Popular</option>
               </select>
             </div>
           </div>
@@ -252,7 +252,7 @@ export default function ShopPageContent() {
             className={`px-3 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
               selectedCategory === 'all'
                 ? 'gold-button shadow'
-                : 'bg-white/[0.04] text-[#B8B2A7] hover:text-[#FAF6ED]'
+                : 'bg-foreground/[0.04] text-muted-foreground hover:text-foreground'
             }`}
           >
             All Vault ({PRODUCTS.length})
@@ -262,7 +262,7 @@ export default function ShopPageContent() {
             className={`px-3 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
               selectedCategory === 'middle-eastern'
                 ? 'gold-button shadow'
-                : 'bg-white/[0.04] text-[#B8B2A7] hover:text-[#FAF6ED]'
+                : 'bg-foreground/[0.04] text-muted-foreground hover:text-foreground'
             }`}
           >
             Middle Eastern ({middleEasternCount})
@@ -272,7 +272,7 @@ export default function ShopPageContent() {
             className={`px-3 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
               selectedCategory === 'french-niche'
                 ? 'gold-button shadow'
-                : 'bg-white/[0.04] text-[#B8B2A7] hover:text-[#FAF6ED]'
+                : 'bg-foreground/[0.04] text-muted-foreground hover:text-foreground'
             }`}
           >
             French Niche ({frenchNicheCount})
@@ -294,12 +294,12 @@ export default function ShopPageContent() {
         {/* ── DESKTOP FIXED LEFT SIDEBAR (STICKY WITH DATA-LENIS-PREVENT) ── */}
         <aside
           data-lenis-prevent
-          className="hidden lg:flex flex-col w-[270px] xl:w-[295px] shrink-0 sticky top-[148px] h-[calc(100vh-170px)] overflow-y-auto no-scrollbar rounded-3xl border border-[#C5A059]/25 bg-[#121217] p-5 space-y-5 shadow-xl select-none"
+          className="hidden lg:flex flex-col w-[270px] xl:w-[295px] shrink-0 sticky top-[148px] h-[calc(100vh-170px)] overflow-y-auto no-scrollbar rounded-3xl border border-[#C5A059]/25 bg-card p-5 space-y-5 shadow-xl select-none"
         >
           <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4 text-[#C5A059]" />
-              <h3 className="font-display font-bold text-sm text-[#FAF6ED]">Filter Vault</h3>
+              <h3 className="font-display font-bold text-sm text-foreground">Filter Vault</h3>
             </div>
             {hasActiveFilters && (
               <button
@@ -313,7 +313,7 @@ export default function ShopPageContent() {
 
           {/* 1. Category */}
           <div className="space-y-1.5">
-            <label className="text-[9px] uppercase tracking-wider font-black text-[#A8A196] block">
+            <label className="text-[9px] uppercase tracking-wider font-black text-muted-foreground block">
               Origin &amp; Category
             </label>
             <div className="space-y-1 text-xs">
@@ -328,7 +328,7 @@ export default function ShopPageContent() {
                   className={`w-full text-left px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer flex items-center justify-between text-xs ${
                     selectedCategory === cat.id
                       ? 'bg-[#C5A059] text-[#0B0B0D] shadow'
-                      : 'text-[#D8D2C5] hover:bg-white/[0.04]'
+                      : 'text-[#D8D2C5] hover:bg-foreground/[0.04]'
                   }`}
                 >
                   <span>{cat.label}</span>
@@ -341,7 +341,7 @@ export default function ShopPageContent() {
           {/* 2. Max Price */}
           <div className="space-y-2 pt-3 border-t border-white/[0.06]">
             <div className="flex items-center justify-between text-xs">
-              <label className="text-[9px] uppercase tracking-wider font-black text-[#A8A196]">
+              <label className="text-[9px] uppercase tracking-wider font-black text-muted-foreground">
                 Max Price
               </label>
               <span className="font-extrabold text-[#C5A059]">{formatINR(priceMax)}</span>
@@ -363,7 +363,7 @@ export default function ShopPageContent() {
 
           {/* 3. Maison / House */}
           <div className="space-y-1.5 pt-3 border-t border-white/[0.06]">
-            <label className="text-[9px] uppercase tracking-wider font-black text-[#A8A196] block">
+            <label className="text-[9px] uppercase tracking-wider font-black text-muted-foreground block">
               Maison / House
             </label>
             <div className="space-y-1">
@@ -373,7 +373,7 @@ export default function ShopPageContent() {
                   <label
                     key={house}
                     onClick={() => toggleHouse(house)}
-                    className="flex items-center gap-2 text-xs text-[#FAF6ED] cursor-pointer p-1 rounded-lg hover:bg-white/[0.04] transition-colors"
+                    className="flex items-center gap-2 text-xs text-foreground cursor-pointer p-1 rounded-lg hover:bg-foreground/[0.04] transition-colors"
                   >
                     <div
                       className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors shrink-0 ${
@@ -393,7 +393,7 @@ export default function ShopPageContent() {
 
           {/* 4. Notes */}
           <div className="space-y-1.5 pt-3 border-t border-white/[0.06]">
-            <label className="text-[9px] uppercase tracking-wider font-black text-[#A8A196] block">
+            <label className="text-[9px] uppercase tracking-wider font-black text-muted-foreground block">
               Olfactory Notes
             </label>
             <div className="flex flex-wrap gap-1">
@@ -406,7 +406,7 @@ export default function ShopPageContent() {
                     className={`text-[10px] px-2 py-0.5 rounded-md border font-semibold transition-all cursor-pointer ${
                       isSelected
                         ? 'bg-[#C5A059] text-[#0B0B0D] border-[#C5A059] font-bold shadow'
-                        : 'bg-white/[0.03] text-[#FAF6ED] border-white/10 hover:border-[#C5A059]/40'
+                        : 'bg-foreground/[0.03] text-foreground border-foreground/10 hover:border-[#C5A059]/40'
                     }`}
                   >
                     {note}
@@ -418,7 +418,7 @@ export default function ShopPageContent() {
 
           {/* 5. Season */}
           <div className="space-y-1.5 pt-3 border-t border-white/[0.06]">
-            <label className="text-[9px] uppercase tracking-wider font-black text-[#A8A196] block">
+            <label className="text-[9px] uppercase tracking-wider font-black text-muted-foreground block">
               Season &amp; Climate
             </label>
             <div className="space-y-1">
@@ -428,7 +428,7 @@ export default function ShopPageContent() {
                   <label
                     key={season.id}
                     onClick={() => toggleSeason(season.id)}
-                    className="flex items-center gap-2 text-xs text-[#FAF6ED] cursor-pointer p-1 rounded-lg hover:bg-white/[0.04] transition-colors"
+                    className="flex items-center gap-2 text-xs text-foreground cursor-pointer p-1 rounded-lg hover:bg-foreground/[0.04] transition-colors"
                   >
                     <div
                       className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors shrink-0 ${
@@ -451,12 +451,12 @@ export default function ShopPageContent() {
         <section className="flex-1 min-w-0">
           {filteredProducts.length === 0 ? (
             /* Empty State */
-            <div className="p-10 text-center rounded-3xl bg-[#141419] border border-[#C5A059]/30 space-y-4 shadow-xl max-w-md mx-auto mt-8">
+            <div className="p-10 text-center rounded-3xl bg-secondary border border-[#C5A059]/30 space-y-4 shadow-xl max-w-md mx-auto mt-8">
               <Sparkles className="w-8 h-8 text-[#C5A059] mx-auto opacity-70" />
-              <h3 className="font-display text-lg font-bold text-[#FAF6ED]">
+              <h3 className="font-display text-lg font-bold text-foreground">
                 No Fragrances Match
               </h3>
-              <p className="text-xs text-[#A8A196]">
+              <p className="text-xs text-muted-foreground">
                 Try clearing active filters to view other bottles.
               </p>
               <button
@@ -492,7 +492,7 @@ export default function ShopPageContent() {
                           <span className="truncate">{product.badge}</span>
                         </span>
 
-                        <div className="flex items-center gap-0.5 sm:gap-1 text-[9px] sm:text-[10px] text-[#FAF6ED] bg-black/60 backdrop-blur-md px-1.5 py-0.5 rounded-full border border-white/[0.08] shrink-0">
+                        <div className="flex items-center gap-0.5 sm:gap-1 text-[9px] sm:text-[10px] text-foreground bg-black/60 backdrop-blur-md px-1.5 py-0.5 rounded-full border border-white/[0.08] shrink-0">
                           <Star className="w-2.5 h-2.5 fill-[#C5A059] text-[#C5A059]" />
                           <span className="font-extrabold">{product.rating}</span>
                         </div>
@@ -507,7 +507,7 @@ export default function ShopPageContent() {
                           className="object-contain p-1.5 sm:p-2 mix-blend-multiply transition-transform duration-700 group-hover:scale-110"
                           sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
                         />
-                        <span className="absolute bottom-1 left-1 sm:bottom-2 sm:left-2 bg-[#0B0B0D]/85 backdrop-blur-md px-1.5 py-0.5 rounded text-[7px] sm:text-[8px] font-extrabold text-[#F5E8C7] uppercase tracking-wider border border-white/10 truncate max-w-[100px]">
+                        <span className="absolute bottom-1 left-1 sm:bottom-2 sm:left-2 bg-background/85 backdrop-blur-md px-1.5 py-0.5 rounded text-[7px] sm:text-[8px] font-extrabold text-foreground uppercase tracking-wider border border-foreground/10 truncate max-w-[100px]">
                           {product.size}
                         </span>
                       </div>
@@ -517,13 +517,13 @@ export default function ShopPageContent() {
                         <p className="text-[8px] sm:text-[9px] uppercase tracking-[0.18em] text-[#C5A059] font-extrabold truncate">
                           {product.house}
                         </p>
-                        <span className="text-[7px] sm:text-[8px] text-[#A8A196] uppercase tracking-wider font-semibold truncate hidden xs:inline">
+                        <span className="text-[7px] sm:text-[8px] text-muted-foreground uppercase tracking-wider font-semibold truncate hidden xs:inline">
                           {product.season}
                         </span>
                       </div>
 
                       {/* Fragrance Name */}
-                      <h3 className="font-display text-xs sm:text-sm xl:text-base font-bold text-[#FAF6ED] group-hover:text-[#F5E8C7] transition-colors leading-snug mt-0.5 line-clamp-1">
+                      <h3 className="font-display text-xs sm:text-sm xl:text-base font-bold text-foreground group-hover:text-foreground transition-colors leading-snug mt-0.5 line-clamp-1">
                         {product.name}
                       </h3>
 
@@ -532,7 +532,7 @@ export default function ShopPageContent() {
                         {product.notes.slice(0, 2).map((note, nIdx) => (
                           <span
                             key={nIdx}
-                            className="text-[8px] sm:text-[9px] px-1.5 py-0.5 rounded bg-white/[0.04] border border-[#C5A059]/20 text-[#E8E2D5] font-medium truncate max-w-[110px]"
+                            className="text-[8px] sm:text-[9px] px-1.5 py-0.5 rounded bg-foreground/[0.04] border border-[#C5A059]/20 text-[#E8E2D5] font-medium truncate max-w-[110px]"
                           >
                             {note}
                           </span>
@@ -544,7 +544,7 @@ export default function ShopPageContent() {
                     <div className="pt-2 sm:pt-3 mt-2 sm:mt-3 border-t border-white/[0.08] flex items-center justify-between gap-1.5">
                       <div className="min-w-0">
                         <div className="flex items-baseline gap-1">
-                          <p className="font-display text-xs sm:text-base xl:text-lg font-extrabold text-[#FAF6ED] truncate">
+                          <p className="font-display text-xs sm:text-base xl:text-lg font-extrabold text-foreground truncate">
                             {formatINR(product.price)}
                           </p>
                           {discountPercent > 0 && (
@@ -610,11 +610,11 @@ export default function ShopPageContent() {
             <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
               <div className="flex items-center gap-2">
                 <SlidersHorizontal className="w-4 h-4 text-[#C5A059]" />
-                <h3 className="font-display font-bold text-base text-[#FAF6ED]">Vault Filters</h3>
+                <h3 className="font-display font-bold text-base text-foreground">Vault Filters</h3>
               </div>
               <button
                 onClick={() => setMobileFiltersOpen(false)}
-                className="p-1.5 rounded-full bg-white/[0.06] text-[#FAF6ED] hover:text-[#C5A059] cursor-pointer"
+                className="p-1.5 rounded-full bg-white/[0.06] text-foreground hover:text-[#C5A059] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -622,7 +622,7 @@ export default function ShopPageContent() {
 
             {/* Category */}
             <div className="space-y-1.5">
-              <label className="text-[9px] uppercase tracking-wider font-extrabold text-[#A8A196] block">
+              <label className="text-[9px] uppercase tracking-wider font-extrabold text-muted-foreground block">
                 Category
               </label>
               <div className="grid grid-cols-1 gap-1 text-xs">
@@ -637,7 +637,7 @@ export default function ShopPageContent() {
                     className={`text-left px-3 py-1.5 rounded-xl font-bold transition-colors ${
                       selectedCategory === cat.id
                         ? 'bg-[#C5A059] text-[#0B0B0D]'
-                        : 'text-[#D8D2C5] bg-white/[0.03]'
+                        : 'text-[#D8D2C5] bg-foreground/[0.03]'
                     }`}
                   >
                     {cat.label}
@@ -649,7 +649,7 @@ export default function ShopPageContent() {
             {/* Max Price */}
             <div className="space-y-1.5 pt-3 border-t border-white/[0.08]">
               <div className="flex justify-between text-xs font-bold">
-                <span className="text-[#A8A196]">Max Price:</span>
+                <span className="text-muted-foreground">Max Price:</span>
                 <span className="text-[#C5A059]">{formatINR(priceMax)}</span>
               </div>
               <input
@@ -665,7 +665,7 @@ export default function ShopPageContent() {
 
             {/* House */}
             <div className="space-y-1.5 pt-3 border-t border-white/[0.08]">
-              <label className="text-[9px] uppercase tracking-wider font-extrabold text-[#A8A196] block">
+              <label className="text-[9px] uppercase tracking-wider font-extrabold text-muted-foreground block">
                 Maison / House
               </label>
               <div className="space-y-1 max-h-44 overflow-y-auto pr-1">
@@ -675,7 +675,7 @@ export default function ShopPageContent() {
                     <label
                       key={house}
                       onClick={() => toggleHouse(house)}
-                      className="flex items-center gap-2 text-xs text-[#FAF6ED] p-1 cursor-pointer"
+                      className="flex items-center gap-2 text-xs text-foreground p-1 cursor-pointer"
                     >
                       <div
                         className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors ${
@@ -696,7 +696,7 @@ export default function ShopPageContent() {
           <div className="pt-4 border-t border-white/[0.08] flex gap-2">
             <button
               onClick={clearAllFilters}
-              className="flex-1 py-2.5 rounded-xl bg-white/[0.06] text-xs font-bold text-[#FAF6ED] cursor-pointer"
+              className="flex-1 py-2.5 rounded-xl bg-white/[0.06] text-xs font-bold text-foreground cursor-pointer"
             >
               Reset
             </button>

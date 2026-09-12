@@ -96,17 +96,17 @@ export default function ShopByCategory() {
             <Sparkles className="w-3 h-3 text-[#C5A059]" />
             <span>Curated Houses</span>
           </div>
-          <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-[#FAF6ED] tracking-tight">
+          <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight">
             Shop by Category
           </h2>
-          <p className="text-xs sm:text-sm text-[#B8B2A7] max-w-xl font-normal leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-xl font-normal leading-relaxed">
             Discover fragrances tailored for your signature vibe, climate, and occasions.
           </p>
         </div>
 
         <Link
           href="#catalog"
-          className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#C5A059] hover:text-[#FAF6ED] transition-colors py-1 group shrink-0"
+          className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#C5A059] hover:text-foreground transition-colors py-1 group shrink-0"
         >
           <span>View All 10 Masterpieces</span>
           <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C5A059] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
@@ -139,7 +139,7 @@ export default function ShopByCategory() {
                 {oudCat.badge}
               </span>
             </div>
-            <h3 className="font-display text-base font-bold text-[#FAF6ED] leading-tight truncate">
+            <h3 className="font-display text-base font-bold text-white leading-tight truncate">
               {oudCat.title}
             </h3>
             <span className="text-[10px] text-[#D4CBBF] font-medium block">
@@ -196,7 +196,7 @@ export default function ShopByCategory() {
 
               {/* Bottom Label */}
               <div className="relative z-10 space-y-0.5">
-                <h4 className="font-display text-[11px] font-bold text-[#FAF6ED] leading-tight line-clamp-1">
+                <h4 className="font-display text-[11px] font-bold text-white leading-tight line-clamp-1">
                   {cat.shortTitle}
                 </h4>
                 <span className="text-[9px] text-[#C5A059] font-bold block truncate">
@@ -231,28 +231,28 @@ export default function ShopByCategory() {
                 <Crown className="w-3 h-3 text-[#C5A059]" />
                 <span>{oudCat.badge}</span>
               </span>
-              <span className="text-[11px] font-bold text-[#FAF6ED] bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/[0.08]">
+              <span className="text-[11px] font-bold text-white bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/10">
                 {oudCat.count}
               </span>
             </div>
 
             <div className="mt-5 max-w-md relative z-10">
-              <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#FAF6ED] group-hover:text-[#F5E8C7] transition-colors leading-tight">
+              <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-white group-hover:text-[#F5E8C7] transition-colors leading-tight">
                 {oudCat.title}
               </h3>
-              <p className="text-xs sm:text-sm text-[#B8B2A7] mt-2 leading-relaxed font-normal">
+              <p className="text-xs sm:text-sm text-[#D4CBBF] mt-2 leading-relaxed font-normal">
                 {oudCat.desc}
               </p>
             </div>
           </div>
 
-          <div className="pt-5 mt-5 border-t border-white/[0.08] flex items-center justify-between gap-4 relative z-10">
+          <div className="pt-5 mt-5 border-t border-white/10 flex items-center justify-between gap-4 relative z-10">
             {/* Note Chips */}
             <div className="flex flex-wrap gap-1.5">
               {oudCat.notes.map((note, i) => (
                 <span
                   key={i}
-                  className="text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-md bg-white/[0.04] border border-[#C5A059]/20 text-[#E8E2D5] font-medium"
+                  className="text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-md bg-white/10 border border-[#C5A059]/30 text-[#FAF6ED] font-medium backdrop-blur-sm"
                 >
                   {note}
                 </span>
@@ -304,27 +304,27 @@ export default function ShopByCategory() {
                 <Sparkles className="w-3 h-3 text-[#C5A059]" />
                 <span>{frenchCat.badge}</span>
               </span>
-              <span className="text-[11px] font-bold text-[#FAF6ED] bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/[0.08]">
+              <span className="text-[11px] font-bold text-white bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/10">
                 {frenchCat.count}
               </span>
             </div>
 
             <div className="mt-5 max-w-sm relative z-10">
-              <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#FAF6ED] group-hover:text-[#F5E8C7] transition-colors leading-tight">
+              <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-white group-hover:text-[#F5E8C7] transition-colors leading-tight">
                 {frenchCat.title}
               </h3>
-              <p className="text-xs sm:text-sm text-[#B8B2A7] mt-2 leading-relaxed font-normal">
+              <p className="text-xs sm:text-sm text-[#D4CBBF] mt-2 leading-relaxed font-normal">
                 {frenchCat.desc}
               </p>
             </div>
           </div>
 
-          <div className="pt-5 mt-5 border-t border-white/[0.08] flex items-center justify-between gap-4 relative z-10">
+          <div className="pt-5 mt-5 border-t border-white/10 flex items-center justify-between gap-4 relative z-10">
             <div className="flex flex-wrap gap-1.5">
               {frenchCat.notes.map((note, i) => (
                 <span
                   key={i}
-                  className="text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-md bg-white/[0.04] border border-[#C5A059]/20 text-[#E8E2D5] font-medium"
+                  className="text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-md bg-white/10 border border-[#C5A059]/30 text-[#FAF6ED] font-medium backdrop-blur-sm"
                 >
                   {note}
                 </span>
@@ -379,18 +379,18 @@ export default function ShopByCategory() {
                     <Icon className="w-3 h-3 text-[#C5A059]" />
                     <span>{cat.badge}</span>
                   </span>
-                  <span className="text-[10px] font-bold text-[#A8A196]">{cat.count}</span>
+                  <span className="text-[10px] font-bold text-[#D4CBBF]">{cat.count}</span>
                 </div>
 
-                <h3 className="font-display text-xl font-bold text-[#FAF6ED] group-hover:text-[#F5E8C7] transition-colors leading-snug mt-4 z-10 relative">
+                <h3 className="font-display text-xl font-bold text-white group-hover:text-[#F5E8C7] transition-colors leading-snug mt-4 z-10 relative">
                   {cat.title}
                 </h3>
-                <p className="text-xs text-[#B8B2A7] mt-1.5 leading-relaxed font-normal z-10 relative line-clamp-2">
+                <p className="text-xs text-[#D4CBBF] mt-1.5 leading-relaxed font-normal z-10 relative line-clamp-2">
                   {cat.desc}
                 </p>
               </div>
 
-              <div className="pt-4 mt-4 border-t border-white/[0.08] flex items-center justify-between z-10 relative">
+              <div className="pt-4 mt-4 border-t border-white/10 flex items-center justify-between z-10 relative">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#C5A059] flex items-center gap-1">
                   <span>Explore</span>
                   <ArrowUpRight className="w-3.5 h-3.5 text-[#C5A059] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />

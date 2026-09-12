@@ -47,7 +47,7 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0B0D] text-[#FAF6ED] flex flex-col font-sans-brand selection:bg-[#C5A059]/30 selection:text-[#F5E8C7]">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans-brand selection:bg-[#C5A059]/30 selection:text-foreground">
       {/* Dynamic Cursor */}
       <CustomCursor />
 
@@ -66,11 +66,11 @@ export default function ContactPage() {
               <span>Direct Scent Concierge</span>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#FAF6ED] tracking-tight">
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold text-foreground tracking-tight">
               Connect With Our Fragrance Curators
             </h1>
 
-            <p className="text-xs sm:text-sm text-[#B8B2A7] max-w-xl mx-auto font-normal leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto font-normal leading-relaxed">
               Have questions about batch formulations, scent longevity in your climate, or tracking your express shipment? Our private concierge is at your command.
             </p>
           </div>
@@ -89,17 +89,17 @@ export default function ContactPage() {
                 className="group block p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-[#16151C] via-[#131217] to-[#0E0E12] border border-[#C5A059]/25 hover:border-[#C5A059] shadow-xl hover:shadow-[0_20px_45px_rgba(0,0,0,0.8),0_0_25px_rgba(197,160,89,0.15)] transition-all duration-300"
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/15 border border-[#C5A059]/35 flex items-center justify-center text-[#C5A059] group-hover:scale-110 group-hover:bg-[#C5A059] group-hover:text-[#0B0B0D] transition-all shrink-0">
+                  <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/15 border border-primary/35 flex items-center justify-center text-[#C5A059] group-hover:scale-110 group-hover:bg-[#C5A059] group-hover:text-[#0B0B0D] transition-all shrink-0">
                     <Phone className="w-5 h-5" />
                   </div>
                   <div className="space-y-1">
                     <span className="text-[10px] uppercase tracking-[0.25em] text-[#C5A059] font-extrabold block">
                       Direct Voice & WhatsApp Line
                     </span>
-                    <h3 className="font-display text-xl sm:text-2xl font-bold text-[#FAF6ED]">
+                    <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
                       +91 8858984994
                     </h3>
-                    <p className="text-xs text-[#B8B2A7] leading-relaxed">
+                    <p className="text-xs text-muted-foreground leading-relaxed">
                       Instant consultation on scent notes, batch availability, and express orders.
                     </p>
                   </div>
@@ -112,17 +112,17 @@ export default function ContactPage() {
                 className="group block p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-[#16151C] via-[#131217] to-[#0E0E12] border border-[#C5A059]/25 hover:border-[#C5A059] shadow-xl hover:shadow-[0_20px_45px_rgba(0,0,0,0.8),0_0_25px_rgba(197,160,89,0.15)] transition-all duration-300"
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/15 border border-[#C5A059]/35 flex items-center justify-center text-[#C5A059] group-hover:scale-110 group-hover:bg-[#C5A059] group-hover:text-[#0B0B0D] transition-all shrink-0">
+                  <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/15 border border-primary/35 flex items-center justify-center text-[#C5A059] group-hover:scale-110 group-hover:bg-[#C5A059] group-hover:text-[#0B0B0D] transition-all shrink-0">
                     <Mail className="w-5 h-5" />
                   </div>
                   <div className="space-y-1">
                     <span className="text-[10px] uppercase tracking-[0.25em] text-[#C5A059] font-extrabold block">
                       VIP Allocations & Support
                     </span>
-                    <h3 className="font-display text-xl sm:text-2xl font-bold text-[#FAF6ED]">
+                    <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
                       concierge@thescentmaverick.com
                     </h3>
-                    <p className="text-xs text-[#B8B2A7] leading-relaxed">
+                    <p className="text-xs text-muted-foreground leading-relaxed">
                       Dedicated priority response guaranteed within 2 business hours.
                     </p>
                   </div>
@@ -132,28 +132,28 @@ export default function ContactPage() {
               {/* Dispatch & Authenticity Assurance */}
               <div className="p-6 sm:p-7 rounded-3xl bg-[#111116] border border-white/[0.08] space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-[#C5A059]/30 flex items-center justify-center text-[#C5A059]">
+                  <div className="w-10 h-10 rounded-xl bg-foreground/[0.04] border border-[#C5A059]/30 flex items-center justify-center text-[#C5A059]">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-[#FAF6ED]">
+                    <h4 className="text-sm font-bold text-foreground">
                       100% Sealed Vault Guarantee
                     </h4>
-                    <p className="text-[11px] text-[#A8A196]">
+                    <p className="text-[11px] text-muted-foreground">
                       Every bottle ships directly in authentic sealed cellophane with batch codes.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3 pt-2 border-t border-white/[0.06]">
-                  <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-[#C5A059]/30 flex items-center justify-center text-[#C5A059]">
+                  <div className="w-10 h-10 rounded-xl bg-foreground/[0.04] border border-[#C5A059]/30 flex items-center justify-center text-[#C5A059]">
                     <Clock className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-[#FAF6ED]">
+                    <h4 className="text-sm font-bold text-foreground">
                       Hours of Operation
                     </h4>
-                    <p className="text-[11px] text-[#A8A196]">
+                    <p className="text-[11px] text-muted-foreground">
                       Monday – Saturday: 10:00 AM – 9:00 PM IST
                     </p>
                   </div>
@@ -168,10 +168,10 @@ export default function ContactPage() {
                 <span className="text-[10px] uppercase tracking-[0.25em] text-[#C5A059] font-extrabold block">
                   Confidential Message
                 </span>
-                <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#FAF6ED]">
+                <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
                   Send a Concierge Inquiry
                 </h2>
-                <p className="text-xs text-[#B8B2A7] leading-relaxed">
+                <p className="text-xs text-muted-foreground leading-relaxed">
                   Fill in your details below and our master fragrance advisor will get back to you promptly.
                 </p>
               </div>
@@ -181,7 +181,7 @@ export default function ContactPage() {
                   <div className="w-14 h-14 rounded-full bg-[#C5A059] text-[#0B0B0D] flex items-center justify-center mx-auto shadow-lg shadow-[#C5A059]/30">
                     <Check className="w-7 h-7" />
                   </div>
-                  <h3 className="font-display text-2xl font-bold text-[#FAF6ED]">
+                  <h3 className="font-display text-2xl font-bold text-foreground">
                     Inquiry Received
                   </h3>
                   <p className="text-xs sm:text-sm text-[#D4CBBF] max-w-md mx-auto leading-relaxed">
@@ -202,7 +202,7 @@ export default function ContactPage() {
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         placeholder="e.g. Rahul Sharma"
-                        className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-3 text-xs text-[#FAF6ED] placeholder-[#7A746B] focus:outline-none transition-colors"
+                        className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-3 text-xs text-foreground placeholder-[#7A746B] focus:outline-none transition-colors"
                       />
                     </div>
 
@@ -217,7 +217,7 @@ export default function ContactPage() {
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         placeholder="rahul@example.com"
-                        className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-3 text-xs text-[#FAF6ED] placeholder-[#7A746B] focus:outline-none transition-colors"
+                        className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-3 text-xs text-foreground placeholder-[#7A746B] focus:outline-none transition-colors"
                       />
                     </div>
                   </div>
@@ -234,7 +234,7 @@ export default function ContactPage() {
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         placeholder="+91 98765 43210"
-                        className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-3 text-xs text-[#FAF6ED] placeholder-[#7A746B] focus:outline-none transition-colors"
+                        className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-3 text-xs text-foreground placeholder-[#7A746B] focus:outline-none transition-colors"
                       />
                     </div>
 
@@ -246,7 +246,7 @@ export default function ContactPage() {
                       <select
                         value={formData.interest}
                         onChange={(e) => setFormData({ ...formData, interest: e.target.value })}
-                        className="w-full bg-[#16161C] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-3 text-xs text-[#FAF6ED] focus:outline-none transition-colors"
+                        className="w-full bg-[#16161C] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-3 text-xs text-foreground focus:outline-none transition-colors"
                       >
                         <option value="General Concierge Inquiry">General Concierge Inquiry</option>
                         <option value="Scent Recommendation / Note Advice">Scent Recommendation / Note Advice</option>
@@ -267,7 +267,7 @@ export default function ContactPage() {
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                       placeholder="Tell us what you're looking for, favorite notes (e.g. oud, vanilla, bergamot), or ask a question..."
-                      className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-3 text-xs text-[#FAF6ED] placeholder-[#7A746B] focus:outline-none transition-colors resize-none"
+                      className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-3 text-xs text-foreground placeholder-[#7A746B] focus:outline-none transition-colors resize-none"
                     />
                   </div>
 

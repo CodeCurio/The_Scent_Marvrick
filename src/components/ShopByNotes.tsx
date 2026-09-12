@@ -145,10 +145,10 @@ export default function ShopByNotes() {
             <Droplets className="w-3 h-3 text-[#C5A059]" />
             <span>Raw Alchemy</span>
           </div>
-          <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-[#FAF6ED] tracking-tight">
+          <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight">
             Shop by Olfactory Notes
           </h2>
-          <p className="text-xs sm:text-sm text-[#B8B2A7] max-w-xl font-normal leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-xl font-normal leading-relaxed">
             Follow the pure raw ingredients. Explore notes that resonate with your skin chemistry.
           </p>
         </div>
@@ -158,14 +158,14 @@ export default function ShopByNotes() {
           <button
             onClick={() => handleScroll('left')}
             aria-label="Scroll Notes Left"
-            className="p-2 sm:p-2.5 rounded-xl bg-[#141419] text-[#FAF6ED] hover:text-[#C5A059] border border-[#C5A059]/30 hover:border-[#C5A059] transition-all cursor-pointer shadow-md hover:scale-105 active:scale-95"
+            className="p-2 sm:p-2.5 rounded-xl bg-secondary text-foreground hover:text-[#C5A059] border border-[#C5A059]/30 hover:border-[#C5A059] transition-all cursor-pointer shadow-md hover:scale-105 active:scale-95"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <button
             onClick={() => handleScroll('right')}
             aria-label="Scroll Notes Right"
-            className="p-2 sm:p-2.5 rounded-xl bg-[#141419] text-[#FAF6ED] hover:text-[#C5A059] border border-[#C5A059]/30 hover:border-[#C5A059] transition-all cursor-pointer shadow-md hover:scale-105 active:scale-95"
+            className="p-2 sm:p-2.5 rounded-xl bg-secondary text-foreground hover:text-[#C5A059] border border-[#C5A059]/30 hover:border-[#C5A059] transition-all cursor-pointer shadow-md hover:scale-105 active:scale-95"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -205,14 +205,14 @@ export default function ShopByNotes() {
                 {note.family}
               </span>
 
-              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[#FAF6ED] group-hover:bg-[#C5A059] group-hover:text-[#0B0B0D] flex items-center justify-center transition-all shrink-0">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white group-hover:bg-[#C5A059] group-hover:text-[#0B0B0D] flex items-center justify-center transition-all shrink-0">
                 <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
               </div>
             </div>
 
             {/* Bottom Content */}
             <div className="relative z-10 space-y-1 sm:space-y-1.5">
-              <h3 className="font-display text-xs xs:text-sm sm:text-lg md:text-xl font-bold text-[#FAF6ED] group-hover:text-[#F5E8C7] transition-colors leading-tight line-clamp-1">
+              <h3 className="font-display text-xs xs:text-sm sm:text-lg md:text-xl font-bold text-white group-hover:text-[#F5E8C7] transition-colors leading-tight line-clamp-1">
                 {note.name}
               </h3>
 

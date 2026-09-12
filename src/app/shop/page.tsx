@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function ShopPage() {
   return (
-    <div className="min-h-screen bg-[#0B0B0D] text-[#FAF6ED] flex flex-col font-sans-brand selection:bg-[#C5A059]/30 selection:text-[#F5E8C7]">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans-brand selection:bg-[#C5A059]/30 selection:text-foreground">
       {/* Global Navigation Header */}
       <Navbar />
 

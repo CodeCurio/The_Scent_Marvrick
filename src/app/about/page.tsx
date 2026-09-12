@@ -26,7 +26,7 @@ export default function AboutPage() {
   const [isAuthOpen, setIsAuthOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-[#0B0B0D] text-[#FAF6ED] flex flex-col font-sans-brand selection:bg-[#C5A059]/30 selection:text-[#F5E8C7]">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans-brand selection:bg-[#C5A059]/30 selection:text-foreground">
       {/* Dynamic Cursor */}
       <CustomCursor />
 
@@ -46,21 +46,21 @@ export default function AboutPage() {
                 <span>The Maverick Manifesto</span>
               </div>
 
-              <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#FAF6ED] tracking-tight leading-[1.12]">
+              <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold text-foreground tracking-tight leading-[1.12]">
                 Most people wear perfume to blend into a room.{' '}
                 <span className="gold-text italic block mt-2 font-normal">
                   We curate for the ones who enter it to own it.
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-base text-[#B8B2A7] max-w-2xl leading-relaxed font-normal">
+              <p className="text-sm sm:text-base text-muted-foreground max-w-2xl leading-relaxed font-normal">
                 Born out of pure defiance against generic, watered-down designer clones and overpriced plastic decants. The Scent Maverick bridges Dubai&apos;s ancient oud mastery with French haute parfumerie to deliver beast-mode formulations crafted strictly for the Indian climate.
               </p>
 
               {/* Stats Bar */}
               <div className="grid grid-cols-3 gap-4 pt-4 border-t border-white/[0.08] max-w-lg">
                 <div>
-                  <span className="font-display text-2xl sm:text-3xl font-extrabold text-[#FAF6ED] block">
+                  <span className="font-display text-2xl sm:text-3xl font-extrabold text-foreground block">
                     100%
                   </span>
                   <span className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[#C5A059] font-bold">
@@ -68,7 +68,7 @@ export default function AboutPage() {
                   </span>
                 </div>
                 <div>
-                  <span className="font-display text-2xl sm:text-3xl font-extrabold text-[#FAF6ED] block">
+                  <span className="font-display text-2xl sm:text-3xl font-extrabold text-foreground block">
                     24H+
                   </span>
                   <span className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[#C5A059] font-bold">
@@ -76,7 +76,7 @@ export default function AboutPage() {
                   </span>
                 </div>
                 <div>
-                  <span className="font-display text-2xl sm:text-3xl font-extrabold text-[#FAF6ED] block">
+                  <span className="font-display text-2xl sm:text-3xl font-extrabold text-foreground block">
                     0%
                   </span>
                   <span className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[#C5A059] font-bold">
@@ -98,7 +98,7 @@ export default function AboutPage() {
 
             {/* Right Visual Image Showcase */}
             <div className="lg:col-span-5 relative">
-              <div className="relative h-[420px] sm:h-[500px] w-full rounded-3xl overflow-hidden border border-[#C5A059]/35 shadow-2xl shadow-black/80 group">
+              <div className="relative h-[420px] sm:h-[500px] w-full rounded-3xl overflow-hidden border border-primary/35 shadow-2xl shadow-black/80 group">
                 <Image
                   src="https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=1000&q=85"
                   alt="The Scent Maverick Flacon Showcase"
@@ -109,16 +109,16 @@ export default function AboutPage() {
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-transparent to-transparent opacity-80" />
                 
                 {/* Floating Badge in Photo */}
-                <div className="absolute bottom-6 left-6 right-6 p-4 rounded-2xl bg-[#0B0B0D]/85 backdrop-blur-md border border-[#C5A059]/40 flex items-center justify-between">
+                <div className="absolute bottom-6 left-6 right-6 p-4 rounded-2xl bg-background/85 backdrop-blur-md border border-[#C5A059]/40 flex items-center justify-between">
                   <div>
                     <span className="text-[10px] uppercase font-bold text-[#C5A059] tracking-widest block">
                       Direct Import
                     </span>
-                    <h4 className="font-display text-sm font-bold text-[#FAF6ED]">
+                    <h4 className="font-display text-sm font-bold text-foreground">
                       100% Sealed Collectibles
                     </h4>
                   </div>
-                  <span className="text-[10px] font-extrabold text-[#F5E8C7] bg-white/[0.08] px-3 py-1 rounded-full border border-white/[0.1]">
+                  <span className="text-[10px] font-extrabold text-foreground bg-foreground/[0.08] px-3 py-1 rounded-full border border-white/[0.1]">
                     Dubai & Paris
                   </span>
                 </div>
@@ -143,19 +143,19 @@ export default function AboutPage() {
                 </span>
               </div>
 
-              <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#FAF6ED] leading-tight">
+              <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-foreground leading-tight">
                 The Designer Illusion & The 2-Hour Evaporation Trap
               </h2>
 
-              <p className="text-xs sm:text-sm text-[#B8B2A7] leading-relaxed">
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 For years, the Indian fragrance market felt trapped in a loop of polite, watered-down designer EDTs that evaporated before the night even started. Fragrance was treated as a quiet afterthought—safe, clean, and entirely forgettable.
               </p>
 
-              <p className="text-xs sm:text-sm text-[#B8B2A7] leading-relaxed">
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 In a country built on rich spices, ancient resins, and royal ittar heritage, modern scent enthusiasts were forced to settle for overpriced alcohol sprays with zero longevity in 35°C Indian humidity.
               </p>
 
-              <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] text-xs text-[#FAF6ED] font-medium leading-relaxed">
+              <div className="p-4 rounded-2xl bg-foreground/[0.03] border border-white/[0.08] text-xs text-foreground font-medium leading-relaxed">
                 💡 <strong className="text-[#C5A059]">The Truth:</strong> Most commercial designer fragrances contain only 8–12% perfume oils, diluting within 90 minutes. We refuse to stock anything below true Eau de Parfum and high-potency Extrait concentrations.
               </div>
             </div>
@@ -170,7 +170,7 @@ export default function AboutPage() {
                   className="object-cover group-hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-transparent to-transparent opacity-60" />
-                <div className="absolute bottom-4 left-4 text-xs font-bold text-[#F5E8C7] bg-black/70 backdrop-blur-md px-4 py-1.5 rounded-full border border-[#C5A059]/30">
+                <div className="absolute bottom-4 left-4 text-xs font-bold text-foreground bg-black/70 backdrop-blur-md px-4 py-1.5 rounded-full border border-[#C5A059]/30">
                   ⚡ Heavy Amber & Resin Formulations
                 </div>
               </div>
@@ -193,7 +193,7 @@ export default function AboutPage() {
                   className="object-cover group-hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-transparent to-transparent opacity-60" />
-                <div className="absolute bottom-4 left-4 text-xs font-bold text-[#F5E8C7] bg-black/70 backdrop-blur-md px-4 py-1.5 rounded-full border border-[#C5A059]/30">
+                <div className="absolute bottom-4 left-4 text-xs font-bold text-foreground bg-black/70 backdrop-blur-md px-4 py-1.5 rounded-full border border-[#C5A059]/30">
                   🌿 Aged Cambodian Oud & Persian Saffron
                 </div>
               </div>
@@ -210,19 +210,19 @@ export default function AboutPage() {
                 </span>
               </div>
 
-              <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#FAF6ED] leading-tight">
+              <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-foreground leading-tight">
                 Alchemy in the Gulf & The Fusion of Grasse
               </h2>
 
-              <p className="text-xs sm:text-sm text-[#B8B2A7] leading-relaxed">
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 The revolution began in the smoke-draped souks of Dubai. Here, perfumery isn&apos;t a cosmetic accessory—it is pure sacred alchemy. Distillers work with thick, resinous aged Cambodian ouds, Persian saffron, velvety Taif rose, and dark molten amber that command the atmosphere.
               </p>
 
-              <p className="text-xs sm:text-sm text-[#B8B2A7] leading-relaxed">
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 When fused with the precision and crystalline beauty of French niche houses (Grasse lavender, Bourbon vanilla, and Italian citrus), a whole new genre of beast-mode luxury was born.
               </p>
 
-              <div className="p-4 rounded-2xl bg-gradient-to-r from-[#17161E] to-[#121217] border border-[#C5A059]/30 text-xs text-[#F5E8C7] font-semibold leading-relaxed">
+              <div className="p-4 rounded-2xl bg-gradient-to-r from-[#17161E] to-[#121217] border border-[#C5A059]/30 text-xs text-foreground font-semibold leading-relaxed">
                 👑 <strong className="text-[#C5A059]">The Result:</strong> Scents that don&apos;t just linger on your collar, but fill entire rooms and leave unforgettable impressions long after you leave.
               </div>
             </div>
@@ -245,11 +245,11 @@ export default function AboutPage() {
                 </span>
               </div>
 
-              <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#FAF6ED] leading-tight">
+              <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-foreground leading-tight">
                 Wear It Like a Weapon: Zero Decants, Pure Sealed Power
               </h2>
 
-              <p className="text-xs sm:text-sm text-[#B8B2A7] leading-relaxed">
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 The Scent Maverick was built to provide complete transparency. We cut out middlemen, reject decanted plastic bottles, and ship factory-sealed, collector edition flagships directly from verified perfume maisons to your door.
               </p>
 
@@ -259,7 +259,7 @@ export default function AboutPage() {
                     <Check className="w-3.5 h-3.5" />
                   </div>
                   <p className="text-xs text-[#D4CBBF]">
-                    <strong className="text-[#FAF6ED]">Original Factory Seals:</strong> Every flacon arrives in intact cellophane with manufacturer batch codes.
+                    <strong className="text-foreground">Original Factory Seals:</strong> Every flacon arrives in intact cellophane with manufacturer batch codes.
                   </p>
                 </div>
 
@@ -268,7 +268,7 @@ export default function AboutPage() {
                     <Check className="w-3.5 h-3.5" />
                   </div>
                   <p className="text-xs text-[#D4CBBF]">
-                    <strong className="text-[#FAF6ED]">Climate-Controlled Storage:</strong> Maceration oils preserved in temperature-regulated vaults at 18°C.
+                    <strong className="text-foreground">Climate-Controlled Storage:</strong> Maceration oils preserved in temperature-regulated vaults at 18°C.
                   </p>
                 </div>
 
@@ -277,7 +277,7 @@ export default function AboutPage() {
                     <Check className="w-3.5 h-3.5" />
                   </div>
                   <p className="text-xs text-[#D4CBBF]">
-                    <strong className="text-[#FAF6ED]">Direct Express Air Courier:</strong> Fast air freight across India avoiding ground heat damage.
+                    <strong className="text-foreground">Direct Express Air Courier:</strong> Fast air freight across India avoiding ground heat damage.
                   </p>
                 </div>
               </div>
@@ -293,7 +293,7 @@ export default function AboutPage() {
                   className="object-cover group-hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-transparent to-transparent opacity-60" />
-                <div className="absolute bottom-4 left-4 text-xs font-bold text-[#F5E8C7] bg-black/70 backdrop-blur-md px-4 py-1.5 rounded-full border border-[#C5A059]/30">
+                <div className="absolute bottom-4 left-4 text-xs font-bold text-foreground bg-black/70 backdrop-blur-md px-4 py-1.5 rounded-full border border-[#C5A059]/30">
                   💎 100% Sealed Factory Bottles Only
                 </div>
               </div>
@@ -308,7 +308,7 @@ export default function AboutPage() {
             <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full gold-badge text-[10px] uppercase font-bold tracking-widest">
               <Zap className="w-3 h-3 text-[#C5A059]" /> Non-Negotiable Standards
             </div>
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#FAF6ED]">
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-foreground">
               How We Break The Industry Rules
             </h2>
           </div>
@@ -316,15 +316,15 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
             
             {/* Card 1 */}
-            <div className="group rounded-3xl bg-[#141419] border border-[#C5A059]/20 hover:border-[#C5A059] p-7 transition-all duration-500 flex flex-col justify-between shadow-xl relative overflow-hidden">
+            <div className="group rounded-3xl bg-secondary border border-[#C5A059]/20 hover:border-[#C5A059] p-7 transition-all duration-500 flex flex-col justify-between shadow-xl relative overflow-hidden">
               <div className="space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/15 border border-[#C5A059]/35 flex items-center justify-center text-[#C5A059] group-hover:scale-110 transition-transform">
+                <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/15 border border-primary/35 flex items-center justify-center text-[#C5A059] group-hover:scale-110 transition-transform">
                   <Flame className="w-6 h-6" />
                 </div>
-                <h3 className="font-display text-xl sm:text-2xl font-bold text-[#FAF6ED]">
+                <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
                   Relentless Beast-Mode Sillage
                 </h3>
-                <p className="text-xs sm:text-sm text-[#B8B2A7] leading-relaxed">
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                   High oil concentration formulations (Extrait de Parfum & EDP) engineered to withstand 40°C Indian heat, monsoon humidity, and active evenings.
                 </p>
               </div>
@@ -334,15 +334,15 @@ export default function AboutPage() {
             </div>
 
             {/* Card 2 */}
-            <div className="group rounded-3xl bg-[#141419] border border-[#C5A059]/20 hover:border-[#C5A059] p-7 transition-all duration-500 flex flex-col justify-between shadow-xl relative overflow-hidden">
+            <div className="group rounded-3xl bg-secondary border border-[#C5A059]/20 hover:border-[#C5A059] p-7 transition-all duration-500 flex flex-col justify-between shadow-xl relative overflow-hidden">
               <div className="space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/15 border border-[#C5A059]/35 flex items-center justify-center text-[#C5A059] group-hover:scale-110 transition-transform">
+                <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/15 border border-primary/35 flex items-center justify-center text-[#C5A059] group-hover:scale-110 transition-transform">
                   <ShieldCheck className="w-6 h-6" />
                 </div>
-                <h3 className="font-display text-xl sm:text-2xl font-bold text-[#FAF6ED]">
+                <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
                   Zero Decants or Clones
                 </h3>
-                <p className="text-xs sm:text-sm text-[#B8B2A7] leading-relaxed">
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                   Never buy 5ml plastic decants that oxidize and spoil. Every single piece is a factory-sealed, heavy-glass collector bottle direct from Dubai and Paris.
                 </p>
               </div>
@@ -352,15 +352,15 @@ export default function AboutPage() {
             </div>
 
             {/* Card 3 */}
-            <div className="group rounded-3xl bg-[#141419] border border-[#C5A059]/20 hover:border-[#C5A059] p-7 transition-all duration-500 flex flex-col justify-between shadow-xl relative overflow-hidden">
+            <div className="group rounded-3xl bg-secondary border border-[#C5A059]/20 hover:border-[#C5A059] p-7 transition-all duration-500 flex flex-col justify-between shadow-xl relative overflow-hidden">
               <div className="space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/15 border border-[#C5A059]/35 flex items-center justify-center text-[#C5A059] group-hover:scale-110 transition-transform">
+                <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/15 border border-primary/35 flex items-center justify-center text-[#C5A059] group-hover:scale-110 transition-transform">
                   <Crown className="w-6 h-6" />
                 </div>
-                <h3 className="font-display text-xl sm:text-2xl font-bold text-[#FAF6ED]">
+                <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
                   Unapologetic Dominance
                 </h3>
-                <p className="text-xs sm:text-sm text-[#B8B2A7] leading-relaxed">
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                   Curated exclusively for individuals who demand to be remembered. Seductive, dark, magnetic profiles that turn heads across any room you enter.
                 </p>
               </div>
@@ -379,10 +379,10 @@ export default function AboutPage() {
               <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full gold-badge text-[10px] uppercase font-bold tracking-widest">
                 <Sparkles className="w-3 h-3 text-[#C5A059]" /> VIP Concierge
               </div>
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#FAF6ED]">
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground">
                 Ready to Claim Your Signature Weapon?
               </h2>
-              <p className="text-xs sm:text-sm text-[#B8B2A7] leading-relaxed">
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 Explore our curated inventory of sealed Extrait masterpieces or speak directly with our private fragrance concierge for custom layering advice.
               </p>
             </div>
@@ -398,7 +398,7 @@ export default function AboutPage() {
 
               <Link
                 href="/contact"
-                className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-[#C5A059]/30 hover:border-[#C5A059] text-xs font-bold text-[#FAF6ED] flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-[#C5A059]/30 hover:border-[#C5A059] text-xs font-bold text-foreground flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 <Phone className="w-4 h-4 text-[#C5A059]" />
                 <span>Contact Concierge</span>

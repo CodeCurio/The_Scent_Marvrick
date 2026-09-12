@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { useCart } from '@/context/CartContext'
 import { PRODUCTS, Product, formatINR } from '@/data/fragrances'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 interface NavbarProps {
   onOpenAuth?: () => void
@@ -184,142 +185,106 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
 
   return (
     <>
-      <header
+            <header
         className={`sticky top-0 z-40 transition-all duration-300 ${
           isScrolled
             ? 'glass-nav shadow-[0_10px_30px_rgba(0,0,0,0.6)] py-2.5 sm:py-3'
-            : 'bg-[#0B0B0D]/95 backdrop-blur-md py-3.5 sm:py-4 border-b border-[#C5A059]/20'
+            : 'bg-background/95 backdrop-blur-md py-3.5 sm:py-4 border-b border-[#C5A059]/20'
         }`}
       >
-        <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-3 relative">
-          {/* 1. Brand Logo (NEVER VANISHES, STAYS FIXED ON LEFT) */}
-          <Link href="/" className="flex items-center group cursor-pointer shrink-0 py-0.5 z-10">
-            <img
-              src="/images/logo-dark.png"
-              alt="The Scent Maverick — Smell Different. Be Unforgettable."
-              className="h-9 sm:h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
-            />
-          </Link>
-
-          {/* 2. CENTER WORKSPACE: NAV LINKS (Vanish leftwards) & EXPANDING SEARCH BAR (Expands leftwards) */}
-          <div className="hidden lg:flex items-center justify-end flex-1 min-w-0 relative mx-2">
-            {/* Desktop Navigation Links */}
-            <nav
-              className={`flex items-center justify-center gap-4 xl:gap-6 2xl:gap-8 text-[11px] xl:text-xs font-semibold uppercase tracking-[0.14em] text-[#D8D2C5] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] whitespace-nowrap overflow-hidden origin-left ${
+        <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 flex lg:grid lg:grid-cols-[1fr_auto_1fr] items-center justify-between gap-3 relative min-h-[44px] sm:min-h-[56px] lg:min-h-[64px]">
+          
+          {/* 1. LEFT WORKSPACE: NAV LINKS */}
+          <div className="hidden lg:flex items-center justify-start min-w-0 relative z-20">
+            <nav className={`flex items-center gap-6 xl:gap-8 text-[11px] xl:text-xs font-semibold uppercase tracking-[0.14em] text-[#D8D2C5] whitespace-nowrap transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 isSearchOpen
-                  ? 'opacity-0 pointer-events-none -translate-x-12 max-w-0 select-none pr-0'
-                  : 'opacity-100 translate-x-0 max-w-[850px] pr-4'
-              }`}
-            >
+                  ? 'opacity-0 pointer-events-none -translate-x-12 max-w-0 select-none'
+                  : 'opacity-100 translate-x-0'
+              }`}>
               {/* Fragrances Mega Dropdown Trigger */}
-              <div
-                className="relative py-2"
-                onMouseEnter={handleMouseEnter}
-                onMouseLeave={handleMouseLeave}
-              >
-                <Link
-                  href="/shop"
-                  className="inline-flex items-center gap-1.5 hover:text-[#C5A059] transition-colors relative py-1 text-[#F5E8C7]"
-                >
-                  <span>Shop Vault</span>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 text-[#C5A059] transition-transform duration-200 ${
-                      fragrancesDropdownOpen ? 'rotate-180' : ''
-                    }`}
-                  />
+              <div className="relative py-2 group">
+                <Link href="/shop" className="inline-flex items-center gap-1.5 hover:text-[#C5A059] transition-colors relative py-1 text-foreground">
+                  <span>Fragrances</span>
+                  <ChevronDown className="w-3.5 h-3.5 text-[#C5A059] transition-transform duration-200 group-hover:rotate-180" />
                 </Link>
-
                 {/* Dropdown Menu */}
-                {fragrancesDropdownOpen && (
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 w-[500px] bg-[#121217] border border-[#C5A059]/35 rounded-3xl p-4 shadow-[0_25px_60px_rgba(0,0,0,0.9),0_0_30px_rgba(197,160,89,0.15)] animate-in fade-in slide-in-from-top-2 duration-200 z-50">
-                    <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.08] mb-2.5">
-                      <div className="flex items-center gap-1.5 text-[10px] uppercase font-extrabold text-[#C5A059] tracking-wider">
-                        <Sparkles className="w-3 h-3" />
-                        <span>Curated Vault Bottles</span>
-                      </div>
-                      <Link
-                        href="/shop"
-                        onClick={() => setFragrancesDropdownOpen(false)}
-                        className="text-[10px] font-bold text-[#FAF6ED] hover:text-[#C5A059] flex items-center gap-1"
-                      >
-                        <span>Open Catalog ({PRODUCTS.length})</span>
-                        <ArrowUpRight className="w-3 h-3 text-[#C5A059]" />
-                      </Link>
+                <div className="absolute top-full left-0 w-[500px] bg-card border border-[#C5A059]/30 rounded-3xl p-4 shadow-[0_25px_60px_rgba(0,0,0,0.15),0_0_30px_rgba(197,160,89,0.15)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.9),0_0_30px_rgba(197,160,89,0.15)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 translate-y-2 group-hover:translate-y-0 z-50">
+                  <div className="flex items-center justify-between pb-2.5 border-b border-[#C5A059]/20 mb-2.5">
+                    <div className="flex items-center gap-1.5 text-[10px] uppercase font-extrabold text-[#C5A059] tracking-wider">
+                      <Sparkles className="w-3 h-3" />
+                      <span>Curated Vault Bottles</span>
                     </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                      {PRODUCTS.slice(0, 6).map((p: Product) => (
-                        <Link
-                          key={p.id}
-                          href={`/product/${p.id}`}
-                          onClick={() => setFragrancesDropdownOpen(false)}
-                          className="p-2 rounded-2xl bg-white/[0.03] hover:bg-[#C5A059]/15 border border-transparent hover:border-[#C5A059]/40 transition-all flex items-center gap-2.5 group"
-                        >
-                          <div className="relative w-9 h-11 shrink-0 bg-[#F5EEDB] rounded-lg p-0.5 flex items-center justify-center overflow-hidden">
-                            <Image
-                              src={p.image}
-                              alt={p.name}
-                              fill
-                              className="object-contain mix-blend-multiply"
-                            />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className="text-[9px] uppercase font-bold text-[#C5A059] truncate tracking-wider">
-                              {p.house}
-                            </p>
-                            <h4 className="text-xs font-bold text-[#FAF6ED] group-hover:text-[#F5E8C7] truncate leading-tight">
-                              {p.name}
-                            </h4>
-                            <span className="text-[10px] text-[#A8A196] font-semibold">
-                              {formatINR(p.price)}
-                            </span>
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
+                    <Link href="/shop" className="text-[10px] font-bold text-foreground hover:text-[#C5A059] flex items-center gap-1">
+                      <span>Open Catalog ({PRODUCTS.length})</span>
+                      <ArrowUpRight className="w-3 h-3 text-[#C5A059]" />
+                    </Link>
                   </div>
-                )}
+                  <div className="grid grid-cols-2 gap-2">
+                    {PRODUCTS.slice(0, 6).map((p: Product) => (
+                      <Link key={p.id} href={`/product/${p.id}`} className="p-2 rounded-2xl bg-foreground/[0.03] hover:bg-[#C5A059]/15 border border-transparent hover:border-[#C5A059]/40 transition-all flex items-center gap-2.5 group/item">
+                        <div className="relative w-9 h-11 shrink-0 bg-[#F5EEDB] rounded-lg p-0.5 flex items-center justify-center overflow-hidden">
+                          <Image src={p.image} alt={p.name} fill className="object-contain mix-blend-multiply" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[9px] uppercase font-bold text-[#C5A059] truncate tracking-wider">{p.house}</p>
+                          <h4 className="text-xs font-bold text-foreground group-hover/item:text-foreground truncate leading-tight">{p.name}</h4>
+                          <span className="text-[10px] text-muted-foreground font-semibold">{formatINR(p.price)}</span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-4 pt-3 mt-2 border-t border-[#C5A059]/20">
+                    <Link href="/#catalog" className="text-xs text-foreground hover:text-[#C5A059] font-bold">Middle Eastern</Link>
+                    <Link href="/#catalog" className="text-xs text-foreground hover:text-[#C5A059] font-bold">French Niche</Link>
+                  </div>
+                </div>
               </div>
 
-              <Link
-                href="/#catalog"
-                className="whitespace-nowrap hover:text-[#C5A059] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-gradient-to-r after:from-[#FAF6ED] after:to-[#C5A059] hover:after:w-full after:transition-all duration-300"
-              >
-                Middle Eastern
-              </Link>
-              <Link
-                href="/#catalog"
-                className="whitespace-nowrap hover:text-[#C5A059] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-gradient-to-r after:from-[#FAF6ED] after:to-[#C5A059] hover:after:w-full after:transition-all duration-300"
-              >
-                French Niche
-              </Link>
-              <Link
-                href="/#notes"
-                className="whitespace-nowrap hover:text-[#C5A059] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-gradient-to-r after:from-[#FAF6ED] after:to-[#C5A059] hover:after:w-full after:transition-all duration-300"
-              >
-                Notes
-              </Link>
-              <Link
-                href="/about"
-                className="whitespace-nowrap hover:text-[#C5A059] transition-colors relative py-1 text-[#F5E8C7] after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#C5A059] hover:after:w-full after:transition-all duration-300"
-              >
-                About Us
-              </Link>
-              <Link
-                href="/contact"
-                className="whitespace-nowrap hover:text-[#C5A059] transition-colors relative py-1 text-[#F5E8C7] after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#C5A059] hover:after:w-full after:transition-all duration-300"
-              >
-                Contact
-              </Link>
-              <Link
-                href="/#blog"
-                className="whitespace-nowrap hover:text-[#C5A059] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-gradient-to-r after:from-[#FAF6ED] after:to-[#C5A059] hover:after:w-full after:transition-all duration-300"
-              >
-                Journal
-              </Link>
-            </nav>
+              {/* Discover Dropdown */}
+              <div className="relative py-2 group">
+                <div className="inline-flex items-center gap-1.5 hover:text-[#C5A059] transition-colors relative py-1 text-foreground cursor-pointer">
+                  <span>Discover</span>
+                  <ChevronDown className="w-3.5 h-3.5 text-[#C5A059] transition-transform duration-200 group-hover:rotate-180" />
+                </div>
+                <div className="absolute top-full left-0 w-48 bg-card border border-primary/35 rounded-2xl p-3 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 translate-y-2 group-hover:translate-y-0 z-50 flex flex-col gap-3">
+                  <Link href="/#notes" className="text-[11px] text-foreground hover:text-[#C5A059] font-bold tracking-wider">Notes</Link>
+                  <Link href="/#blog" className="text-[11px] text-foreground hover:text-[#C5A059] font-bold tracking-wider">Journal</Link>
+                </div>
+              </div>
 
-            {/* ── EXPANDING SEARCH CONTAINER (Always in DOM so width transitions interpolate continuously) ── */}
+              {/* The Maison Dropdown */}
+              <div className="relative py-2 group">
+                <div className="inline-flex items-center gap-1.5 hover:text-[#C5A059] transition-colors relative py-1 text-foreground cursor-pointer">
+                  <span>The Maison</span>
+                  <ChevronDown className="w-3.5 h-3.5 text-[#C5A059] transition-transform duration-200 group-hover:rotate-180" />
+                </div>
+                <div className="absolute top-full left-0 w-48 bg-card border border-primary/35 rounded-2xl p-3 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 translate-y-2 group-hover:translate-y-0 z-50 flex flex-col gap-3">
+                  <Link href="/about" className="text-[11px] text-foreground hover:text-[#C5A059] font-bold tracking-wider">About Us</Link>
+                  <Link href="/contact" className="text-[11px] text-foreground hover:text-[#C5A059] font-bold tracking-wider">Contact</Link>
+                </div>
+              </div>
+            </nav>
+          </div>
+
+          {/* 2. CENTER: Brand Logo */}
+          <div className="flex justify-center items-center group cursor-pointer z-10 pointer-events-auto shrink-0 order-first lg:order-none justify-self-center">
+            <Link href="/" className="flex items-center py-0.5 px-2">
+              <img
+                src="/images/logo.png"
+                alt="The Scent Maverick"
+                className="h-10 sm:h-14 lg:h-16 w-auto object-contain dark:hidden transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+              <img
+                src="/images/logo-dark.png"
+                alt="The Scent Maverick"
+                className="h-10 sm:h-14 lg:h-16 w-auto object-contain hidden dark:block transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            </Link>
+          </div>
+
+          {/* 3. RIGHT ICONS & SEARCH */}
+          <div className="flex items-center justify-end gap-2 sm:gap-4 flex-1 lg:flex-none min-w-0 z-20">
+            {/* ── EXPANDING SEARCH CONTAINER ── */}
             <div
               ref={searchContainerRef}
               className={`relative flex items-center transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] z-20 ${
@@ -337,8 +302,8 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                 }}
                 className={`w-full relative flex items-center rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden cursor-pointer ${
                   isSearchOpen
-                    ? 'bg-[#131318] border border-[#C5A059] shadow-[0_0_30px_rgba(197,160,89,0.3)] pl-3.5 pr-2 py-1.5'
-                    : 'bg-white/[0.04] hover:bg-white/[0.08] border border-[#C5A059]/30 hover:border-[#C5A059] h-9 w-9 p-0 justify-center'
+                    ? 'bg-card border border-[#C5A059] shadow-[0_0_30px_rgba(197,160,89,0.3)] pl-3.5 pr-2 py-1.5'
+                    : 'bg-foreground/[0.04] hover:bg-foreground/[0.08] border border-[#C5A059]/30 hover:border-[#C5A059] h-9 w-9 p-0 justify-center'
                 }`}
               >
                 <Search
@@ -356,7 +321,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                     setSelectedIndex(-1)
                   }}
                   placeholder="Search fragrance masterpieces, oud, vanilla, Dior, Afnan..."
-                  className={`bg-transparent text-xs text-[#FAF6ED] placeholder-[#7A7268] focus:outline-none font-medium transition-all duration-300 ${
+                  className={`bg-transparent text-xs text-foreground placeholder-[#7A7268] focus:outline-none font-medium transition-all duration-300 ${
                     isSearchOpen
                       ? 'w-full opacity-100 pointer-events-auto'
                       : 'w-0 opacity-0 pointer-events-none p-0'
@@ -373,7 +338,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                           setSearchQuery('')
                           setSelectedIndex(-1)
                         }}
-                        className="p-1 rounded-full text-[#8E877D] hover:text-[#FAF6ED] transition-colors cursor-pointer"
+                        className="p-1 rounded-full text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -386,7 +351,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                         setSearchQuery('')
                         setSelectedIndex(-1)
                       }}
-                      className="p-1.5 rounded-full bg-white/[0.06] hover:bg-[#C5A059] text-[#FAF6ED] hover:text-[#0B0B0D] transition-all cursor-pointer"
+                      className="p-1.5 rounded-full bg-white/[0.06] hover:bg-[#C5A059] text-foreground hover:text-[#0B0B0D] transition-all cursor-pointer"
                       title="Close Search (Esc)"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -397,17 +362,17 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
 
               {/* Rich Live Search Dropdown */}
               {isSearchOpen && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-[#121217] border border-[#C5A059]/40 rounded-3xl p-4 shadow-[0_25px_60px_rgba(0,0,0,0.9),0_0_30px_rgba(197,160,89,0.15)] z-50 space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="absolute top-full right-0 mt-2 bg-card border border-[#C5A059]/40 rounded-3xl p-4 shadow-[0_25px_60px_rgba(0,0,0,0.9),0_0_30px_rgba(197,160,89,0.15)] z-50 space-y-3 animate-in fade-in slide-in-from-top-2 duration-200 w-[450px] max-w-[90vw]">
                   {searchQuery.trim() ? (
                     previewResults.length > 0 ? (
                       <>
-                        <div className="flex items-center justify-between pb-2 border-b border-white/[0.08] px-1">
+                        <div className="flex items-center justify-between pb-2 border-b border-[#C5A059]/20 px-1">
                           <span className="text-[10px] uppercase font-extrabold text-[#C5A059] tracking-wider flex items-center gap-1.5">
                             <Sparkles className="w-3 h-3" />
                             <span>Vault Matches ({previewResults.length})</span>
                           </span>
-                          <span className="text-[10px] text-[#8E877D]">
-                            Use <kbd className="px-1 py-0.5 rounded bg-white/[0.08] text-[9px]">↑</kbd> <kbd className="px-1 py-0.5 rounded bg-white/[0.08] text-[9px]">↓</kbd> to navigate
+                          <span className="text-[10px] text-muted-foreground">
+                            Use <kbd className="px-1 py-0.5 rounded bg-foreground/[0.08] text-[9px]">↑</kbd> <kbd className="px-1 py-0.5 rounded bg-foreground/[0.08] text-[9px]">↓</kbd> to navigate
                           </span>
                         </div>
 
@@ -426,7 +391,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                                 className={`p-2.5 rounded-2xl border transition-all flex items-center gap-3 group ${
                                   isHighlighted
                                     ? 'bg-[#C5A059]/20 border-[#C5A059] scale-[1.02]'
-                                    : 'bg-white/[0.03] hover:bg-[#C5A059]/15 border-white/[0.06] hover:border-[#C5A059]/40'
+                                    : 'bg-foreground/[0.03] hover:bg-[#C5A059]/15 border-[#C5A059]/15 hover:border-[#C5A059]/40'
                                 }`}
                               >
                                 <div className="relative w-10 h-12 shrink-0 bg-[#F5EEDB] rounded-lg p-1 flex items-center justify-center overflow-hidden">
@@ -441,10 +406,10 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                                   <p className="text-[9px] uppercase font-bold text-[#C5A059] truncate tracking-wider">
                                     {p.house}
                                   </p>
-                                  <h4 className="text-xs font-bold text-[#FAF6ED] group-hover:text-[#F5E8C7] truncate leading-tight">
+                                  <h4 className="text-xs font-bold text-foreground group-hover:text-foreground truncate leading-tight">
                                     {p.name}
                                   </h4>
-                                  <span className="text-[10px] text-[#A8A196] font-semibold">
+                                  <span className="text-[10px] text-muted-foreground font-semibold">
                                     {formatINR(p.price)}
                                   </span>
                                 </div>
@@ -453,7 +418,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                           })}
                         </div>
 
-                        <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between text-xs px-1">
+                        <div className="pt-2 border-t border-[#C5A059]/20 flex items-center justify-between text-xs px-1">
                           <button
                             type="button"
                             onClick={handleSearchSubmit}
@@ -466,8 +431,8 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                       </>
                     ) : (
                       <div className="py-6 text-center space-y-1 text-xs">
-                        <p className="font-bold text-[#FAF6ED]">No fragrances found for &ldquo;{searchQuery}&rdquo;</p>
-                        <p className="text-[#8E877D] text-[11px]">Try searching by notes like &ldquo;Oud&rdquo;, &ldquo;Vanilla&rdquo; or brand &ldquo;Afnan&rdquo;</p>
+                        <p className="font-bold text-foreground">No fragrances found for &ldquo;{searchQuery}&rdquo;</p>
+                        <p className="text-muted-foreground text-[11px]">Try searching by notes like &ldquo;Oud&rdquo;, &ldquo;Vanilla&rdquo; or brand &ldquo;Afnan&rdquo;</p>
                       </div>
                     )
                   ) : (
@@ -486,7 +451,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                               setSearchQuery(term)
                               searchInputRef.current?.focus()
                             }}
-                            className="px-3 py-1 rounded-xl bg-white/[0.04] hover:bg-[#C5A059]/20 border border-white/10 hover:border-[#C5A059]/40 text-xs font-semibold text-[#FAF6ED] hover:text-[#F5E8C7] transition-all cursor-pointer"
+                            className="px-3 py-1 rounded-xl bg-foreground/[0.04] hover:bg-[#C5A059]/20 border border-foreground/10 hover:border-[#C5A059]/40 text-xs font-semibold text-foreground hover:text-foreground transition-all cursor-pointer"
                           >
                             ✦ {term}
                           </button>
@@ -497,14 +462,11 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                 </div>
               )}
             </div>
-          </div>
 
-          {/* 3. RIGHT ICONS (CART & LOGO NEVER VANISH) */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0 z-10">
             {/* Phone / Concierge (Desktop) */}
             <a
               href="tel:+918858984994"
-              className={`hidden xl:flex items-center gap-2 whitespace-nowrap text-xs font-semibold text-[#FAF6ED] hover:text-[#C5A059] bg-white/[0.04] hover:bg-white/[0.08] px-3.5 py-1.5 rounded-full transition-all border border-[#C5A059]/25 hover:border-[#C5A059]/50 shadow-sm shrink-0 ${
+              className={`hidden xl:flex items-center gap-2 whitespace-nowrap text-xs font-semibold text-foreground hover:text-[#C5A059] bg-foreground/[0.04] hover:bg-foreground/[0.08] px-3.5 py-1.5 rounded-full transition-all border border-[#C5A059]/25 hover:border-[#C5A059]/50 shadow-sm shrink-0 ${
                 isSearchOpen ? 'opacity-0 pointer-events-none max-w-0 px-0 overflow-hidden border-0' : 'opacity-100'
               }`}
             >
@@ -521,21 +483,24 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                 }
               }}
               aria-label="Search Fragrances"
-              className="w-8 h-8 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-[#FAF6ED] hover:text-[#C5A059] lg:hidden flex items-center justify-center cursor-pointer border border-[#C5A059]/30 shrink-0 aspect-square"
+              className="w-8 h-8 rounded-full bg-foreground/[0.04] hover:bg-foreground/[0.08] text-foreground hover:text-[#C5A059] lg:hidden flex items-center justify-center cursor-pointer border border-[#C5A059]/30 shrink-0 aspect-square"
             >
               <Search className="w-3.5 h-3.5 text-[#C5A059]" />
             </button>
+
+            {/* Theme Toggle */}
+            <ThemeToggle />
 
             {/* User Sign In Trigger */}
             <button
               onClick={() => onOpenAuth?.()}
               aria-label="Sign In"
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-[#FAF6ED] hover:text-[#C5A059] hover:scale-105 transition-all hidden sm:flex items-center justify-center cursor-pointer border border-[#C5A059]/25 hover:border-[#C5A059]/50 shadow-sm shrink-0 aspect-square"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-foreground/[0.04] hover:bg-foreground/[0.08] text-foreground hover:text-[#C5A059] hover:scale-105 transition-all hidden sm:flex items-center justify-center cursor-pointer border border-[#C5A059]/25 hover:border-[#C5A059]/50 shadow-sm shrink-0 aspect-square"
             >
               <User className="w-4 h-4" />
             </button>
 
-            {/* Cart Trigger (NEVER VANISHES, STAYS FIXED ON RIGHT) */}
+            {/* Cart Trigger */}
             <button
               onClick={() => setIsCartOpen(true)}
               aria-label="Open Shopping Bag"
@@ -546,7 +511,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                 Bag
               </span>
               {totalCount > 0 && (
-                <span className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#0B0B0D] text-[#FAF6ED] font-extrabold text-[9px] sm:text-[10px] flex items-center justify-center -mr-1 shrink-0">
+                <span className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-background text-foreground font-extrabold text-[9px] sm:text-[10px] flex items-center justify-center -mr-1 shrink-0">
                   {totalCount}
                 </span>
               )}
@@ -556,7 +521,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
             <button
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open mobile menu"
-              className="p-2 rounded-full bg-white/[0.05] text-[#FAF6ED] hover:text-[#C5A059] lg:hidden border border-[#C5A059]/30 transition-colors shrink-0 aspect-square cursor-pointer"
+              className="p-2 rounded-full bg-foreground/[0.05] text-foreground hover:text-[#C5A059] lg:hidden border border-[#C5A059]/30 transition-colors shrink-0 aspect-square cursor-pointer"
             >
               <Menu className="w-4 h-4" />
             </button>
@@ -566,7 +531,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
 
       {/* ── FULL SCREEN LUXURY MOBILE NAVIGATION DRAWER ── */}
       <div
-        className={`fixed inset-0 z-[9999] bg-[#0B0B0D] lg:hidden flex flex-col justify-between overflow-y-auto transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`fixed inset-0 z-[9999] bg-background lg:hidden flex flex-col justify-between overflow-y-auto transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           mobileMenuOpen
             ? 'opacity-100 pointer-events-auto translate-x-0'
             : 'opacity-0 pointer-events-none translate-x-full'
@@ -575,15 +540,22 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
         <div className="p-5 flex flex-col justify-between min-h-full space-y-6">
           {/* 1. Header Bar */}
           <div>
-            <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
-              <img
-                src="/images/logo-dark.png"
-                alt="The Scent Maverick"
-                className="h-8 w-auto object-contain"
-              />
+            <div className="flex items-center justify-between pb-4 border-b border-[#C5A059]/20">
+              <div className="px-2">
+                <img
+                  src="/images/logo.png"
+                  alt="The Scent Maverick"
+                  className="h-7 w-auto object-contain dark:hidden"
+                />
+                <img
+                  src="/images/logo-dark.png"
+                  alt="The Scent Maverick"
+                  className="h-7 w-auto object-contain hidden dark:block"
+                />
+              </div>
               <button
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-9 h-9 rounded-full bg-white/[0.06] text-[#FAF6ED] hover:text-[#C5A059] flex items-center justify-center cursor-pointer border border-white/10"
+                className="w-9 h-9 rounded-full bg-foreground/[0.06] text-foreground hover:text-[#C5A059] flex items-center justify-center cursor-pointer border border-[#C5A059]/30"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -610,14 +582,14 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                 <Link
                   href="/#catalog"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="p-3 rounded-xl bg-[#141419] border border-white/10 active:border-[#C5A059] text-xs font-bold text-[#FAF6ED] text-center"
+                  className="p-3 rounded-xl bg-secondary border border-foreground/10 active:border-[#C5A059] text-xs font-bold text-foreground text-center"
                 >
                   Middle Eastern Oud
                 </Link>
                 <Link
                   href="/#catalog"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="p-3 rounded-xl bg-[#141419] border border-white/10 active:border-[#C5A059] text-xs font-bold text-[#FAF6ED] text-center"
+                  className="p-3 rounded-xl bg-secondary border border-foreground/10 active:border-[#C5A059] text-xs font-bold text-foreground text-center"
                 >
                   French Niche Icons
                 </Link>
@@ -640,13 +612,13 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                     key={idx}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="py-3 px-3.5 rounded-xl hover:bg-white/[0.04] text-xs font-bold uppercase tracking-wider text-[#FAF6ED] hover:text-[#C5A059] flex items-center justify-between transition-colors border border-transparent active:border-white/10"
+                    className="py-3 px-3.5 rounded-xl hover:bg-foreground/[0.04] text-xs font-bold uppercase tracking-wider text-foreground hover:text-[#C5A059] flex items-center justify-between transition-colors border border-transparent active:border-foreground/10"
                   >
                     <div className="flex items-center gap-3">
                       <Icon className="w-4 h-4 text-[#C5A059]" />
                       <span>{link.label}</span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#7A7268]" />
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </Link>
                 )
               })}
@@ -661,7 +633,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                   setMobileMenuOpen(false)
                   onOpenAuth?.()
                 }}
-                className="py-3 rounded-xl bg-white/[0.05] border border-white/10 text-xs font-bold text-[#FAF6ED] flex items-center justify-center gap-2 active:bg-white/[0.1]"
+                className="py-3 rounded-xl bg-foreground/[0.05] border border-foreground/10 text-xs font-bold text-foreground flex items-center justify-center gap-2 active:bg-white/[0.1]"
               >
                 <User className="w-4 h-4 text-[#C5A059]" />
                 <span>Account</span>
@@ -680,13 +652,13 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
 
             <a
               href="tel:+918858984994"
-              className="w-full py-3 rounded-xl bg-[#C5A059]/15 border border-[#C5A059]/40 text-xs font-bold text-[#FAF6ED] flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl bg-[#C5A059]/15 border border-[#C5A059]/40 text-xs font-bold text-foreground flex items-center justify-center gap-2"
             >
               <Phone className="w-4 h-4 text-[#C5A059]" />
               <span>Direct Concierge: +91 8858984994</span>
             </a>
 
-            <p className="text-[10px] text-center text-[#7A7268]">
+            <p className="text-[10px] text-center text-muted-foreground">
               100% Sealed Bottles · Express Air Shipping Across India
             </p>
           </div>

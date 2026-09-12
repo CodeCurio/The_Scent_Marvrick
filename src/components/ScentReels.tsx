@@ -303,7 +303,7 @@ export default function ScentReels() {
     <div
       ref={containerRef}
       id="reels"
-      className="relative min-h-[480vh] sm:min-h-[520vh] w-full max-w-full overflow-x-clip bg-[#0B0B0D] select-none"
+      className="relative min-h-[480vh] sm:min-h-[520vh] w-full max-w-full overflow-x-clip bg-background select-none"
     >
       {/* ════════════ STICKY 100VH VIEWPORT ════════════ */}
       <div className="sticky top-0 h-[100dvh] w-full max-w-full flex flex-col justify-between py-3 sm:py-5 px-3 sm:px-6 lg:px-8 overflow-hidden z-10">
@@ -319,18 +319,18 @@ export default function ScentReels() {
                 <Sparkles className="w-3 h-3 text-[#C5A059]" />
                 <span className="hidden xs:inline">Live</span> Reviews
               </div>
-              <h2 className="font-display text-base sm:text-xl md:text-2xl font-extrabold text-[#FAF6ED] tracking-tight truncate">
+              <h2 className="font-display text-base sm:text-xl md:text-2xl font-extrabold text-foreground tracking-tight truncate">
                 Wear-Tests &amp; <span className="gold-text">Sillage Tests</span>
               </h2>
             </div>
 
             {/* Counter & Arrows */}
             <div className="flex items-center gap-2 shrink-0">
-              <div className="flex items-center gap-1.5 bg-[#141419]/90 px-3 py-1 rounded-full border border-[#C5A059]/30 text-[11px] sm:text-xs font-bold text-[#F5E8C7]">
+              <div className="flex items-center gap-1.5 bg-secondary/90 px-3 py-1 rounded-full border border-[#C5A059]/30 text-[11px] sm:text-xs font-bold text-foreground">
                 <span className="text-[#C5A059] font-black">
                   0{activeIndex + 1}
                 </span>
-                <span className="text-white/30">/</span>
+                <span className="text-muted-foreground/60">/</span>
                 <span>0{totalReels}</span>
               </div>
 
@@ -339,7 +339,7 @@ export default function ScentReels() {
                   onClick={() => scrollToReel(Math.max(0, activeIndex - 1))}
                   disabled={activeIndex === 0}
                   aria-label="Previous Reel"
-                  className="p-1.5 sm:p-2 rounded-xl bg-[#141419]/90 text-[#FAF6ED] hover:text-[#C5A059] border border-[#C5A059]/30 disabled:opacity-25 disabled:pointer-events-none hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-md"
+                  className="p-1.5 sm:p-2 rounded-xl bg-secondary/90 text-foreground hover:text-[#C5A059] border border-[#C5A059]/30 disabled:opacity-25 disabled:pointer-events-none hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-md"
                 >
                   <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </button>
@@ -349,7 +349,7 @@ export default function ScentReels() {
                   }
                   disabled={activeIndex === totalReels - 1}
                   aria-label="Next Reel"
-                  className="p-1.5 sm:p-2 rounded-xl bg-[#141419]/90 text-[#FAF6ED] hover:text-[#C5A059] border border-[#C5A059]/30 disabled:opacity-25 disabled:pointer-events-none hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-md"
+                  className="p-1.5 sm:p-2 rounded-xl bg-secondary/90 text-foreground hover:text-[#C5A059] border border-[#C5A059]/30 disabled:opacity-25 disabled:pointer-events-none hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-md"
                 >
                   <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </button>
@@ -363,7 +363,7 @@ export default function ScentReels() {
               <button
                 key={reel.id}
                 onClick={() => scrollToReel(idx)}
-                className="group relative flex-1 h-1.5 rounded-full overflow-hidden bg-white/10 hover:bg-white/20 transition-all cursor-pointer"
+                className="group relative flex-1 h-1.5 rounded-full overflow-hidden bg-foreground/10 hover:bg-white/20 transition-all cursor-pointer"
                 aria-label={`Jump to reel ${idx + 1}`}
               >
                 <div
@@ -407,8 +407,8 @@ export default function ScentReels() {
                   <div
                     className={`relative w-[240px] sm:w-[280px] md:w-[310px] lg:w-[330px] h-[58vh] max-h-[580px] min-h-[380px] rounded-[34px] sm:rounded-[42px] p-[7px] sm:p-[10px] transition-colors duration-300 ${
                       isCurrent
-                        ? 'bg-gradient-to-b from-[#FAF6ED]/40 via-[#C5A059]/40 to-[#9E7B35]/20 shadow-[0_25px_90px_rgba(0,0,0,0.95),0_0_50px_rgba(197,160,89,0.35)] ring-1 ring-[#FAF6ED]/40'
-                        : 'bg-[#18181E]/90 border border-white/10 shadow-2xl'
+                        ? 'bg-gradient-to-b from-[#C5A059]/40 via-[#C5A059]/20 to-[#9E7B35]/20 shadow-[0_20px_60px_rgba(197,160,89,0.25)] dark:shadow-[0_25px_90px_rgba(0,0,0,0.95),0_0_50px_rgba(197,160,89,0.35)] ring-1 ring-[#C5A059]/40'
+                        : 'bg-secondary/90 border border-[#C5A059]/20 shadow-xl'
                     }`}
                   >
                     {/* Inner Screen */}
@@ -432,7 +432,7 @@ export default function ScentReels() {
                       <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.04] to-transparent pointer-events-none" />
 
                       {/* Dynamic Island Notch */}
-                      <div className="absolute top-2.5 left-1/2 -translate-x-1/2 z-30 h-4.5 w-20 sm:w-24 bg-black/90 rounded-full border border-white/10 flex items-center justify-center gap-1.5 px-2">
+                      <div className="absolute top-2.5 left-1/2 -translate-x-1/2 z-30 h-4.5 w-20 sm:w-24 bg-black/90 rounded-full border border-foreground/10 flex items-center justify-center gap-1.5 px-2">
                         <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
                         <span className="text-[8px] font-black text-white tracking-widest uppercase">
                           LIVE
@@ -440,7 +440,7 @@ export default function ScentReels() {
                       </div>
 
                       {/* Top Left: Views Pill */}
-                      <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 bg-black/65 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-white/10 text-[9px] sm:text-[10px] font-bold text-white shadow">
+                      <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 bg-black/65 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-foreground/10 text-[9px] sm:text-[10px] font-bold text-white shadow">
                         <Eye className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#C5A059]" />
                         <span>{reel.views}</span>
                       </div>
@@ -454,7 +454,7 @@ export default function ScentReels() {
                               setIsMuted(!isMuted)
                             }}
                             aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-                            className="w-8 h-8 rounded-full bg-black/70 backdrop-blur-md flex items-center justify-center text-white hover:text-[#C5A059] border border-white/10 hover:border-[#C5A059]/40 transition-all cursor-pointer shadow"
+                            className="w-8 h-8 rounded-full bg-black/70 backdrop-blur-md flex items-center justify-center text-white hover:text-[#C5A059] border border-foreground/10 hover:border-[#C5A059]/40 transition-all cursor-pointer shadow"
                           >
                             {isMuted ? (
                               <VolumeX className="w-3.5 h-3.5" />
@@ -468,7 +468,7 @@ export default function ScentReels() {
                               setFullscreenReel(reel)
                             }}
                             aria-label="Expand Fullscreen"
-                            className="w-8 h-8 rounded-full bg-black/70 backdrop-blur-md flex items-center justify-center text-white hover:text-[#C5A059] border border-white/10 hover:border-[#C5A059]/40 transition-all cursor-pointer shadow"
+                            className="w-8 h-8 rounded-full bg-black/70 backdrop-blur-md flex items-center justify-center text-white hover:text-[#C5A059] border border-foreground/10 hover:border-[#C5A059]/40 transition-all cursor-pointer shadow"
                           >
                             <Maximize2 className="w-3.5 h-3.5" />
                           </button>
@@ -496,7 +496,7 @@ export default function ScentReels() {
                             className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center backdrop-blur-md border transition-all cursor-pointer shadow-xl ${
                               isLiked
                                 ? 'bg-red-600 text-white border-red-500 scale-110 shadow-red-500/50'
-                                : 'bg-black/60 text-white border-white/10 hover:text-red-400 hover:scale-105'
+                                : 'bg-black/60 text-white border-foreground/10 hover:text-red-400 hover:scale-105'
                             }`}
                           >
                             <Heart
@@ -512,7 +512,7 @@ export default function ScentReels() {
                           <button
                             onClick={(e) => handleShare(reel, e)}
                             aria-label="Share Reel"
-                            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-white hover:text-[#C5A059] flex items-center justify-center transition-all cursor-pointer hover:scale-105 shadow"
+                            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/60 backdrop-blur-md border border-foreground/10 text-white hover:text-[#C5A059] flex items-center justify-center transition-all cursor-pointer hover:scale-105 shadow"
                           >
                             <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                           </button>
@@ -525,12 +525,12 @@ export default function ScentReels() {
                           <div className="w-4 h-4 rounded-full bg-gradient-to-tr from-[#C5A059] to-[#F5E8C7] flex items-center justify-center text-[8px] font-black text-[#0B0B0D]">
                             ✓
                           </div>
-                          <span className="text-xs font-bold text-[#F5E8C7]">
+                          <span className="text-xs font-bold text-white">
                             {reel.handle}
                           </span>
                         </div>
 
-                        <p className="text-xs sm:text-sm font-extrabold text-[#FAF6ED] leading-snug line-clamp-2 drop-shadow">
+                        <p className="text-xs sm:text-sm font-extrabold text-white leading-snug line-clamp-2 drop-shadow">
                           {reel.caption}
                         </p>
 
@@ -567,18 +567,18 @@ export default function ScentReels() {
                     <span className="text-[8px] sm:text-[9px] uppercase font-bold px-1.5 py-0.5 rounded gold-badge">
                       {activeProduct.badge}
                     </span>
-                    <span className="text-[10px] sm:text-[11px] text-[#A8A196] truncate">
+                    <span className="text-[10px] sm:text-[11px] text-muted-foreground truncate">
                       {activeProduct.house}
                     </span>
                   </div>
-                  <h4 className="font-display text-xs sm:text-sm font-bold text-[#FAF6ED] truncate">
+                  <h4 className="font-display text-xs sm:text-sm font-bold text-foreground truncate">
                     {activeProduct.name}
                   </h4>
                 </div>
               </div>
 
               <div className="flex items-center gap-2.5 shrink-0">
-                <span className="text-xs sm:text-sm font-black text-[#F5E8C7]">
+                <span className="text-xs sm:text-sm font-black text-foreground">
                   {activeProduct.price}
                 </span>
                 <Link
@@ -593,7 +593,7 @@ export default function ScentReels() {
           </div>
 
           {/* Scroll Prompt */}
-          <div className="flex items-center justify-center gap-1 pt-1.5 text-[9px] sm:text-[10px] text-[#A8A196]/80 font-medium">
+          <div className="flex items-center justify-center gap-1 pt-1.5 text-[9px] sm:text-[10px] text-muted-foreground/80 font-medium">
             <span>Scroll gently to reveal next reel</span>
             <ArrowDown className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#C5A059] animate-bounce" />
           </div>
@@ -613,7 +613,7 @@ export default function ScentReels() {
             <button
               onClick={() => setFullscreenReel(null)}
               aria-label="Close Modal"
-              className="absolute top-3 right-3 z-40 p-2 rounded-full bg-black/70 text-[#FAF6ED] hover:text-[#C5A059] border border-white/10 hover:scale-105 transition-all cursor-pointer"
+              className="absolute top-3 right-3 z-40 p-2 rounded-full bg-black/70 text-foreground hover:text-[#C5A059] border border-foreground/10 hover:scale-105 transition-all cursor-pointer"
             >
               <X className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
@@ -631,7 +631,7 @@ export default function ScentReels() {
               <button
                 onClick={() => setIsMuted(!isMuted)}
                 aria-label="Toggle Sound"
-                className="absolute top-3 left-3 p-2.5 rounded-full bg-black/70 backdrop-blur-md text-[#FAF6ED] hover:text-[#C5A059] border border-[#C5A059]/40 cursor-pointer shadow z-20"
+                className="absolute top-3 left-3 p-2.5 rounded-full bg-black/70 backdrop-blur-md text-foreground hover:text-[#C5A059] border border-[#C5A059]/40 cursor-pointer shadow z-20"
               >
                 {isMuted ? (
                   <VolumeX className="w-4 h-4" />
@@ -642,18 +642,18 @@ export default function ScentReels() {
             </div>
 
             {/* Details */}
-            <div className="w-full md:w-80 lg:w-96 p-5 sm:p-7 flex flex-col justify-between border-t md:border-t-0 md:border-l border-white/10 bg-[#141419] overflow-y-auto">
+            <div className="w-full md:w-80 lg:w-96 p-5 sm:p-7 flex flex-col justify-between border-t md:border-t-0 md:border-l border-foreground/10 bg-secondary overflow-y-auto">
               <div className="space-y-4">
-                <div className="flex items-center gap-3 pb-3 border-b border-white/10">
+                <div className="flex items-center gap-3 pb-3 border-b border-foreground/10">
                   <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#C5A059] to-[#F5E8C7] text-[#0B0B0D] font-black flex items-center justify-center text-xs shadow-md">
                     TM
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm text-[#FAF6ED] flex items-center gap-1">
+                    <h4 className="font-bold text-sm text-foreground flex items-center gap-1">
                       <span>{fullscreenReel.handle}</span>
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#C5A059]" />
                     </h4>
-                    <span className="text-[10px] text-[#A8A196]">
+                    <span className="text-[10px] text-muted-foreground">
                       Verified Scent Reviewer
                     </span>
                   </div>
@@ -663,16 +663,16 @@ export default function ScentReels() {
                   <span className="text-[9px] uppercase font-bold tracking-widest text-[#C5A059]">
                     Scent Review &amp; Sillage Test
                   </span>
-                  <p className="text-xs sm:text-sm text-[#FAF6ED] font-semibold leading-relaxed">
+                  <p className="text-xs sm:text-sm text-foreground font-semibold leading-relaxed">
                     {fullscreenReel.caption}
                   </p>
-                  <p className="text-[11px] text-[#B8B2A7] leading-relaxed pt-1">
+                  <p className="text-[11px] text-muted-foreground leading-relaxed pt-1">
                     Tested in extreme Indian high heat. Sillage checked after 12+
                     hours with zero irritation.
                   </p>
                 </div>
 
-                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5 text-[11px]">
+                <div className="p-3 rounded-xl bg-foreground/[0.03] border border-foreground/10 space-y-1.5 text-[11px]">
                   <div className="flex justify-between text-[#D4CBBF]">
                     <span>Longevity:</span>
                     <span className="font-bold text-[#C5A059]">
@@ -688,7 +688,7 @@ export default function ScentReels() {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-white/10 space-y-2">
+              <div className="pt-4 border-t border-foreground/10 space-y-2">
                 <Link
                   href="/#catalog"
                   onClick={() => setFullscreenReel(null)}
@@ -697,7 +697,7 @@ export default function ScentReels() {
                   <ShoppingBag className="w-3.5 h-3.5 text-[#0B0B0D]" />
                   <span>Shop Featured Fragrance</span>
                 </Link>
-                <div className="flex items-center justify-between text-[10px] text-[#8E877D] px-1">
+                <div className="flex items-center justify-between text-[10px] text-muted-foreground px-1">
                   <span>{fullscreenReel.views} Total Views</span>
                   <span className="text-[#C5A059] font-bold">
                     The Maverick Vault

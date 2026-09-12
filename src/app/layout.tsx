@@ -3,7 +3,7 @@ import { Montserrat, Playfair_Display } from 'next/font/google'
 import './globals.css'
 import { CartProvider } from '@/context/CartContext'
 import SmoothScroll from '@/components/SmoothScroll'
-import CustomCursor from '@/components/CustomCursor'
+import { ThemeProvider } from '@/components/ThemeProvider'
 
 const montserrat = Montserrat({
   subsets: ['latin'],
@@ -57,11 +57,12 @@ export default function RootLayout({
     >
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-[#0B0B0D] text-[#FAF6ED] flex flex-col font-sans-brand selection:bg-[#C5A059]/30 selection:text-[#F5E8C7]"
+        className="min-h-screen bg-background text-foreground flex flex-col font-sans-brand selection:bg-primary/30 selection:text-primary-foreground"
       >
-        <CustomCursor />
-        <SmoothScroll />
-        <CartProvider>{children}</CartProvider>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+          <SmoothScroll />
+          <CartProvider>{children}</CartProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

@@ -52,21 +52,21 @@ export default function ProductReviews({
   const allReviews = reviews.length > 0 ? [...reviews, ...DEFAULT_REVIEWS] : DEFAULT_REVIEWS
 
   return (
-    <div className="rounded-3xl p-6 sm:p-8 bg-[#121217] border border-[#C5A059]/25 shadow-xl space-y-6">
+    <div className="rounded-3xl p-6 sm:p-8 bg-card border border-[#C5A059]/25 shadow-xl space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-6">
         <div>
           <div className="flex items-center gap-1.5 text-[10px] uppercase font-extrabold tracking-[0.25em] text-[#C5A059]">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Community Wear-Tests</span>
           </div>
-          <h3 className="font-display text-xl sm:text-2xl font-bold text-[#FAF6ED] mt-1">
+          <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground mt-1">
             Verified Collector Reviews
           </h3>
         </div>
 
         <button
           onClick={() => setShowModal(true)}
-          className="self-start sm:self-auto px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-[#C5A059] text-[#FAF6ED] hover:text-[#0B0B0D] border border-[#C5A059]/30 text-xs font-bold transition-all cursor-pointer shadow-md"
+          className="self-start sm:self-auto px-4 py-2 rounded-xl bg-foreground/[0.05] hover:bg-[#C5A059] text-foreground hover:text-[#0B0B0D] border border-[#C5A059]/30 text-xs font-bold transition-all cursor-pointer shadow-md"
         >
           Write a Review
         </button>
@@ -75,7 +75,7 @@ export default function ProductReviews({
       {/* Rating Snapshot */}
       <div className="flex flex-col sm:flex-row items-center gap-6 p-6 rounded-2xl bg-white/[0.02] border border-white/[0.08]">
         <div className="text-center sm:text-left space-y-1 shrink-0">
-          <div className="font-display text-4xl sm:text-5xl font-extrabold text-[#FAF6ED]">
+          <div className="font-display text-4xl sm:text-5xl font-extrabold text-foreground">
             {rating.toFixed(1)}
           </div>
           <div className="flex items-center justify-center sm:justify-start gap-1 text-[#C5A059]">
@@ -83,12 +83,12 @@ export default function ProductReviews({
               <Star key={i} className="w-4 h-4 fill-current" />
             ))}
           </div>
-          <p className="text-[11px] text-[#A8A196]">
+          <p className="text-[11px] text-muted-foreground">
             Based on {reviewsCount} verified wear-tests
           </p>
         </div>
 
-        <div className="h-px sm:h-16 w-full sm:w-px bg-white/10" />
+        <div className="h-px sm:h-16 w-full sm:w-px bg-foreground/10" />
 
         <div className="flex-1 space-y-2 w-full text-xs">
           {[
@@ -98,7 +98,7 @@ export default function ProductReviews({
             { star: 2, pct: 0 },
             { star: 1, pct: 0 },
           ].map((bar) => (
-            <div key={bar.star} className="flex items-center gap-3 text-[#B8B2A7]">
+            <div key={bar.star} className="flex items-center gap-3 text-muted-foreground">
               <span className="w-12 text-[11px]">{bar.star} Stars</span>
               <div className="flex-1 h-2 rounded-full bg-white/[0.06] overflow-hidden">
                 <div
@@ -106,7 +106,7 @@ export default function ProductReviews({
                   style={{ width: `${bar.pct}%` }}
                 />
               </div>
-              <span className="w-8 text-right text-[11px] font-bold text-[#FAF6ED]">
+              <span className="w-8 text-right text-[11px] font-bold text-foreground">
                 {bar.pct}%
               </span>
             </div>
@@ -128,7 +128,7 @@ export default function ProductReviews({
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-[#FAF6ED]">
+                    <span className="text-xs font-bold text-foreground">
                       {rev.author}
                     </span>
                     {rev.verified && (
@@ -137,7 +137,7 @@ export default function ProductReviews({
                       </span>
                     )}
                   </div>
-                  <span className="text-[10px] text-[#A8A196]">
+                  <span className="text-[10px] text-muted-foreground">
                     {rev.location} · {rev.date}
                   </span>
                 </div>
@@ -164,17 +164,17 @@ export default function ProductReviews({
           onClick={() => setShowModal(false)}
         >
           <div
-            className="bg-[#141419] p-6 sm:p-8 rounded-3xl border border-[#C5A059]/40 max-w-md w-full space-y-5 shadow-2xl"
+            className="bg-secondary p-6 sm:p-8 rounded-3xl border border-[#C5A059]/40 max-w-md w-full space-y-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="font-display text-xl font-bold text-[#FAF6ED]">
+            <h3 className="font-display text-xl font-bold text-foreground">
               Review {productName}
             </h3>
 
             {submitted ? (
               <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-2">
                 <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
-                <p className="text-sm font-bold text-[#FAF6ED]">
+                <p className="text-sm font-bold text-foreground">
                   Thank you! Your wear-test review is submitted.
                 </p>
               </div>
@@ -191,38 +191,38 @@ export default function ProductReviews({
                 className="space-y-4"
               >
                 <div>
-                  <label className="text-[10px] uppercase font-bold text-[#A8A196] block mb-1">
+                  <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">
                     Your Name
                   </label>
                   <input
                     required
                     type="text"
                     placeholder="e.g. Vikram Singhal"
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-[#FAF6ED] focus:border-[#C5A059] outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-foreground/[0.04] border border-foreground/10 text-xs text-foreground focus:border-[#C5A059] outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[10px] uppercase font-bold text-[#A8A196] block mb-1">
+                  <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">
                     City / Location
                   </label>
                   <input
                     required
                     type="text"
                     placeholder="e.g. Mumbai / Delhi"
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-[#FAF6ED] focus:border-[#C5A059] outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-foreground/[0.04] border border-foreground/10 text-xs text-foreground focus:border-[#C5A059] outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[10px] uppercase font-bold text-[#A8A196] block mb-1">
+                  <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">
                     Wear-Test &amp; Longevity Feedback
                   </label>
                   <textarea
                     required
                     rows={3}
                     placeholder="How many hours did it project? How was the sillage in Indian heat?"
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-[#FAF6ED] focus:border-[#C5A059] outline-none resize-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-foreground/[0.04] border border-foreground/10 text-xs text-foreground focus:border-[#C5A059] outline-none resize-none"
                   />
                 </div>
 
@@ -230,7 +230,7 @@ export default function ProductReviews({
                   <button
                     type="button"
                     onClick={() => setShowModal(false)}
-                    className="flex-1 py-2.5 rounded-xl bg-white/[0.05] text-xs font-bold text-[#FAF6ED] cursor-pointer"
+                    className="flex-1 py-2.5 rounded-xl bg-foreground/[0.05] text-xs font-bold text-foreground cursor-pointer"
                   >
                     Cancel
                   </button>

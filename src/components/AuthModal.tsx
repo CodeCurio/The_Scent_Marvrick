@@ -90,18 +90,18 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
       <div className="absolute inset-0" onClick={onClose} />
       
       {/* 2-Column Split Luxury Modal Window */}
-      <div className="relative z-10 max-w-2xl w-full rounded-3xl overflow-hidden border border-[#C5A059]/40 bg-[#131317] shadow-2xl grid grid-cols-1 md:grid-cols-12">
+      <div className="relative z-10 max-w-2xl w-full rounded-3xl overflow-hidden border border-[#C5A059]/40 bg-card shadow-2xl grid grid-cols-1 md:grid-cols-12">
         {/* Close Button */}
         <button
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-4 right-4 z-20 p-1.5 rounded-full bg-white/[0.08] text-[#FAF6ED] hover:text-[#C5A059] hover:scale-105 transition-transform cursor-pointer border border-[#C5A059]/30"
+          className="absolute top-4 right-4 z-20 p-1.5 rounded-full bg-foreground/[0.08] text-foreground hover:text-[#C5A059] hover:scale-105 transition-transform cursor-pointer border border-[#C5A059]/30"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* 1. Left Column: Luxury Member Benefits & Scent Society Branding (5 Cols) */}
-        <div className="md:col-span-5 bg-gradient-to-b from-[#181820] via-[#141419] to-[#0F0F13] p-6 sm:p-7 border-b md:border-b-0 md:border-r border-white/[0.08] flex flex-col justify-between relative overflow-hidden">
+        <div className="md:col-span-5 bg-gradient-to-b from-[#181820] via-[#141419] to-[#0F0F13] p-6 sm:p-7 border-b md:border-b-0 md:border-r border-white/10 flex flex-col justify-between relative overflow-hidden">
           {/* Subtle Ambient Glow */}
           <div className="absolute -top-12 -left-12 w-48 h-48 rounded-full bg-[#C5A059]/10 blur-3xl pointer-events-none" />
 
@@ -119,16 +119,16 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full gold-badge text-[9px] uppercase font-bold tracking-widest mb-1.5">
                 <Crown className="w-3 h-3 text-[#C5A059]" /> VIP Society
               </div>
-              <h3 className="font-display text-xl font-bold text-[#FAF6ED] leading-snug">
+              <h3 className="font-display text-xl font-bold text-white leading-snug">
                 Collector Privileges
               </h3>
-              <p className="text-[11px] text-[#B8B2A7] mt-1 leading-relaxed">
+              <p className="text-[11px] text-[#D4CBBF] mt-1 leading-relaxed">
                 Join our private circle for priority fragrance allocations.
               </p>
             </div>
 
             {/* Member Perks List */}
-            <ul className="space-y-2.5 pt-2 text-[11px] text-[#FAF6ED]">
+            <ul className="space-y-2.5 pt-2 text-[11px] text-white">
               <li className="flex items-start gap-2">
                 <Sparkles className="w-3.5 h-3.5 text-[#C5A059] shrink-0 mt-0.5" />
                 <span>Private limited batch drop notices</span>
@@ -145,20 +145,20 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           </div>
 
           {/* Bottom Security Guarantee */}
-          <div className="pt-4 mt-4 border-t border-white/[0.08] flex items-center gap-2 text-[10px] text-[#7A7268] relative z-10">
+          <div className="pt-4 mt-4 border-t border-white/10 flex items-center gap-2 text-[10px] text-[#A39C90] relative z-10">
             <ShieldCheck className="w-3.5 h-3.5 text-[#C5A059] shrink-0" />
             <span>100% Sealed · 256-Bit SSL Encrypted</span>
           </div>
         </div>
 
         {/* 2. Right Column: Compact, Sleek Authentication Form (7 Cols) */}
-        <div className="md:col-span-7 p-6 sm:p-7 flex flex-col justify-center bg-[#131317]">
+        <div className="md:col-span-7 p-6 sm:p-7 flex flex-col justify-center bg-card">
           {/* Header */}
           <div className="mb-4">
-            <h4 className="font-display text-lg sm:text-xl font-extrabold text-[#FAF6ED]">
+            <h4 className="font-display text-lg sm:text-xl font-extrabold text-foreground">
               {isSignUp ? 'Create VIP Account' : 'Member Sign In'}
             </h4>
-            <p className="text-[11px] text-[#B8B2A7] mt-0.5">
+            <p className="text-[11px] text-muted-foreground mt-0.5">
               {isSignUp
                 ? 'Sign up in seconds to access your collection dashboard.'
                 : 'Enter your credentials to access your private vault.'}
@@ -170,7 +170,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
             <div
               className={`mb-3 p-2.5 rounded-xl text-xs flex items-center gap-2 ${
                 message.type === 'success'
-                  ? 'bg-[#C5A059]/15 border border-[#C5A059]/40 text-[#F5E8C7]'
+                  ? 'bg-[#C5A059]/15 border border-[#C5A059]/40 text-foreground'
                   : 'bg-red-500/10 border border-red-500/30 text-red-300'
               }`}
             >
@@ -183,7 +183,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           <button
             onClick={() => handleOAuthLogin('google')}
             disabled={loading}
-            className="w-full py-2.5 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.1] hover:border-[#C5A059]/40 text-xs font-bold uppercase tracking-wider text-[#FAF6ED] flex items-center justify-center gap-2.5 transition-all cursor-pointer shadow-sm"
+            className="w-full py-2.5 px-3 rounded-xl bg-foreground/[0.04] hover:bg-foreground/[0.08] border border-foreground/10 hover:border-[#C5A059]/40 text-xs font-bold uppercase tracking-wider text-foreground flex items-center justify-center gap-2.5 transition-all cursor-pointer shadow-sm"
           >
             <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
               <path
@@ -208,36 +208,36 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
 
           {/* Divider */}
           <div className="my-3 flex items-center gap-2.5">
-            <div className="flex-1 h-[1px] bg-white/[0.08]" />
-            <span className="text-[9px] text-[#7A7268] uppercase tracking-widest font-semibold">
+            <div className="flex-1 h-[1px] bg-foreground/[0.08]" />
+            <span className="text-[9px] text-muted-foreground uppercase tracking-widest font-semibold">
               or with email
             </span>
-            <div className="flex-1 h-[1px] bg-white/[0.08]" />
+            <div className="flex-1 h-[1px] bg-foreground/[0.08]" />
           </div>
 
           {/* Email / Password Form */}
           <form onSubmit={handleEmailAuth} className="space-y-2.5">
             <div className="relative">
-              <Mail className="w-3.5 h-3.5 text-[#7A7268] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Mail className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Email address"
                 required
-                className="w-full bg-[#18181E] border border-[#C5A059]/25 focus:border-[#C5A059] rounded-xl py-2.5 pl-9 pr-3 text-xs text-[#FAF6ED] placeholder-[#7A7268] focus:outline-none transition-colors"
+                className="w-full bg-secondary border border-[#C5A059]/25 focus:border-[#C5A059] rounded-xl py-2.5 pl-9 pr-3 text-xs text-foreground placeholder-[#7A7268] focus:outline-none transition-colors"
               />
             </div>
 
             <div className="relative">
-              <Lock className="w-3.5 h-3.5 text-[#7A7268] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Lock className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password"
                 required
-                className="w-full bg-[#18181E] border border-[#C5A059]/25 focus:border-[#C5A059] rounded-xl py-2.5 pl-9 pr-3 text-xs text-[#FAF6ED] placeholder-[#7A7268] focus:outline-none transition-colors"
+                className="w-full bg-secondary border border-[#C5A059]/25 focus:border-[#C5A059] rounded-xl py-2.5 pl-9 pr-3 text-xs text-foreground placeholder-[#7A7268] focus:outline-none transition-colors"
               />
             </div>
 
@@ -251,7 +251,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           </form>
 
           {/* Switcher */}
-          <div className="mt-3.5 text-center text-xs text-[#B8B2A7]">
+          <div className="mt-3.5 text-center text-xs text-muted-foreground">
             {isSignUp ? (
               <span>
                 Already a member?{' '}

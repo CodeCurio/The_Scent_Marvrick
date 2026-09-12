@@ -269,7 +269,7 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#08080A] text-[#FAF6ED] flex flex-col font-sans-brand">
+    <div className="min-h-screen bg-[#08080A] text-foreground flex flex-col font-sans-brand">
       
       {/* Top Admin Bar */}
       <header className="sticky top-0 z-40 bg-[#0E0E12]/95 backdrop-blur-xl border-b border-[#C5A059]/25 py-3 px-4 sm:px-8 flex items-center justify-between">
@@ -289,7 +289,7 @@ export default function AdminDashboard() {
         <div className="flex items-center gap-3">
           <Link
             href="/"
-            className="flex items-center gap-1.5 text-xs font-bold text-[#D4CBBF] hover:text-[#C5A059] bg-white/[0.04] border border-white/[0.1] hover:border-[#C5A059]/50 px-3.5 py-1.5 rounded-full transition-all"
+            className="flex items-center gap-1.5 text-xs font-bold text-[#D4CBBF] hover:text-[#C5A059] bg-foreground/[0.04] border border-white/[0.1] hover:border-[#C5A059]/50 px-3.5 py-1.5 rounded-full transition-all"
           >
             <span>Live Storefront</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -305,13 +305,13 @@ export default function AdminDashboard() {
       <div className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">
         
         {/* LEFT SIDEBAR NAVIGATION */}
-        <aside className="w-full lg:w-64 shrink-0 space-y-2 bg-[#121217] p-3 rounded-3xl border border-[#C5A059]/25 shadow-xl h-fit">
+        <aside className="w-full lg:w-64 shrink-0 space-y-2 bg-card p-3 rounded-3xl border border-[#C5A059]/25 shadow-xl h-fit">
           <button
             onClick={() => setActiveTab('overview')}
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
               activeTab === 'overview'
                 ? 'gold-button shadow-md'
-                : 'text-[#B8B2A7] hover:text-[#FAF6ED] hover:bg-white/[0.04]'
+                : 'text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04]'
             }`}
           >
             <TrendingUp className="w-4 h-4" />
@@ -323,7 +323,7 @@ export default function AdminDashboard() {
             className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
               activeTab === 'products'
                 ? 'gold-button shadow-md'
-                : 'text-[#B8B2A7] hover:text-[#FAF6ED] hover:bg-white/[0.04]'
+                : 'text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04]'
             }`}
           >
             <div className="flex items-center gap-3">
@@ -340,7 +340,7 @@ export default function AdminDashboard() {
             className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
               activeTab === 'orders'
                 ? 'gold-button shadow-md'
-                : 'text-[#B8B2A7] hover:text-[#FAF6ED] hover:bg-white/[0.04]'
+                : 'text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04]'
             }`}
           >
             <div className="flex items-center gap-3">
@@ -357,7 +357,7 @@ export default function AdminDashboard() {
             className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
               activeTab === 'inquiries'
                 ? 'gold-button shadow-md'
-                : 'text-[#B8B2A7] hover:text-[#FAF6ED] hover:bg-white/[0.04]'
+                : 'text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04]'
             }`}
           >
             <div className="flex items-center gap-3">
@@ -376,7 +376,7 @@ export default function AdminDashboard() {
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
               activeTab === 'categories'
                 ? 'gold-button shadow-md'
-                : 'text-[#B8B2A7] hover:text-[#FAF6ED] hover:bg-white/[0.04]'
+                : 'text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04]'
             }`}
           >
             <Layers className="w-4 h-4" />
@@ -388,7 +388,7 @@ export default function AdminDashboard() {
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
               activeTab === 'notes'
                 ? 'gold-button shadow-md'
-                : 'text-[#B8B2A7] hover:text-[#FAF6ED] hover:bg-white/[0.04]'
+                : 'text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04]'
             }`}
           >
             <Droplets className="w-4 h-4" />
@@ -400,7 +400,7 @@ export default function AdminDashboard() {
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
               activeTab === 'settings'
                 ? 'gold-button shadow-md'
-                : 'text-[#B8B2A7] hover:text-[#FAF6ED] hover:bg-white/[0.04]'
+                : 'text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04]'
             }`}
           >
             <Settings className="w-4 h-4" />
@@ -416,10 +416,10 @@ export default function AdminDashboard() {
             <div className="space-y-8">
               {/* Header */}
               <div>
-                <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#FAF6ED]">
+                <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
                   Executive Overview
                 </h2>
-                <p className="text-xs sm:text-sm text-[#B8B2A7] mt-1">
+                <p className="text-xs sm:text-sm text-muted-foreground mt-1">
                   Real-time sales velocity, inventory status, and active concierge queues.
                 </p>
               </div>
@@ -431,7 +431,7 @@ export default function AdminDashboard() {
                     <span className="text-[10px] font-extrabold uppercase tracking-widest">Total Sales</span>
                     <DollarSign className="w-4 h-4" />
                   </div>
-                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#FAF6ED]">
+                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
                     {formatINR(totalRevenue)}
                   </h3>
                   <p className="text-[11px] text-[#34D399] font-bold flex items-center gap-1">
@@ -444,10 +444,10 @@ export default function AdminDashboard() {
                     <span className="text-[10px] font-extrabold uppercase tracking-widest">Dispatched Orders</span>
                     <ShoppingBag className="w-4 h-4" />
                   </div>
-                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#FAF6ED]">
+                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
                     {totalOrders} Orders
                   </h3>
-                  <p className="text-[11px] text-[#A8A196]">
+                  <p className="text-[11px] text-muted-foreground">
                     Average Order: {formatINR(Math.round(totalRevenue / (totalOrders || 1)))}
                   </p>
                 </div>
@@ -457,7 +457,7 @@ export default function AdminDashboard() {
                     <span className="text-[10px] font-extrabold uppercase tracking-widest">Vault Inventory</span>
                     <Package className="w-4 h-4" />
                   </div>
-                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#FAF6ED]">
+                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
                     {totalInStock} / {productsList.length} In Stock
                   </h3>
                   <p className="text-[11px] text-[#34D399]">
@@ -470,7 +470,7 @@ export default function AdminDashboard() {
                     <span className="text-[10px] font-extrabold uppercase tracking-widest">Pending Inquiries</span>
                     <MessageSquare className="w-4 h-4" />
                   </div>
-                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#FAF6ED]">
+                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
                     {pendingInquiries} New
                   </h3>
                   <p className="text-[11px] text-[#C5A059]">
@@ -480,13 +480,13 @@ export default function AdminDashboard() {
               </div>
 
               {/* Recent Orders & Quick Dispatch Feed */}
-              <div className="p-6 sm:p-8 rounded-3xl bg-[#121217] border border-[#C5A059]/25 shadow-xl space-y-6">
+              <div className="p-6 sm:p-8 rounded-3xl bg-card border border-[#C5A059]/25 shadow-xl space-y-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="font-display text-xl font-bold text-[#FAF6ED]">
+                    <h3 className="font-display text-xl font-bold text-foreground">
                       Latest Customer Orders
                     </h3>
-                    <p className="text-xs text-[#B8B2A7]">
+                    <p className="text-xs text-muted-foreground">
                       Real-time allocations ready for express air courier dispatch.
                     </p>
                   </div>
@@ -513,9 +513,9 @@ export default function AdminDashboard() {
                     <tbody className="divide-y divide-white/[0.04]">
                       {ordersList.slice(0, 3).map((order) => (
                         <tr key={order.id} className="hover:bg-white/[0.02]">
-                          <td className="py-4 font-extrabold text-[#FAF6ED]">{order.id}</td>
+                          <td className="py-4 font-extrabold text-foreground">{order.id}</td>
                           <td className="py-4">
-                            <span className="font-semibold text-[#FAF6ED] block">{order.customerName}</span>
+                            <span className="font-semibold text-foreground block">{order.customerName}</span>
                             <span className="text-[11px] text-[#7A746B]">{order.city}</span>
                           </td>
                           <td className="py-4 text-[#D4CBBF]">
@@ -542,7 +542,7 @@ export default function AdminDashboard() {
                           <td className="py-4 text-right">
                             <button
                               onClick={() => setActiveTab('orders')}
-                              className="text-xs text-[#FAF6ED] hover:text-[#C5A059] font-bold underline"
+                              className="text-xs text-foreground hover:text-[#C5A059] font-bold underline"
                             >
                               Details
                             </button>
@@ -562,10 +562,10 @@ export default function AdminDashboard() {
               {/* Header & Add Button */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#FAF6ED]">
+                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
                     Vault Fragrance Inventory ({productsList.length})
                   </h2>
-                  <p className="text-xs text-[#B8B2A7]">
+                  <p className="text-xs text-muted-foreground">
                     Manage stock, pricing, olfactory notes, and descriptions.
                   </p>
                 </div>
@@ -588,14 +588,14 @@ export default function AdminDashboard() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search fragrance name or perfume house..."
-                    className="w-full bg-[#141419] border border-white/[0.1] focus:border-[#C5A059] rounded-2xl pl-11 pr-4 py-2.5 text-xs text-[#FAF6ED] placeholder-[#7A746B] focus:outline-none"
+                    className="w-full bg-secondary border border-white/[0.1] focus:border-[#C5A059] rounded-2xl pl-11 pr-4 py-2.5 text-xs text-foreground placeholder-[#7A746B] focus:outline-none"
                   />
                 </div>
 
                 <select
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="bg-[#141419] border border-white/[0.1] focus:border-[#C5A059] rounded-2xl px-4 py-2.5 text-xs text-[#FAF6ED] focus:outline-none"
+                  className="bg-secondary border border-white/[0.1] focus:border-[#C5A059] rounded-2xl px-4 py-2.5 text-xs text-foreground focus:outline-none"
                 >
                   <option value="all">All Categories</option>
                   <option value="middle-eastern">Middle Eastern</option>
@@ -604,7 +604,7 @@ export default function AdminDashboard() {
               </div>
 
               {/* Products Table */}
-              <div className="bg-[#121217] rounded-3xl border border-[#C5A059]/25 overflow-hidden shadow-xl">
+              <div className="bg-card rounded-3xl border border-[#C5A059]/25 overflow-hidden shadow-xl">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
@@ -629,7 +629,7 @@ export default function AdminDashboard() {
                               />
                             </div>
                             <div>
-                              <span className="font-bold text-[#FAF6ED] block">{product.name}</span>
+                              <span className="font-bold text-foreground block">{product.name}</span>
                               <span className="text-[10px] text-[#C5A059] uppercase font-semibold">{product.badge}</span>
                             </div>
                           </td>
@@ -640,12 +640,12 @@ export default function AdminDashboard() {
                           </td>
 
                           <td className="py-3.5 px-4">
-                            <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/[0.05] border border-white/[0.1] text-[#E8E2D5]">
+                            <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-foreground/[0.05] border border-white/[0.1] text-[#E8E2D5]">
                               {product.category}
                             </span>
                           </td>
 
-                          <td className="py-3.5 px-4 font-bold text-[#FAF6ED]">
+                          <td className="py-3.5 px-4 font-bold text-foreground">
                             {formatINR(product.price)}
                             {product.originalPrice && (
                               <span className="text-[10px] text-[#7A746B] line-through block">
@@ -670,7 +670,7 @@ export default function AdminDashboard() {
                           <td className="py-3.5 px-5 text-right space-x-2">
                             <button
                               onClick={() => setEditingProduct(product)}
-                              className="p-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-[#FAF6ED] hover:text-[#C5A059] cursor-pointer"
+                              className="p-1.5 rounded-lg bg-foreground/[0.05] hover:bg-white/[0.1] text-foreground hover:text-[#C5A059] cursor-pointer"
                               title="Edit Details"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
@@ -696,10 +696,10 @@ export default function AdminDashboard() {
           {activeTab === 'orders' && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#FAF6ED]">
+                <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
                   Customer Orders Management ({ordersList.length})
                 </h2>
-                <p className="text-xs text-[#B8B2A7]">
+                <p className="text-xs text-muted-foreground">
                   Track customer fulfillments, update tracking statuses, and view delivery details.
                 </p>
               </div>
@@ -709,17 +709,17 @@ export default function AdminDashboard() {
                 {ordersList.map((order) => (
                   <div
                     key={order.id}
-                    className="p-6 rounded-3xl bg-[#121217] border border-[#C5A059]/25 shadow-xl space-y-4"
+                    className="p-6 rounded-3xl bg-card border border-[#C5A059]/25 shadow-xl space-y-4"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.06]">
                       <div className="flex items-center gap-3">
-                        <span className="font-display text-lg font-extrabold text-[#FAF6ED]">{order.id}</span>
+                        <span className="font-display text-lg font-extrabold text-foreground">{order.id}</span>
                         <span className="text-xs text-[#7A746B]">{order.date}</span>
                       </div>
 
                       {/* Status Selector */}
                       <div className="flex items-center gap-3">
-                        <span className="text-[11px] text-[#A8A196] uppercase font-bold">Status:</span>
+                        <span className="text-[11px] text-muted-foreground uppercase font-bold">Status:</span>
                         <select
                           value={order.status}
                           onChange={(e) => handleUpdateOrderStatus(order.id, e.target.value as Order['status'])}
@@ -731,10 +731,10 @@ export default function AdminDashboard() {
                               : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
                           }`}
                         >
-                          <option value="Processing" className="bg-[#121217] text-[#FAF6ED]">Processing</option>
-                          <option value="Dispatched" className="bg-[#121217] text-[#FAF6ED]">Dispatched</option>
-                          <option value="Delivered" className="bg-[#121217] text-[#FAF6ED]">Delivered</option>
-                          <option value="Cancelled" className="bg-[#121217] text-[#FAF6ED]">Cancelled</option>
+                          <option value="Processing" className="bg-card text-foreground">Processing</option>
+                          <option value="Dispatched" className="bg-card text-foreground">Dispatched</option>
+                          <option value="Delivered" className="bg-card text-foreground">Delivered</option>
+                          <option value="Cancelled" className="bg-card text-foreground">Cancelled</option>
                         </select>
                       </div>
                     </div>
@@ -743,9 +743,9 @@ export default function AdminDashboard() {
                       {/* Customer Info */}
                       <div>
                         <span className="text-[10px] uppercase font-bold text-[#C5A059] tracking-wider block">Recipient</span>
-                        <p className="font-bold text-[#FAF6ED] mt-1">{order.customerName}</p>
-                        <p className="text-[#A8A196]">{order.phone}</p>
-                        <p className="text-[#A8A196]">{order.city}</p>
+                        <p className="font-bold text-foreground mt-1">{order.customerName}</p>
+                        <p className="text-muted-foreground">{order.phone}</p>
+                        <p className="text-muted-foreground">{order.city}</p>
                       </div>
 
                       {/* Items */}
@@ -764,7 +764,7 @@ export default function AdminDashboard() {
                       {/* Total & Payment */}
                       <div className="bg-white/[0.02] p-4 rounded-2xl border border-white/[0.06]">
                         <span className="text-[10px] uppercase font-bold text-[#C5A059] tracking-wider block">Payment</span>
-                        <p className="font-bold text-lg text-[#FAF6ED] mt-0.5">{formatINR(order.totalAmount)}</p>
+                        <p className="font-bold text-lg text-foreground mt-0.5">{formatINR(order.totalAmount)}</p>
                         <span className="text-[11px] text-[#A8E6CF] font-medium block mt-1">{order.paymentMethod}</span>
                       </div>
                     </div>
@@ -778,10 +778,10 @@ export default function AdminDashboard() {
           {activeTab === 'inquiries' && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#FAF6ED]">
+                <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
                   Concierge Messages & Consultations ({inquiriesList.length})
                 </h2>
-                <p className="text-xs text-[#B8B2A7]">
+                <p className="text-xs text-muted-foreground">
                   Incoming private consultations submitted through the website Contact portal.
                 </p>
               </div>
@@ -790,11 +790,11 @@ export default function AdminDashboard() {
                 {inquiriesList.map((inq) => (
                   <div
                     key={inq.id}
-                    className="p-6 rounded-3xl bg-[#121217] border border-[#C5A059]/25 shadow-xl space-y-4"
+                    className="p-6 rounded-3xl bg-card border border-[#C5A059]/25 shadow-xl space-y-4"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.06]">
                       <div className="flex items-center gap-3">
-                        <span className="font-display text-lg font-bold text-[#FAF6ED]">{inq.name}</span>
+                        <span className="font-display text-lg font-bold text-foreground">{inq.name}</span>
                         <span className="text-xs text-[#7A746B]">{inq.date}</span>
                       </div>
 
@@ -810,15 +810,15 @@ export default function AdminDashboard() {
                               : 'bg-red-500/15 text-red-400 border border-red-500/30'
                           }`}
                         >
-                          <option value="New" className="bg-[#121217]">New Inquiry</option>
-                          <option value="In Progress" className="bg-[#121217]">In Progress</option>
-                          <option value="Resolved" className="bg-[#121217]">Resolved</option>
+                          <option value="New" className="bg-card">New Inquiry</option>
+                          <option value="In Progress" className="bg-card">In Progress</option>
+                          <option value="Resolved" className="bg-card">Resolved</option>
                         </select>
                       </div>
                     </div>
 
                     <div className="space-y-2 text-xs">
-                      <div className="flex flex-wrap gap-4 text-[#A8A196]">
+                      <div className="flex flex-wrap gap-4 text-muted-foreground">
                         <span className="flex items-center gap-1.5">
                           <Phone className="w-3.5 h-3.5 text-[#C5A059]" /> {inq.phone}
                         </span>
@@ -830,7 +830,7 @@ export default function AdminDashboard() {
                         </span>
                       </div>
 
-                      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] text-[#FAF6ED] leading-relaxed mt-2">
+                      <div className="p-4 rounded-2xl bg-foreground/[0.03] border border-white/[0.08] text-foreground leading-relaxed mt-2">
                         &ldquo;{inq.message}&rdquo;
                       </div>
 
@@ -846,7 +846,7 @@ export default function AdminDashboard() {
                         </a>
                         <a
                           href={`mailto:${inq.email}`}
-                          className="px-4 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] text-[#FAF6ED] border border-white/[0.1] text-xs font-bold flex items-center gap-1.5"
+                          className="px-4 py-1.5 rounded-full bg-foreground/[0.05] hover:bg-white/[0.1] text-foreground border border-white/[0.1] text-xs font-bold flex items-center gap-1.5"
                         >
                           <span>Send Email</span>
                         </a>
@@ -860,24 +860,24 @@ export default function AdminDashboard() {
 
           {/* ════════════ 5. CATEGORIES & NOTES TAB ════════════ */}
           {(activeTab === 'categories' || activeTab === 'notes') && (
-            <div className="p-8 rounded-3xl bg-[#121217] border border-[#C5A059]/25 shadow-xl space-y-6">
-              <h2 className="font-display text-2xl font-bold text-[#FAF6ED]">
+            <div className="p-8 rounded-3xl bg-card border border-[#C5A059]/25 shadow-xl space-y-6">
+              <h2 className="font-display text-2xl font-bold text-foreground">
                 {activeTab === 'categories' ? 'Fragrance Collections & Categories' : 'Raw Material Olfactory Notes'}
               </h2>
-              <p className="text-xs text-[#B8B2A7]">
+              <p className="text-xs text-muted-foreground">
                 Live categories and raw ingredient cards are synchronized with the storefront Bento Grid and Notes Carousel.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div className="p-5 rounded-2xl bg-[#16161D] border border-white/[0.08] space-y-1">
                   <span className="text-[10px] text-[#C5A059] uppercase font-extrabold">Active Status</span>
-                  <h4 className="font-bold text-[#FAF6ED]">Bento Architecture Enabled</h4>
-                  <p className="text-xs text-[#8E877D]">Middle Eastern Oud, French Niche, Extraits, Gourmand, Fresh Citrus</p>
+                  <h4 className="font-bold text-foreground">Bento Architecture Enabled</h4>
+                  <p className="text-xs text-muted-foreground">Middle Eastern Oud, French Niche, Extraits, Gourmand, Fresh Citrus</p>
                 </div>
                 <div className="p-5 rounded-2xl bg-[#16161D] border border-white/[0.08] space-y-1">
                   <span className="text-[10px] text-[#C5A059] uppercase font-extrabold">Raw Material Showcase</span>
-                  <h4 className="font-bold text-[#FAF6ED]">10 Verified Unsplash Notes</h4>
-                  <p className="text-xs text-[#8E877D]">Cambodian Oud, Bourbon Vanilla, Saffron, Taif Rose, Bergamot, etc.</p>
+                  <h4 className="font-bold text-foreground">10 Verified Unsplash Notes</h4>
+                  <p className="text-xs text-muted-foreground">Cambodian Oud, Bourbon Vanilla, Saffron, Taif Rose, Bergamot, etc.</p>
                 </div>
               </div>
             </div>
@@ -885,8 +885,8 @@ export default function AdminDashboard() {
 
           {/* ════════════ 6. STORE SETTINGS TAB ════════════ */}
           {activeTab === 'settings' && (
-            <div className="p-8 rounded-3xl bg-[#121217] border border-[#C5A059]/25 shadow-xl space-y-6">
-              <h2 className="font-display text-2xl font-bold text-[#FAF6ED]">
+            <div className="p-8 rounded-3xl bg-card border border-[#C5A059]/25 shadow-xl space-y-6">
+              <h2 className="font-display text-2xl font-bold text-foreground">
                 Store Configuration & Concierge Broadcasts
               </h2>
 
@@ -898,7 +898,7 @@ export default function AdminDashboard() {
                   <input
                     type="text"
                     defaultValue="+91 8858984994"
-                    className="w-full bg-[#16161D] border border-white/[0.1] rounded-xl px-4 py-2.5 text-xs text-[#FAF6ED]"
+                    className="w-full bg-[#16161D] border border-white/[0.1] rounded-xl px-4 py-2.5 text-xs text-foreground"
                   />
                 </div>
 
@@ -909,7 +909,7 @@ export default function AdminDashboard() {
                   <input
                     type="text"
                     defaultValue="Zero decants · Zero clones · Sealed collector edition bottles only"
-                    className="w-full bg-[#16161D] border border-white/[0.1] rounded-xl px-4 py-2.5 text-xs text-[#FAF6ED]"
+                    className="w-full bg-[#16161D] border border-white/[0.1] rounded-xl px-4 py-2.5 text-xs text-foreground"
                   />
                 </div>
 
@@ -938,7 +938,7 @@ export default function AdminDashboard() {
           }}
         >
           <div
-            className="bg-[#131318] rounded-3xl p-6 sm:p-8 max-w-2xl w-full border border-[#C5A059]/40 relative shadow-2xl max-h-[90vh] overflow-y-auto"
+            className="bg-card rounded-3xl p-6 sm:p-8 max-w-2xl w-full border border-[#C5A059]/40 relative shadow-2xl max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -946,12 +946,12 @@ export default function AdminDashboard() {
                 setIsAddModalOpen(false)
                 setEditingProduct(null)
               }}
-              className="absolute top-5 right-5 p-2 rounded-full bg-white/[0.06] text-[#FAF6ED] hover:text-[#C5A059] cursor-pointer"
+              className="absolute top-5 right-5 p-2 rounded-full bg-white/[0.06] text-foreground hover:text-[#C5A059] cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <h3 className="font-display text-2xl font-bold text-[#FAF6ED] mb-6">
+            <h3 className="font-display text-2xl font-bold text-foreground mb-6">
               {editingProduct ? `Edit ${editingProduct.name}` : 'Add New Fragrance Masterpiece'}
             </h3>
 
@@ -968,7 +968,7 @@ export default function AdminDashboard() {
                       else setNewProd({ ...newProd, name: e.target.value })
                     }}
                     placeholder="e.g. Royal Crown Oud"
-                    className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-2.5 text-[#FAF6ED] focus:outline-none"
+                    className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-2.5 text-foreground focus:outline-none"
                   />
                 </div>
 
@@ -983,7 +983,7 @@ export default function AdminDashboard() {
                       else setNewProd({ ...newProd, house: e.target.value })
                     }}
                     placeholder="e.g. Parfums de Marly"
-                    className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-2.5 text-[#FAF6ED] focus:outline-none"
+                    className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-2.5 text-foreground focus:outline-none"
                   />
                 </div>
               </div>
@@ -999,7 +999,7 @@ export default function AdminDashboard() {
                       if (editingProduct) setEditingProduct({ ...editingProduct, price: Number(e.target.value) })
                       else setNewProd({ ...newProd, price: Number(e.target.value) })
                     }}
-                    className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-2.5 text-[#FAF6ED] focus:outline-none"
+                    className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-2.5 text-foreground focus:outline-none"
                   />
                 </div>
 
@@ -1012,7 +1012,7 @@ export default function AdminDashboard() {
                       if (editingProduct) setEditingProduct({ ...editingProduct, originalPrice: Number(e.target.value) })
                       else setNewProd({ ...newProd, originalPrice: Number(e.target.value) })
                     }}
-                    className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-2.5 text-[#FAF6ED] focus:outline-none"
+                    className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-2.5 text-foreground focus:outline-none"
                   />
                 </div>
 
@@ -1026,7 +1026,7 @@ export default function AdminDashboard() {
                       else setNewProd({ ...newProd, size: e.target.value })
                     }}
                     placeholder="100ML Extrait"
-                    className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-2.5 text-[#FAF6ED] focus:outline-none"
+                    className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-2.5 text-foreground focus:outline-none"
                   />
                 </div>
               </div>
@@ -1041,7 +1041,7 @@ export default function AdminDashboard() {
                       if (editingProduct) setEditingProduct({ ...editingProduct, category: val })
                       else setNewProd({ ...newProd, category: val })
                     }}
-                    className="w-full bg-[#16161D] border border-white/[0.1] rounded-xl px-4 py-2.5 text-[#FAF6ED]"
+                    className="w-full bg-[#16161D] border border-white/[0.1] rounded-xl px-4 py-2.5 text-foreground"
                   >
                     <option value="middle-eastern">Middle Eastern</option>
                     <option value="french-niche">French Niche</option>
@@ -1058,7 +1058,7 @@ export default function AdminDashboard() {
                       else setNewProd({ ...newProd, badge: e.target.value })
                     }}
                     placeholder="e.g. Royal Niche / Bestseller"
-                    className="w-full bg-white/[0.04] border border-white/[0.1] rounded-xl px-4 py-2.5 text-[#FAF6ED]"
+                    className="w-full bg-foreground/[0.04] border border-white/[0.1] rounded-xl px-4 py-2.5 text-foreground"
                   />
                 </div>
               </div>
@@ -1072,7 +1072,7 @@ export default function AdminDashboard() {
                     if (editingProduct) setEditingProduct({ ...editingProduct, description: e.target.value })
                     else setNewProd({ ...newProd, description: e.target.value })
                   }}
-                  className="w-full bg-white/[0.04] border border-white/[0.1] rounded-xl px-4 py-2.5 text-[#FAF6ED]"
+                  className="w-full bg-foreground/[0.04] border border-white/[0.1] rounded-xl px-4 py-2.5 text-foreground"
                 />
               </div>
 
@@ -1083,7 +1083,7 @@ export default function AdminDashboard() {
                     setIsAddModalOpen(false)
                     setEditingProduct(null)
                   }}
-                  className="px-5 py-2.5 rounded-xl bg-white/[0.05] text-[#FAF6ED] text-xs font-bold"
+                  className="px-5 py-2.5 rounded-xl bg-foreground/[0.05] text-foreground text-xs font-bold"
                 >
                   Cancel
                 </button>

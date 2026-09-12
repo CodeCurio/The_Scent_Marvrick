@@ -15,7 +15,7 @@ export default function EditorialJournal() {
           <Sparkles className="w-3.5 h-3.5 text-[#C5A059]" />
           <span>Scent Essays & Guides</span>
         </div>
-        <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-[#FAF6ED] tracking-tight">
+        <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-foreground tracking-tight">
           Editorial Notes
         </h2>
       </div>
@@ -26,28 +26,28 @@ export default function EditorialJournal() {
           <article
             key={post.id}
             onClick={() => setSelectedPost(post)}
-            className="group flex flex-col justify-between rounded-3xl p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1.5 cursor-pointer bg-[#131317] shadow-xl border border-[#C5A059]/20 hover:border-[#C5A059]"
+            className="group flex flex-col justify-between rounded-3xl p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1.5 cursor-pointer bg-card shadow-xl border border-[#C5A059]/20 hover:border-[#C5A059]"
           >
             <div>
               <div className="flex items-center justify-between">
-                <span className="text-[#C5A059] text-[10px] font-bold tracking-[0.3em] uppercase bg-white/[0.04] px-2.5 py-1 rounded-md border border-[#C5A059]/20">
+                <span className="text-[#C5A059] text-[10px] font-bold tracking-[0.3em] uppercase bg-foreground/[0.04] px-2.5 py-1 rounded-md border border-[#C5A059]/20">
                   {post.tag}
                 </span>
-                <span className="text-[10px] text-[#B8B2A7] font-semibold">
+                <span className="text-[10px] text-muted-foreground font-semibold">
                   {post.date}
                 </span>
               </div>
 
-              <h3 className="group-hover:text-[#C5A059] mt-5 font-display text-xl font-bold leading-snug text-[#FAF6ED] transition-colors">
+              <h3 className="group-hover:text-[#C5A059] mt-5 font-display text-xl font-bold leading-snug text-foreground transition-colors">
                 {post.title}
               </h3>
 
-              <p className="text-xs text-[#B8B2A7] mt-3 leading-relaxed line-clamp-3 font-normal">
+              <p className="text-xs text-muted-foreground mt-3 leading-relaxed line-clamp-3 font-normal">
                 {post.excerpt}
               </p>
             </div>
 
-            <div className="mt-8 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs text-[#B8B2A7] group-hover:text-[#FAF6ED] font-medium">
+            <div className="mt-8 pt-4 border-t border-[#C5A059]/20 flex items-center justify-between text-xs text-muted-foreground group-hover:text-foreground font-medium">
               <span className="flex items-center gap-1.5 text-[11px]">
                 <Clock className="w-3 h-3 text-[#C5A059]" />
                 {post.read} read
@@ -67,29 +67,29 @@ export default function EditorialJournal() {
           onClick={() => setSelectedPost(null)}
         >
           <div
-            className="rounded-3xl p-6 sm:p-8 max-w-xl w-full border border-[#C5A059]/40 relative bg-[#131317] shadow-2xl"
+            className="rounded-3xl p-6 sm:p-8 max-w-xl w-full border border-[#C5A059]/40 relative bg-card shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+            <div className="flex items-center justify-between border-b border-[#C5A059]/20 pb-4">
               <span className="text-xs uppercase font-bold tracking-[0.25em] text-[#C5A059]">
                 {selectedPost.tag} · {selectedPost.read}
               </span>
               <button
                 onClick={() => setSelectedPost(null)}
                 aria-label="Close modal"
-                className="p-2 rounded-full bg-white/[0.06] text-[#FAF6ED] hover:text-[#C5A059] hover:scale-105 transition-transform cursor-pointer border border-[#C5A059]/30"
+                className="p-2 rounded-full bg-foreground/[0.06] text-foreground hover:text-[#C5A059] hover:scale-105 transition-transform cursor-pointer border border-[#C5A059]/30"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <h3 className="font-display text-2xl sm:text-3xl text-[#FAF6ED] mt-4 leading-tight font-bold">
+            <h3 className="font-display text-2xl sm:text-3xl text-foreground mt-4 leading-tight font-bold">
               {selectedPost.title}
             </h3>
 
-            <div className="my-6 p-5 rounded-2xl bg-white/[0.03] border border-white/[0.06] text-sm text-[#FAF6ED] leading-relaxed font-normal space-y-3">
+            <div className="my-6 p-5 rounded-2xl bg-foreground/[0.03] border border-[#C5A059]/15 text-sm text-foreground leading-relaxed font-normal space-y-3">
               <p>{selectedPost.excerpt}</p>
-              <p className="text-xs text-[#B8B2A7] leading-relaxed pt-2 border-t border-white/[0.06]">
+              <p className="text-xs text-muted-foreground leading-relaxed pt-2 border-t border-[#C5A059]/15">
                 Full editorial articles are published bi-weekly in The Scent Maverick Journal. Subscribe to drop alerts below to receive new olfactory essays and fragrance formulation breakdowns directly.
               </p>
             </div>

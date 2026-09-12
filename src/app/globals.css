@@ -1,5 +1,23 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+}
+
 @layer base {
   :root {
     /* Color Palette extracted from The Scent Maverick Logo */
@@ -14,7 +32,25 @@
     --maverick-border: rgba(197, 160, 89, 0.22);
     --maverick-border-glow: rgba(197, 160, 89, 0.45);
 
-    /* Theme Tokens */
+    /* Light Theme Tokens */
+    --background: #FDFDFB;
+    --foreground: #0B0B0D;
+    --card: #FFFFFF;
+    --card-foreground: #0B0B0D;
+    --primary: #C5A059;
+    --primary-foreground: #FFFFFF;
+    --secondary: #F3EFE9;
+    --secondary-foreground: #0B0B0D;
+    --muted: #F3EFE9;
+    --muted-foreground: #6B655B;
+    --accent: #C5A059;
+    --accent-foreground: #FFFFFF;
+    --border: rgba(197, 160, 89, 0.22);
+    --ring: #C5A059;
+  }
+
+  .dark {
+    /* Dark Theme Tokens */
     --background: #0B0B0D;
     --foreground: #FAF6ED;
     --card: #131317;
@@ -80,6 +116,13 @@ body {
 
 /* Signature Maverick Gold Gradients */
 .gold-text {
+  background: linear-gradient(120deg, #8F6E28 0%, #B38E46 35%, #C5A059 70%, #785B1E 100%);
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.dark .gold-text {
   background: linear-gradient(120deg, #FAF6ED 0%, #E8CD96 35%, #C5A059 70%, #9E7B35 100%);
   color: transparent;
   -webkit-background-clip: text;
@@ -87,6 +130,12 @@ body {
 }
 
 .gold-badge {
+  background: linear-gradient(135deg, rgba(197, 160, 89, 0.16), rgba(197, 160, 89, 0.05));
+  border: 1px solid rgba(197, 160, 89, 0.45);
+  color: #8F6E28;
+}
+
+.dark .gold-badge {
   background: linear-gradient(135deg, rgba(197, 160, 89, 0.18), rgba(197, 160, 89, 0.05));
   border: 1px solid rgba(197, 160, 89, 0.45);
   color: #F5E8C7;
@@ -110,22 +159,27 @@ body {
 
 /* Luxury Glassmorphism */
 .glass {
-  background: rgba(19, 19, 23, 0.82);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid rgba(197, 160, 89, 0.22);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(197, 160, 89, 0.25);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.08);
+}
+
+.dark .glass {
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
 }
 
 .glass-subtle {
-  background: rgba(19, 19, 23, 0.5);
+  background: color-mix(in srgb, var(--secondary) 60%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(197, 160, 89, 0.15);
+  border: 1px solid rgba(197, 160, 89, 0.2);
 }
 
 .glass-nav {
-  background: rgba(11, 11, 13, 0.92);
+  background: color-mix(in srgb, var(--background) 94%, transparent);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   border-bottom: 1px solid rgba(197, 160, 89, 0.25);
@@ -137,7 +191,7 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0B0B0D;
+  background: var(--background);
 }
 ::-webkit-scrollbar-thumb {
   background: #C5A059;

@@ -36,7 +36,7 @@ export default function Footer() {
       <div className="absolute bottom-0 left-1/4 w-96 h-96 rounded-full bg-[#C5A059]/5 blur-[120px] pointer-events-none" />
 
       {/* 1. Compact Luxury VIP Invitation Banner */}
-      <div className="border-b border-[#C5A059]/15">
+      <div className="border-b border-[#C5A059]/20">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10">
           <div className="rounded-2xl sm:rounded-3xl p-4 sm:p-7 lg:p-8 bg-gradient-to-r from-[#121217] via-[#16161D] to-[#121217] border border-[#C5A059]/30 relative overflow-hidden shadow-xl flex flex-col lg:flex-row items-center justify-between gap-4 lg:gap-8">
             {/* Ambient gold glow */}
@@ -47,10 +47,10 @@ export default function Footer() {
                 <Sparkles className="w-3 h-3 text-[#C5A059]" />
                 <span>The Maverick Inner Circle</span>
               </div>
-              <h3 className="font-display text-base sm:text-2xl lg:text-3xl font-extrabold text-[#FAF6ED] tracking-tight">
+              <h3 className="font-display text-base sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight">
                 Unlock Private Fragrance Allocations
               </h3>
-              <p className="text-[11px] sm:text-xs text-[#A8A196] font-normal leading-relaxed max-w-lg">
+              <p className="text-[11px] sm:text-xs text-[#B8B2A7] font-normal leading-relaxed max-w-lg">
                 Confidential drop notices before limited-run Middle Eastern batches and French niche imports sell out.
               </p>
             </div>
@@ -65,7 +65,7 @@ export default function Footer() {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Enter your VIP email"
                     required
-                    className="w-full bg-transparent px-3 py-1.5 text-xs text-[#FAF6ED] placeholder-[#7A7268] focus:outline-none min-w-0"
+                    className="w-full bg-transparent px-3 py-1.5 text-xs text-white placeholder-[#8F877B] focus:outline-none min-w-0"
                   />
                   <button
                     type="submit"
@@ -80,7 +80,7 @@ export default function Footer() {
                     <Check className="w-3.5 h-3.5 text-[#C5A059]" /> Registered for VIP private allocations!
                   </p>
                 ) : (
-                  <div className="flex items-center justify-center lg:justify-start gap-3 text-[9px] text-[#7A7268] mt-1.5 font-medium">
+                  <div className="flex items-center justify-center lg:justify-start gap-3 text-[9px] text-[#A39C90] mt-1.5 font-medium">
                     <span>🔒 No spam</span>
                     <span>•</span>
                     <span>⚡ Early drop access</span>
@@ -102,7 +102,7 @@ export default function Footer() {
             <img
               src="/images/logo-dark.png"
               alt="The Scent Maverick"
-              className="h-12 sm:h-14 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
+              className="h-10 sm:h-12 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
             />
           </Link>
 
@@ -119,25 +119,25 @@ export default function Footer() {
           <div className="space-y-2.5 pt-2 text-xs font-semibold">
             <a
               href="tel:+918858984994"
-              className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:border-[#C5A059]/50 text-[#FAF6ED] hover:text-[#C5A059] transition-all group"
+              className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#C5A059]/50 text-[#FAF6ED] hover:text-[#C5A059] transition-all group"
             >
               <div className="w-8 h-8 rounded-lg bg-[#C5A059]/15 flex items-center justify-center text-[#C5A059]">
                 <Phone className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-[10px] text-[#7A7268] uppercase tracking-wider block font-bold">
+                <span className="text-[10px] text-[#A39C90] uppercase tracking-wider block font-bold">
                   Direct Scent Concierge
                 </span>
                 <span>+91 8858984994</span>
               </div>
             </a>
 
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] text-[#FAF6ED]">
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/10 text-[#FAF6ED]">
               <div className="w-8 h-8 rounded-lg bg-[#C5A059]/15 flex items-center justify-center text-[#C5A059]">
                 <Mail className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-[10px] text-[#7A7268] uppercase tracking-wider block font-bold">
+                <span className="text-[10px] text-[#A39C90] uppercase tracking-wider block font-bold">
                   Client Inquiries & Orders
                 </span>
                 <span>Private VIP Concierge Desk</span>
@@ -148,7 +148,7 @@ export default function Footer() {
 
         {/* Collections Column (3 cols) */}
         <div className="lg:col-span-3 space-y-4">
-          <h4 className="font-display text-xs font-extrabold uppercase tracking-[0.25em] text-[#FAF6ED] border-b border-white/[0.08] pb-3">
+          <h4 className="font-display text-xs font-extrabold uppercase tracking-[0.25em] text-white border-b border-white/10 pb-3">
             Olfactive Collections
           </h4>
           <ul className="space-y-2.5 text-xs text-[#B8B2A7] font-medium">
@@ -177,7 +177,7 @@ export default function Footer() {
               </Link>
             </li>
             <li>
-              <Link href="/about" className="hover:text-[#C5A059] transition-colors flex items-center justify-between group text-[#F5E8C7]">
+              <Link href="/about" className="hover:text-[#C5A059] transition-colors flex items-center justify-between group text-white">
                 <span>The Maverick Manifesto (About)</span>
                 <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
               </Link>
@@ -187,36 +187,36 @@ export default function Footer() {
 
         {/* Guarantees & Pillars Column (3 cols) */}
         <div className="lg:col-span-3 space-y-4">
-          <h4 className="font-display text-xs font-extrabold uppercase tracking-[0.25em] text-[#FAF6ED] border-b border-white/[0.08] pb-3">
+          <h4 className="font-display text-xs font-extrabold uppercase tracking-[0.25em] text-white border-b border-white/10 pb-3">
             Maverick Assurance
           </h4>
           <ul className="space-y-3.5 text-xs text-[#B8B2A7] font-medium">
             <li className="flex items-start gap-2.5">
               <Sparkles className="w-4 h-4 text-[#C5A059] shrink-0 mt-0.5" />
               <div>
-                <span className="font-bold text-[#FAF6ED] block">100% Full-Size Sealed</span>
-                <span className="text-[11px] text-[#7A7268]">Zero decants, zero testers, zero clones</span>
+                <span className="font-bold text-white block">100% Full-Size Sealed</span>
+                <span className="text-[11px] text-[#A39C90]">Zero decants, zero testers, zero clones</span>
               </div>
             </li>
             <li className="flex items-start gap-2.5">
               <Truck className="w-4 h-4 text-[#C5A059] shrink-0 mt-0.5" />
               <div>
-                <span className="font-bold text-[#FAF6ED] block">Express Temperature Air</span>
-                <span className="text-[11px] text-[#7A7268]">24-48h dispatched across 28,000+ PIN codes</span>
+                <span className="font-bold text-white block">Express Temperature Air</span>
+                <span className="text-[11px] text-[#A39C90]">24-48h dispatched across 28,000+ PIN codes</span>
               </div>
             </li>
             <li className="flex items-start gap-2.5">
               <Award className="w-4 h-4 text-[#C5A059] shrink-0 mt-0.5" />
               <div>
-                <span className="font-bold text-[#FAF6ED] block">Direct Scent Sourcing</span>
-                <span className="text-[11px] text-[#7A7268]">Procured directly from Dubai & Paris</span>
+                <span className="font-bold text-white block">Direct Scent Sourcing</span>
+                <span className="text-[11px] text-[#A39C90]">Procured directly from Dubai & Paris</span>
               </div>
             </li>
             <li className="flex items-start gap-2.5">
               <Lock className="w-4 h-4 text-[#C5A059] shrink-0 mt-0.5" />
               <div>
-                <span className="font-bold text-[#FAF6ED] block">256-Bit SSL Encrypted</span>
-                <span className="text-[11px] text-[#7A7268]">Instant UPI, credit cards & Google OAuth</span>
+                <span className="font-bold text-white block">256-Bit SSL Encrypted</span>
+                <span className="text-[11px] text-[#A39C90]">Instant UPI, credit cards & Google OAuth</span>
               </div>
             </li>
           </ul>
@@ -224,12 +224,12 @@ export default function Footer() {
 
         {/* Editorial Notes Column (2 cols) */}
         <div className="lg:col-span-2 space-y-4">
-          <h4 className="font-display text-xs font-extrabold uppercase tracking-[0.25em] text-[#FAF6ED] border-b border-white/[0.08] pb-3">
+          <h4 className="font-display text-xs font-extrabold uppercase tracking-[0.25em] text-white border-b border-white/10 pb-3">
             Journal
           </h4>
           <ul className="space-y-2.5 text-xs text-[#B8B2A7] font-medium">
             <li>
-              <Link href="/about" className="hover:text-[#C5A059] transition-colors block text-[#F5E8C7]">
+              <Link href="/about" className="hover:text-[#C5A059] transition-colors block text-white">
                 Our Brand Story
               </Link>
             </li>
@@ -258,8 +258,8 @@ export default function Footer() {
       </div>
 
       {/* 3. Express Shipping Coverage Ribbon */}
-      <div className="border-t border-white/[0.06] bg-[#060608] py-4 px-5 sm:px-8">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 text-xs text-[#7A7268]">
+      <div className="border-t border-white/10 bg-[#060608] py-4 px-5 sm:px-8">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 text-xs text-[#B8B2A7]">
           <div className="flex items-center gap-2">
             <MapPin className="w-3.5 h-3.5 text-[#C5A059]" />
             <span className="text-neutral-300 font-semibold">Express Air Hubs:</span>
@@ -273,26 +273,26 @@ export default function Footer() {
       </div>
 
       {/* 4. Bottom Legal, Payment Badges & Copyright */}
-      <div className="border-t border-white/[0.08] py-8 px-5 sm:px-8 max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left text-xs text-[#7A7268]">
+      <div className="border-t border-white/10 py-8 px-5 sm:px-8 max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left text-xs text-[#B8B2A7]">
         <div>
           <p>© 2026 THE SCENT MAVERICK. All rights reserved.</p>
-          <p className="text-[11px] text-[#B8B2A7] mt-0.5">
+          <p className="text-[11px] text-[#A39C90] mt-0.5">
             Drop jaws. Drop panties.
           </p>
         </div>
 
         {/* Security & Verification Tags & Admin Portal */}
-        <div className="flex flex-wrap items-center justify-center gap-3 text-[10px] font-bold uppercase tracking-wider text-[#B8B2A7]">
-          <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08]">
+        <div className="flex flex-wrap items-center justify-center gap-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="px-2.5 py-1 rounded-md bg-foreground/[0.04] border border-white/[0.08]">
             Instant UPI
           </span>
-          <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08]">
+          <span className="px-2.5 py-1 rounded-md bg-foreground/[0.04] border border-white/[0.08]">
             RuPay & Visa
           </span>
-          <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08]">
+          <span className="px-2.5 py-1 rounded-md bg-foreground/[0.04] border border-white/[0.08]">
             256-Bit SSL
           </span>
-          <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08]">
+          <span className="px-2.5 py-1 rounded-md bg-foreground/[0.04] border border-white/[0.08]">
             100% Sealed
           </span>
           <Link

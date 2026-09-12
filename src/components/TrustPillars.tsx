@@ -48,16 +48,16 @@ export default function TrustPillars() {
           return (
             <div
               key={idx}
-              className="bg-gradient-to-b from-[#16161C] to-[#101014] p-3.5 rounded-2xl border border-[#C5A059]/25 shadow-md flex flex-col justify-between min-h-[110px]"
+              className="bg-card p-3.5 rounded-2xl border border-[#C5A059]/25 shadow-md flex flex-col justify-between min-h-[110px]"
             >
               <div className="w-8 h-8 rounded-xl bg-[#C5A059]/15 border border-[#C5A059]/30 flex items-center justify-center text-[#C5A059]">
                 <Icon className="w-4 h-4" />
               </div>
               <div className="mt-2 space-y-0.5">
-                <h3 className="font-display font-bold text-xs text-[#FAF6ED] leading-tight line-clamp-1">
+                <h3 className="font-display font-bold text-xs text-foreground leading-tight line-clamp-1">
                   {pillar.shortTitle}
                 </h3>
-                <p className="text-[10px] text-[#A8A196] leading-tight line-clamp-2">
+                <p className="text-[10px] text-muted-foreground leading-tight line-clamp-2">
                   {pillar.shortDesc}
                 </p>
               </div>
@@ -73,16 +73,16 @@ export default function TrustPillars() {
           return (
             <div
               key={idx}
-              className="bg-[#131317] p-6 sm:p-7 rounded-3xl flex flex-col items-start gap-4 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#C5A059]/60 border border-[#C5A059]/20 shadow-lg group cursor-default"
+              className="bg-card p-6 sm:p-7 rounded-3xl flex flex-col items-start gap-4 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#C5A059]/60 border border-[#C5A059]/20 shadow-lg group cursor-default"
             >
-              <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-[#C5A059]/30 flex items-center justify-center group-hover:scale-110 transition-transform text-[#C5A059]">
+              <div className="w-12 h-12 rounded-2xl bg-foreground/[0.04] border border-[#C5A059]/30 flex items-center justify-center group-hover:scale-110 transition-transform text-[#C5A059]">
                 <Icon className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="font-display font-bold text-base text-[#FAF6ED] tracking-wide group-hover:text-[#C5A059] transition-colors">
+                <h3 className="font-display font-bold text-base text-foreground tracking-wide group-hover:text-[#C5A059] transition-colors">
                   {pillar.title}
                 </h3>
-                <p className="text-xs text-[#B8B2A7] mt-2 leading-relaxed font-normal">
+                <p className="text-xs text-muted-foreground mt-2 leading-relaxed font-normal">
                   {pillar.description}
                 </p>
               </div>
