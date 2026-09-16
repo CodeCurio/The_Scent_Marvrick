@@ -22,8 +22,11 @@ import {
   Mail,
   ChevronRight,
   MessageCircle,
+  LogOut,
+  Shield,
 } from 'lucide-react'
 import { useCart } from '@/context/CartContext'
+import { useAuth } from '@/context/AuthContext'
 import { PRODUCTS, Product, formatINR } from '@/data/fragrances'
 import { ThemeToggle } from '@/components/ThemeToggle'
 
@@ -44,15 +47,18 @@ const TRENDING_SEARCHES = [
 export default function Navbar({ onOpenAuth }: NavbarProps) {
   const router = useRouter()
   const { totalCount, setIsCartOpen } = useCart()
+  const { user, signOut } = useAuth()
   const [isScrolled, setIsScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedIndex, setSelectedIndex] = useState<number>(-1)
   const [fragrancesDropdownOpen, setFragrancesDropdownOpen] = useState(false)
 
   const searchInputRef = useRef<HTMLInputElement>(null)
   const searchContainerRef = useRef<HTMLDivElement>(null)
+  const userMenuRef = useRef<HTMLDivElement>(null)
   const dropdownTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
   useEffect(() => {
@@ -84,7 +90,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
     }
   }, [mobileMenuOpen])
 
-  // Click outside to close search
+  // Click outside to close search or user menu
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (
@@ -96,10 +102,17 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
         setSearchQuery('')
         setSelectedIndex(-1)
       }
+      if (
+        userMenuOpen &&
+        userMenuRef.current &&
+        !userMenuRef.current.contains(e.target as Node)
+      ) {
+        setUserMenuOpen(false)
+      }
     }
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [isSearchOpen])
+  }, [isSearchOpen, userMenuOpen])
 
   // Production-grade multi-field token matching
   const previewResults = useMemo(() => {
@@ -491,14 +504,92 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
             {/* Theme Toggle */}
             <ThemeToggle />
 
-            {/* User Sign In Trigger */}
-            <button
-              onClick={() => onOpenAuth?.()}
-              aria-label="Sign In"
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-foreground/[0.04] hover:bg-foreground/[0.08] text-foreground hover:text-[#C5A059] hover:scale-105 transition-all hidden sm:flex items-center justify-center cursor-pointer border border-[#C5A059]/25 hover:border-[#C5A059]/50 shadow-sm shrink-0 aspect-square"
-            >
-              <User className="w-4 h-4" />
-            </button>
+            {/* User Account / Auth Dropdown Trigger */}
+            <div ref={userMenuRef} className="relative hidden sm:block">
+              {user ? (
+                <button
+                  onClick={() => setUserMenuOpen(!userMenuOpen)}
+                  aria-label="User Account Menu"
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#C5A059]/20 hover:bg-[#C5A059]/30 text-[#C5A059] border border-[#C5A059]/60 hover:border-[#C5A059] flex items-center justify-center font-black text-xs uppercase shadow-md transition-all cursor-pointer aspect-square hover:scale-105"
+                >
+                  {user.user_metadata?.full_name?.[0] || user.email?.[0] || 'M'}
+                </button>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={(e) => {
+                    if (onOpenAuth) {
+                      e.preventDefault()
+                      onOpenAuth()
+                    }
+                  }}
+                  aria-label="Sign In"
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-foreground/[0.04] hover:bg-foreground/[0.08] text-foreground hover:text-[#C5A059] hover:scale-105 transition-all flex items-center justify-center cursor-pointer border border-[#C5A059]/25 hover:border-[#C5A059]/50 shadow-sm shrink-0 aspect-square"
+                >
+                  <User className="w-4 h-4" />
+                </Link>
+              )}
+
+              {/* User Dropdown Menu */}
+              {user && userMenuOpen && (
+                <div className="absolute top-full right-0 mt-2.5 w-64 bg-card border border-[#C5A059]/40 rounded-3xl p-4 shadow-[0_20px_50px_rgba(0,0,0,0.5)] z-50 space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
+                  {/* User Info Header */}
+                  <div className="pb-3 border-b border-[#C5A059]/20 space-y-1">
+                    <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full gold-badge text-[9px] uppercase font-extrabold tracking-wider">
+                      <Crown className="w-3 h-3 text-[#C5A059]" /> VIP Society Member
+                    </div>
+                    <p className="text-xs font-bold text-foreground truncate mt-1">
+                      {user.user_metadata?.full_name || 'VIP Connoisseur'}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground truncate">
+                      {user.email}
+                    </p>
+                  </div>
+
+                  {/* Navigation Links */}
+                  <div className="space-y-1 text-xs">
+                    <Link
+                      href="/shop"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center justify-between p-2 rounded-xl text-foreground hover:text-[#C5A059] hover:bg-foreground/[0.04] transition-colors font-medium"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Sparkles className="w-3.5 h-3.5 text-[#C5A059]" />
+                        <span>Vault Fragrances</span>
+                      </div>
+                      <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+                    </Link>
+
+                    <Link
+                      href="/admin"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center justify-between p-2 rounded-xl text-foreground hover:text-[#C5A059] hover:bg-foreground/[0.04] transition-colors font-medium"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Shield className="w-3.5 h-3.5 text-[#C5A059]" />
+                        <span>Admin Portal</span>
+                      </div>
+                      <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+                    </Link>
+                  </div>
+
+                  {/* Sign Out Button */}
+                  <div className="pt-2 border-t border-[#C5A059]/20">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await signOut()
+                        setUserMenuOpen(false)
+                      }}
+                      className="w-full flex items-center justify-center gap-2 p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* Cart Trigger */}
             <button
@@ -628,16 +719,27 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
           {/* 4. Bottom Footer & Direct Concierge Contacts */}
           <div className="pt-4 border-t border-white/[0.08] space-y-3">
             <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false)
-                  onOpenAuth?.()
-                }}
-                className="py-3 rounded-xl bg-foreground/[0.05] border border-foreground/10 text-xs font-bold text-foreground flex items-center justify-center gap-2 active:bg-white/[0.1]"
-              >
-                <User className="w-4 h-4 text-[#C5A059]" />
-                <span>Account</span>
-              </button>
+              {user ? (
+                <button
+                  onClick={async () => {
+                    await signOut()
+                    setMobileMenuOpen(false)
+                  }}
+                  className="py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs font-bold text-red-400 flex items-center justify-center gap-2 active:bg-red-500/20 cursor-pointer"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Sign Out</span>
+                </button>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-3 rounded-xl bg-foreground/[0.05] border border-foreground/10 text-xs font-bold text-foreground flex items-center justify-center gap-2 active:bg-white/[0.1]"
+                >
+                  <User className="w-4 h-4 text-[#C5A059]" />
+                  <span>Sign In</span>
+                </Link>
+              )}
 
               <a
                 href="https://wa.me/918858984994?text=Hi%2C%20I%20want%20to%20inquire%20about%20a%20fragrance"

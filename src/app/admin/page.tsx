@@ -24,6 +24,7 @@ import {
   DollarSign,
   Users,
   Eye,
+  EyeOff,
   Filter,
   RefreshCw,
   Phone,
@@ -32,8 +33,15 @@ import {
   Sparkles,
   ArrowUpRight,
   ChevronDown,
+  Lock,
+  LogOut,
+  ShieldAlert,
+  ArrowLeft,
+  KeyRound,
 } from 'lucide-react'
 import { PRODUCTS, Product, formatINR } from '@/data/fragrances'
+import { useAuth } from '@/context/AuthContext'
+import { createClient } from '@/lib/supabase/client'
 
 // Initial Mock Orders
 interface Order {
@@ -156,6 +164,15 @@ const INITIAL_INQUIRIES: CustomerInquiry[] = [
 ]
 
 export default function AdminDashboard() {
+  const { user, loading: authLoading, signInWithPassword, signInWithGoogle, signOut, isConfigured } = useAuth()
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null)
+  const [roleChecking, setRoleChecking] = useState(true)
+  const [adminEmail, setAdminEmail] = useState('')
+  const [adminPassword, setAdminPassword] = useState('')
+  const [showAdminPassword, setShowAdminPassword] = useState(false)
+  const [adminAuthLoading, setAdminAuthLoading] = useState(false)
+  const [authError, setAuthError] = useState<string | null>(null)
+
   const [activeTab, setActiveTab] = useState<'overview' | 'products' | 'categories' | 'notes' | 'orders' | 'inquiries' | 'settings'>('overview')
   
   // Product state
@@ -191,6 +208,96 @@ export default function AdminDashboard() {
     inStock: true,
     description: 'A rich and intense fragrance masterpiece.',
   })
+
+  // Verify Admin Role from Supabase profiles table
+  useEffect(() => {
+    async function verifyAdminStatus() {
+      if (!user) {
+        setIsAdmin(false)
+        setRoleChecking(false)
+        setAdminAuthLoading(false)
+        return
+      }
+
+      setRoleChecking(true)
+      try {
+        const supabase = createClient()
+        const { data: profile, error } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', user.id)
+          .single()
+
+        if (!error && profile && (profile.role === 'admin' || profile.role === 'Admin')) {
+          setIsAdmin(true)
+        } else if (
+          user.user_metadata?.role === 'admin' ||
+          user.app_metadata?.role === 'admin'
+        ) {
+          setIsAdmin(true)
+        } else {
+          setIsAdmin(false)
+        }
+      } catch (err) {
+        if (
+          user.user_metadata?.role === 'admin' ||
+          user.app_metadata?.role === 'admin'
+        ) {
+          setIsAdmin(true)
+        } else {
+          setIsAdmin(false)
+        }
+      } finally {
+        setRoleChecking(false)
+        setAdminAuthLoading(false)
+      }
+    }
+
+    if (!authLoading) {
+      verifyAdminStatus()
+    }
+  }, [user, authLoading])
+
+  const handleAdminLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setAuthError(null)
+    if (!adminEmail || !adminPassword) {
+      setAuthError('Please provide both administrator email and password.')
+      return
+    }
+
+    try {
+      setAdminAuthLoading(true)
+      const { error } = await signInWithPassword(adminEmail, adminPassword)
+      if (error) {
+        if (!isConfigured) {
+          setAuthError('Supabase is not configured yet. Please check .env.local')
+        } else {
+          setAuthError(error.message || 'Invalid administrator email or password.')
+        }
+        setAdminAuthLoading(false)
+      }
+    } catch (err: any) {
+      setAuthError(err.message || 'Authentication failed. Please verify credentials.')
+      setAdminAuthLoading(false)
+    }
+  }
+
+  const handleGoogleAdminLogin = async () => {
+    try {
+      setAdminAuthLoading(true)
+      setAuthError(null)
+      const origin = typeof window !== 'undefined' ? window.location.origin : ''
+      const { error } = await signInWithGoogle(`${origin}/auth/callback?next=/admin`)
+      if (error) {
+        setAuthError(error.message || 'Google authentication failed.')
+        setAdminAuthLoading(false)
+      }
+    } catch (err: any) {
+      setAuthError(err.message || 'Google authentication failed.')
+      setAdminAuthLoading(false)
+    }
+  }
 
   // Filtered Products
   const filteredProducts = productsList.filter((p) => {
@@ -268,6 +375,242 @@ export default function AdminDashboard() {
     setInquiriesList(prev => prev.map(i => i.id === inqId ? { ...i, status: newStatus } : i))
   }
 
+  // 1. Loading & Verifying Clearance Splash
+  if (authLoading || (user && roleChecking)) {
+    return (
+      <div className="min-h-screen bg-[#08080A] text-foreground flex flex-col items-center justify-center font-sans-brand p-4">
+        <div className="text-center space-y-4 max-w-sm">
+          <div className="w-16 h-16 rounded-3xl bg-[#C5A059]/15 border border-[#C5A059]/40 flex items-center justify-center mx-auto shadow-2xl relative">
+            <ShieldCheck className="w-8 h-8 text-[#C5A059]" />
+            <div className="absolute inset-0 rounded-3xl border-2 border-[#C5A059] border-t-transparent animate-spin" />
+          </div>
+          <div className="space-y-1">
+            <h2 className="font-display text-xl font-bold text-foreground">
+              Verifying Security Clearance
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Connecting with Supabase authentication & checking vault privileges...
+            </p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // 2. Unauthenticated: Executive Admin Security Gate Login Screen
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-[#08080A] text-foreground flex flex-col justify-between p-4 sm:p-8 font-sans-brand select-none selection:bg-[#C5A059]/30">
+        {/* Top Minimal Navigation */}
+        <header className="max-w-md w-full mx-auto flex items-center justify-between pb-6">
+          <Link href="/" className="flex items-center gap-2">
+            <img
+              src="/images/logo-dark.png"
+              alt="The Scent Maverick"
+              className="h-8 w-auto object-contain"
+            />
+          </Link>
+          <Link
+            href="/"
+            className="flex items-center gap-1.5 text-xs font-bold text-[#D4CBBF] hover:text-[#C5A059] bg-white/[0.04] border border-white/[0.08] hover:border-[#C5A059]/50 px-3.5 py-1.5 rounded-full transition-all"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Storefront</span>
+          </Link>
+        </header>
+
+        {/* Security Login Modal Box */}
+        <main className="max-w-md w-full mx-auto my-auto p-6 sm:p-8 rounded-3xl bg-card border border-[#C5A059]/35 shadow-[0_25px_80px_rgba(0,0,0,0.9),0_0_40px_rgba(197,160,89,0.15)] space-y-6 relative overflow-hidden">
+          {/* Subtle Ambient Glow */}
+          <div className="absolute top-0 right-0 w-48 h-48 bg-[#C5A059]/10 blur-3xl pointer-events-none" />
+
+          {/* Header */}
+          <div className="space-y-2 text-center">
+            <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/20 border border-[#C5A059]/50 flex items-center justify-center mx-auto shadow-md">
+              <Lock className="w-5 h-5 text-[#C5A059]" />
+            </div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full gold-badge text-[9px] uppercase font-black tracking-widest">
+              <Crown className="w-3 h-3 text-[#C5A059]" /> Restricted Access
+            </div>
+            <h1 className="font-display text-2xl font-extrabold text-foreground">
+              Admin Vault Portal
+            </h1>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Enter your verified Supabase administrator credentials to manage inventory, catalog & orders.
+            </p>
+          </div>
+
+          {/* Error Alert */}
+          {authError && (
+            <div className="p-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-start gap-2 animate-in fade-in">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span className="leading-tight">{authError}</span>
+            </div>
+          )}
+
+          {/* Login Form */}
+          <form onSubmit={handleAdminLogin} className="space-y-3.5">
+            <div className="space-y-1 text-left">
+              <label className="text-[10px] uppercase font-black tracking-wider text-muted-foreground">
+                Admin Email
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="email"
+                  value={adminEmail}
+                  onChange={(e) => setAdminEmail(e.target.value)}
+                  placeholder="admin@thescentmaverick.com"
+                  required
+                  className="w-full bg-secondary border border-[#C5A059]/25 focus:border-[#C5A059] rounded-2xl py-3 pl-10 pr-4 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1 text-left">
+              <label className="text-[10px] uppercase font-black tracking-wider text-muted-foreground">
+                Security Password
+              </label>
+              <div className="relative">
+                <KeyRound className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type={showAdminPassword ? 'text' : 'password'}
+                  value={adminPassword}
+                  onChange={(e) => setAdminPassword(e.target.value)}
+                  placeholder="••••••••"
+                  required
+                  className="w-full bg-secondary border border-[#C5A059]/25 focus:border-[#C5A059] rounded-2xl py-3 pl-10 pr-11 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowAdminPassword(!showAdminPassword)}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                >
+                  {showAdminPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={adminAuthLoading}
+              className="w-full gold-button py-3.5 rounded-2xl text-xs font-black uppercase tracking-widest cursor-pointer shadow-lg shadow-[#C5A059]/20 flex items-center justify-center gap-2 mt-2"
+            >
+              {adminAuthLoading ? (
+                <span className="flex items-center gap-2">
+                  <span className="w-3.5 h-3.5 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                  <span>Authenticating...</span>
+                </span>
+              ) : (
+                <>
+                  <ShieldCheck className="w-4 h-4 text-[#0B0B0D]" />
+                  <span>Unlock Admin Portal</span>
+                </>
+              )}
+            </button>
+          </form>
+
+          {/* Google Sign In option */}
+          <div className="space-y-3 pt-2">
+            <div className="flex items-center gap-3">
+              <div className="flex-1 h-[1px] bg-white/[0.08]" />
+              <span className="text-[9px] text-muted-foreground uppercase tracking-widest font-extrabold">
+                Or authenticate with
+              </span>
+              <div className="flex-1 h-[1px] bg-white/[0.08]" />
+            </div>
+
+            <button
+              type="button"
+              onClick={handleGoogleAdminLogin}
+              disabled={adminAuthLoading}
+              className="w-full py-3 px-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.1] hover:border-[#C5A059] text-xs font-bold uppercase tracking-wider text-foreground flex items-center justify-center gap-2.5 transition-all cursor-pointer shadow-sm"
+            >
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                <path
+                  fill="#4285F4"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.98 0 12s.45 3.82 1.25 5.42l4.03-3.15z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
+                />
+              </svg>
+              <span>Admin Google Account</span>
+            </button>
+          </div>
+
+          <div className="pt-4 border-t border-white/[0.08] text-center text-[10px] text-muted-foreground flex items-center justify-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#C5A059]" />
+            <span>256-Bit Encrypted Session · Supabase RLS Protected</span>
+          </div>
+        </main>
+
+        <footer className="text-center text-[10px] text-muted-foreground pt-6">
+          © {new Date().getFullYear()} The Scent Maverick • Internal Executive Administration System
+        </footer>
+      </div>
+    )
+  }
+
+  // 3. Authenticated but Not Admin (403 Forbidden Access)
+  if (user && isAdmin === false) {
+    return (
+      <div className="min-h-screen bg-[#08080A] text-foreground flex flex-col items-center justify-center p-4 font-sans-brand select-none">
+        <div className="max-w-md w-full p-8 rounded-3xl bg-card border border-red-500/40 shadow-2xl space-y-6 text-center">
+          <div className="w-14 h-14 rounded-3xl bg-red-500/15 border border-red-500/30 flex items-center justify-center mx-auto text-red-400">
+            <ShieldAlert className="w-7 h-7" />
+          </div>
+
+          <div className="space-y-2">
+            <span className="text-[10px] uppercase font-black tracking-widest text-red-400 bg-red-500/10 px-3 py-1 rounded-full border border-red-500/20">
+              403 Access Forbidden
+            </span>
+            <h2 className="font-display text-2xl font-extrabold text-foreground">
+              Admin Privileges Required
+            </h2>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Logged in as <strong className="text-foreground">{user.email}</strong>. This account does not possess administrator role in the Supabase database table.
+            </p>
+          </div>
+
+          <div className="p-3.5 rounded-2xl bg-secondary/80 border border-white/[0.06] text-left text-xs text-muted-foreground space-y-1">
+            <p className="font-bold text-foreground text-[11px]">Database Configuration Note:</p>
+            <p className="text-[10px]">
+              Set <code className="text-[#C5A059] bg-black/40 px-1 py-0.5 rounded">role = &apos;admin&apos;</code> for this user in your Supabase <strong>public.profiles</strong> table.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2.5 pt-2">
+            <button
+              onClick={() => signOut()}
+              className="w-full py-3 rounded-2xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Sign Out & Switch Account</span>
+            </button>
+
+            <Link
+              href="/"
+              className="w-full py-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] text-muted-foreground hover:text-foreground font-bold text-xs uppercase tracking-wider transition-all text-center"
+            >
+              Return to Storefront
+            </Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // 4. Authenticated & Verified Admin: Render Full Executive Portal Dashboard
   return (
     <div className="min-h-screen bg-[#08080A] text-foreground flex flex-col font-sans-brand">
       
@@ -286,7 +629,12 @@ export default function AdminDashboard() {
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 sm:gap-4">
+          <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-black uppercase tracking-wider">
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            <span>Authorized: {user?.email}</span>
+          </div>
+
           <Link
             href="/"
             className="flex items-center gap-1.5 text-xs font-bold text-[#D4CBBF] hover:text-[#C5A059] bg-foreground/[0.04] border border-white/[0.1] hover:border-[#C5A059]/50 px-3.5 py-1.5 rounded-full transition-all"
@@ -295,9 +643,14 @@ export default function AdminDashboard() {
             <ExternalLink className="w-3.5 h-3.5" />
           </Link>
 
-          <div className="w-8 h-8 rounded-full bg-[#C5A059] text-[#0B0B0D] font-extrabold text-xs flex items-center justify-center shadow-md">
-            M
-          </div>
+          <button
+            onClick={() => signOut()}
+            className="flex items-center gap-1.5 text-xs font-bold text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 px-3.5 py-1.5 rounded-full transition-all cursor-pointer"
+            title="Lock & Sign Out"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Sign Out</span>
+          </button>
         </div>
       </header>
 

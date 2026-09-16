@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   Compass,
 } from 'lucide-react'
-import { createClient } from '@/lib/supabase/client'
+import { useAuth } from '@/context/AuthContext'
 
 interface AuthModalProps {
   isOpen: boolean
@@ -20,6 +20,7 @@ interface AuthModalProps {
 }
 
 export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
+  const { signInWithGoogle, signInWithPassword, signUpWithEmail, isConfigured } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isSignUp, setIsSignUp] = useState(false)
@@ -28,19 +29,20 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
 
   if (!isOpen) return null
 
-  const handleOAuthLogin = async (provider: 'google') => {
+  const handleOAuthLogin = async () => {
     try {
       setLoading(true)
-      const supabase = createClient()
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
-        },
-      })
-      if (error) throw error
+      const { error } = await signInWithGoogle()
+      if (error) {
+        if (!isConfigured) {
+          setMessage({ type: 'error', text: 'Please configure your Supabase keys in .env.local' })
+        } else {
+          setMessage({ type: 'error', text: error.message || 'OAuth sign-in failed' })
+        }
+      }
     } catch (err: any) {
       setMessage({ type: 'error', text: err.message || 'OAuth sign-in failed' })
+    } finally {
       setLoading(false)
     }
   }
@@ -53,22 +55,15 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
     setMessage(null)
 
     try {
-      const supabase = createClient()
       if (isSignUp) {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-        })
+        const { error } = await signUpWithEmail(email, password)
         if (error) throw error
         setMessage({
           type: 'success',
           text: 'Account created! Check your email to confirm.',
         })
       } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        })
+        const { error } = await signInWithPassword(email, password)
         if (error) throw error
         setMessage({ type: 'success', text: 'Welcome back! Signed in successfully.' })
         setTimeout(() => {
@@ -76,10 +71,17 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         }, 1000)
       }
     } catch (err: any) {
-      setMessage({
-        type: 'error',
-        text: err.message || 'Authentication failed. Check your credentials.',
-      })
+      if (!isConfigured) {
+        setMessage({
+          type: 'error',
+          text: 'Supabase is not configured yet. Please add your credentials to .env.local.',
+        })
+      } else {
+        setMessage({
+          type: 'error',
+          text: err.message || 'Authentication failed. Check your credentials.',
+        })
+      }
     } finally {
       setLoading(false)
     }
@@ -181,7 +183,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
 
           {/* Google OAuth Single-Click */}
           <button
-            onClick={() => handleOAuthLogin('google')}
+            onClick={handleOAuthLogin}
             disabled={loading}
             className="w-full py-2.5 px-3 rounded-xl bg-foreground/[0.04] hover:bg-foreground/[0.08] border border-foreground/10 hover:border-[#C5A059]/40 text-xs font-bold uppercase tracking-wider text-foreground flex items-center justify-center gap-2.5 transition-all cursor-pointer shadow-sm"
           >
