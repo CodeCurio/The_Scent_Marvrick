@@ -24,7 +24,7 @@ export default function ScentPerformanceRadar({
 }: ScentPerformanceRadarProps) {
   return (
     <div className="rounded-3xl p-6 sm:p-8 bg-card border border-[#C5A059]/25 shadow-xl space-y-6">
-      <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+      <div className="flex items-center justify-between border-b border-[#C5A059]/20 pb-4">
         <div>
           <div className="flex items-center gap-1.5 text-[10px] uppercase font-extrabold tracking-[0.25em] text-[#C5A059]">
             <Zap className="w-3.5 h-3.5" />
@@ -44,13 +44,13 @@ export default function ScentPerformanceRadar({
       {/* Benchmark Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* 1. Longevity Gauge */}
-        <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-2">
+        <div className="p-4 rounded-2xl bg-secondary border border-[#C5A059]/20 space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-[#C5A059] text-xs font-bold">
               <Clock className="w-4 h-4" />
               <span>Skin &amp; Fabric Longevity</span>
             </div>
-            <span className="text-[10px] font-black text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">
+            <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">
               Beast Mode
             </span>
           </div>
@@ -61,7 +61,7 @@ export default function ScentPerformanceRadar({
         </div>
 
         {/* 2. Sillage & Projection Radius */}
-        <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-2">
+        <div className="p-4 rounded-2xl bg-secondary border border-[#C5A059]/20 space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-[#C5A059] text-xs font-bold">
               <Wind className="w-4 h-4" />
@@ -78,7 +78,7 @@ export default function ScentPerformanceRadar({
         </div>
 
         {/* 3. Concentration & Oil Purity */}
-        <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-2">
+        <div className="p-4 rounded-2xl bg-secondary border border-[#C5A059]/20 space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-[#C5A059] text-xs font-bold">
               <Flame className="w-4 h-4" />
@@ -93,18 +93,18 @@ export default function ScentPerformanceRadar({
         </div>
 
         {/* 4. Ideal Occasion */}
-        <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-2">
+        <div className="p-4 rounded-2xl bg-secondary border border-[#C5A059]/20 space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-[#C5A059] text-xs font-bold">
               <ShieldCheck className="w-4 h-4" />
               <span>Ideal Occasion Match</span>
             </div>
-            <span className="text-[10px] font-black text-[#C5A059] bg-[#C5A059]/10 px-2 py-0.5 rounded">
+            <span className="text-[10px] font-black text-[#C5A059] bg-[#C5A059]/10 px-2 py-0.5 rounded border border-[#C5A059]/20">
               Signature
             </span>
           </div>
           <p className="text-sm font-extrabold text-foreground">{occasion}</p>
-          <p className="text-[11px] text-muted-foreground">Tested in extreme Indian weather</p>
+          <p className="text-[11px] text-muted-foreground">Tailored for compliments and presence</p>
         </div>
       </div>
     </div>

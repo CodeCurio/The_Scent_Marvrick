@@ -19,6 +19,7 @@ import Footer from '@/components/Footer'
 import CartDrawer from '@/components/CartDrawer'
 import AuthModal from '@/components/AuthModal'
 import CustomCursor from '@/components/CustomCursor'
+import { createStoredInquiry } from '@/lib/services/storeService'
 
 export default function ContactPage() {
   const [isAuthOpen, setIsAuthOpen] = useState(false)
@@ -31,8 +32,35 @@ export default function ContactPage() {
     message: '',
   })
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!formData.name || !formData.email || !formData.message) return
+
+    const inqId = `INQ-${Math.floor(100 + Math.random() * 900)}`
+    const now = new Date()
+    const dateFormatted = now.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+
+    try {
+      await createStoredInquiry({
+        id: inqId,
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim() || '+91 98000 00000',
+        topic: formData.interest,
+        message: formData.message.trim(),
+        date: dateFormatted,
+        status: 'New',
+      })
+    } catch (err) {
+      console.error('Error submitting inquiry:', err)
+    }
+
     setSubmitted(true)
     setTimeout(() => {
       setSubmitted(false)

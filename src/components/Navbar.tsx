@@ -209,11 +209,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
           
           {/* 1. LEFT WORKSPACE: NAV LINKS */}
           <div className="hidden lg:flex items-center justify-start min-w-0 relative z-20">
-            <nav className={`flex items-center gap-6 xl:gap-8 text-[11px] xl:text-xs font-semibold uppercase tracking-[0.14em] text-[#D8D2C5] whitespace-nowrap transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                isSearchOpen
-                  ? 'opacity-0 pointer-events-none -translate-x-12 max-w-0 select-none'
-                  : 'opacity-100 translate-x-0'
-              }`}>
+            <nav className="flex items-center gap-6 xl:gap-8 text-[11px] xl:text-xs font-semibold uppercase tracking-[0.14em] text-[#D8D2C5] whitespace-nowrap">
               {/* Fragrances Mega Dropdown Trigger */}
               <div className="relative py-2 group">
                 <Link href="/shop" className="inline-flex items-center gap-1.5 hover:text-[#C5A059] transition-colors relative py-1 text-foreground">
@@ -300,9 +296,9 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
             {/* ── EXPANDING SEARCH CONTAINER ── */}
             <div
               ref={searchContainerRef}
-              className={`relative flex items-center transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] z-20 ${
+              className={`relative flex items-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] z-20 ${
                 isSearchOpen
-                  ? 'w-full max-w-[580px] xl:max-w-[680px]'
+                  ? 'w-60 sm:w-72 lg:w-64 xl:w-80'
                   : 'w-9 min-w-[36px] max-w-[36px]'
               }`}
             >
@@ -313,7 +309,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                     setIsSearchOpen(true)
                   }
                 }}
-                className={`w-full relative flex items-center rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden cursor-pointer ${
+                className={`w-full relative flex items-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden cursor-pointer ${
                   isSearchOpen
                     ? 'bg-card border border-[#C5A059] shadow-[0_0_30px_rgba(197,160,89,0.3)] pl-3.5 pr-2 py-1.5'
                     : 'bg-foreground/[0.04] hover:bg-foreground/[0.08] border border-[#C5A059]/30 hover:border-[#C5A059] h-9 w-9 p-0 justify-center'
@@ -333,7 +329,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                     setSearchQuery(e.target.value)
                     setSelectedIndex(-1)
                   }}
-                  placeholder="Search fragrance masterpieces, oud, vanilla, Dior, Afnan..."
+                  placeholder="Search fragrances, notes, brands..."
                   className={`bg-transparent text-xs text-foreground placeholder-[#7A7268] focus:outline-none font-medium transition-all duration-300 ${
                     isSearchOpen
                       ? 'w-full opacity-100 pointer-events-auto'

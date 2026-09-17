@@ -192,13 +192,13 @@ export default function ShopPageContent() {
   return (
     <div className="w-full bg-background">
       {/* ── TOP STICKY TOOLBAR (Optimized for Mobile & Desktop) ── */}
-      <div className="sticky top-[68px] sm:top-[73px] z-30 px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 border-b border-[#C5A059]/20 bg-[#0E0E12]/95 backdrop-blur-md shadow-md space-y-2">
+      <div className="sticky top-[68px] sm:top-[73px] z-30 px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 border-b border-[#C5A059]/20 bg-background/95 backdrop-blur-md shadow-sm space-y-2">
         <div className="flex items-center justify-between gap-2.5">
           {/* Mobile Filter Button & Quick Count */}
           <div className="flex items-center gap-2">
             <button
               onClick={() => setMobileFiltersOpen(true)}
-              className="lg:hidden px-3 py-1.5 rounded-xl bg-[#16161D] border border-[#C5A059]/40 text-[11px] font-extrabold text-foreground flex items-center gap-1.5 hover:bg-[#C5A059] hover:text-[#0B0B0D] transition-all cursor-pointer shadow-sm shrink-0"
+              className="lg:hidden px-3 py-1.5 rounded-xl bg-secondary border border-[#C5A059]/40 text-[11px] font-extrabold text-foreground flex items-center gap-1.5 hover:bg-[#C5A059] hover:text-[#0B0B0D] transition-all cursor-pointer shadow-sm shrink-0"
             >
               <SlidersHorizontal className="w-3.5 h-3.5 text-[#C5A059]" />
               <span>Filters</span>
@@ -228,18 +228,18 @@ export default function ShopPageContent() {
               </div>
             )}
 
-            <div className="flex items-center gap-1 bg-secondary border border-foreground/10 rounded-xl px-2.5 py-1 shrink-0">
+            <div className="flex items-center gap-1 bg-secondary border border-[#C5A059]/25 rounded-xl px-2.5 py-1 shrink-0">
               <ArrowUpDown className="w-3 h-3 text-[#C5A059]" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
                 className="bg-transparent text-[10px] sm:text-xs text-foreground font-bold outline-none cursor-pointer pr-1"
               >
-                <option value="featured" className="bg-secondary">Featured</option>
-                <option value="price-low" className="bg-secondary">₹ Low → High</option>
-                <option value="price-high" className="bg-secondary">₹ High → Low</option>
-                <option value="rating" className="bg-secondary">Top Rated</option>
-                <option value="reviews" className="bg-secondary">Popular</option>
+                <option value="featured" className="bg-card text-foreground">Featured</option>
+                <option value="price-low" className="bg-card text-foreground">₹ Low → High</option>
+                <option value="price-high" className="bg-card text-foreground">₹ High → Low</option>
+                <option value="rating" className="bg-card text-foreground">Top Rated</option>
+                <option value="reviews" className="bg-card text-foreground">Popular</option>
               </select>
             </div>
           </div>
@@ -294,9 +294,9 @@ export default function ShopPageContent() {
         {/* ── DESKTOP FIXED LEFT SIDEBAR (STICKY WITH DATA-LENIS-PREVENT) ── */}
         <aside
           data-lenis-prevent
-          className="hidden lg:flex flex-col w-[270px] xl:w-[295px] shrink-0 sticky top-[148px] h-[calc(100vh-170px)] overflow-y-auto no-scrollbar rounded-3xl border border-[#C5A059]/25 bg-card p-5 space-y-5 shadow-xl select-none"
+          className="hidden lg:flex flex-col w-[270px] xl:w-[295px] shrink-0 sticky top-[148px] h-[calc(100vh-170px)] overflow-y-auto no-scrollbar rounded-3xl border border-[#C5A059]/25 bg-card p-5 space-y-5 shadow-lg select-none"
         >
-          <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+          <div className="flex items-center justify-between pb-3 border-b border-[#C5A059]/15">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4 text-[#C5A059]" />
               <h3 className="font-display font-bold text-sm text-foreground">Filter Vault</h3>
@@ -328,7 +328,7 @@ export default function ShopPageContent() {
                   className={`w-full text-left px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer flex items-center justify-between text-xs ${
                     selectedCategory === cat.id
                       ? 'bg-[#C5A059] text-[#0B0B0D] shadow'
-                      : 'text-[#D8D2C5] hover:bg-foreground/[0.04]'
+                      : 'text-foreground/85 hover:bg-foreground/[0.04]'
                   }`}
                 >
                   <span>{cat.label}</span>
@@ -339,7 +339,7 @@ export default function ShopPageContent() {
           </div>
 
           {/* 2. Max Price */}
-          <div className="space-y-2 pt-3 border-t border-white/[0.06]">
+          <div className="space-y-2 pt-3 border-t border-[#C5A059]/15">
             <div className="flex items-center justify-between text-xs">
               <label className="text-[9px] uppercase tracking-wider font-black text-muted-foreground">
                 Max Price
@@ -355,14 +355,14 @@ export default function ShopPageContent() {
               onChange={(e) => setPriceMax(Number(e.target.value))}
               className="w-full accent-[#C5A059] cursor-pointer h-1.5"
             />
-            <div className="flex justify-between text-[9px] text-[#7A746B]">
+            <div className="flex justify-between text-[9px] text-muted-foreground">
               <span>₹3,000</span>
               <span>₹30,000+</span>
             </div>
           </div>
 
           {/* 3. Maison / House */}
-          <div className="space-y-1.5 pt-3 border-t border-white/[0.06]">
+          <div className="space-y-1.5 pt-3 border-t border-[#C5A059]/15">
             <label className="text-[9px] uppercase tracking-wider font-black text-muted-foreground block">
               Maison / House
             </label>
@@ -379,7 +379,7 @@ export default function ShopPageContent() {
                       className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors shrink-0 ${
                         isSelected
                           ? 'bg-[#C5A059] border-[#C5A059] text-[#0B0B0D]'
-                          : 'border-white/20'
+                          : 'border-foreground/20'
                       }`}
                     >
                       {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
@@ -392,7 +392,7 @@ export default function ShopPageContent() {
           </div>
 
           {/* 4. Notes */}
-          <div className="space-y-1.5 pt-3 border-t border-white/[0.06]">
+          <div className="space-y-1.5 pt-3 border-t border-[#C5A059]/15">
             <label className="text-[9px] uppercase tracking-wider font-black text-muted-foreground block">
               Olfactory Notes
             </label>
@@ -406,7 +406,7 @@ export default function ShopPageContent() {
                     className={`text-[10px] px-2 py-0.5 rounded-md border font-semibold transition-all cursor-pointer ${
                       isSelected
                         ? 'bg-[#C5A059] text-[#0B0B0D] border-[#C5A059] font-bold shadow'
-                        : 'bg-foreground/[0.03] text-foreground border-foreground/10 hover:border-[#C5A059]/40'
+                        : 'bg-foreground/[0.03] text-foreground border-[#C5A059]/20 hover:border-[#C5A059]/40'
                     }`}
                   >
                     {note}
@@ -417,7 +417,7 @@ export default function ShopPageContent() {
           </div>
 
           {/* 5. Season */}
-          <div className="space-y-1.5 pt-3 border-t border-white/[0.06]">
+          <div className="space-y-1.5 pt-3 border-t border-[#C5A059]/15">
             <label className="text-[9px] uppercase tracking-wider font-black text-muted-foreground block">
               Season &amp; Climate
             </label>
@@ -434,7 +434,7 @@ export default function ShopPageContent() {
                       className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors shrink-0 ${
                         isSelected
                           ? 'bg-[#C5A059] border-[#C5A059] text-[#0B0B0D]'
-                          : 'border-white/20'
+                          : 'border-foreground/20'
                       }`}
                     >
                       {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
@@ -482,7 +482,7 @@ export default function ShopPageContent() {
                   <Link
                     key={product.id}
                     href={`/product/${product.id}`}
-                    className="group relative bg-gradient-to-b from-[#16161D] via-[#121217] to-[#0E0E12] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 border border-[#C5A059]/20 hover:border-[#C5A059] hover:shadow-[0_20px_45px_rgba(0,0,0,0.85),0_0_30px_rgba(197,160,89,0.18)] transition-all duration-500 flex flex-col justify-between overflow-hidden"
+                    className="group relative bg-card dark:bg-gradient-to-b dark:from-[#16161D] dark:via-[#121217] dark:to-[#0E0E12] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 border border-[#C5A059]/20 hover:border-[#C5A059] hover:shadow-[0_15px_35px_rgba(166,126,44,0.12)] dark:hover:shadow-[0_20px_45px_rgba(0,0,0,0.85),0_0_30px_rgba(197,160,89,0.18)] transition-all duration-500 flex flex-col justify-between overflow-hidden shadow-sm"
                   >
                     <div>
                       {/* Top Badges & Rating */}
@@ -492,7 +492,7 @@ export default function ShopPageContent() {
                           <span className="truncate">{product.badge}</span>
                         </span>
 
-                        <div className="flex items-center gap-0.5 sm:gap-1 text-[9px] sm:text-[10px] text-foreground bg-black/60 backdrop-blur-md px-1.5 py-0.5 rounded-full border border-white/[0.08] shrink-0">
+                        <div className="flex items-center gap-0.5 sm:gap-1 text-[9px] sm:text-[10px] text-foreground bg-foreground/[0.04] dark:bg-black/60 backdrop-blur-md px-1.5 py-0.5 rounded-full border border-[#C5A059]/20 shrink-0">
                           <Star className="w-2.5 h-2.5 fill-[#C5A059] text-[#C5A059]" />
                           <span className="font-extrabold">{product.rating}</span>
                         </div>
@@ -532,7 +532,7 @@ export default function ShopPageContent() {
                         {product.notes.slice(0, 2).map((note, nIdx) => (
                           <span
                             key={nIdx}
-                            className="text-[8px] sm:text-[9px] px-1.5 py-0.5 rounded bg-foreground/[0.04] border border-[#C5A059]/20 text-[#E8E2D5] font-medium truncate max-w-[110px]"
+                            className="text-[8px] sm:text-[9px] px-1.5 py-0.5 rounded bg-foreground/[0.04] border border-[#C5A059]/20 text-foreground dark:text-[#E8E2D5] font-medium truncate max-w-[110px]"
                           >
                             {note}
                           </span>
@@ -541,7 +541,7 @@ export default function ShopPageContent() {
                     </div>
 
                     {/* Pricing & Add to Bag Footer */}
-                    <div className="pt-2 sm:pt-3 mt-2 sm:mt-3 border-t border-white/[0.08] flex items-center justify-between gap-1.5">
+                    <div className="pt-2 sm:pt-3 mt-2 sm:mt-3 border-t border-[#C5A059]/20 flex items-center justify-between gap-1.5">
                       <div className="min-w-0">
                         <div className="flex items-baseline gap-1">
                           <p className="font-display text-xs sm:text-base xl:text-lg font-extrabold text-foreground truncate">
@@ -554,7 +554,7 @@ export default function ShopPageContent() {
                           )}
                         </div>
                         {product.originalPrice && (
-                          <p className="text-[8px] sm:text-[9px] text-[#7A746B] line-through truncate">
+                          <p className="text-[8px] sm:text-[9px] text-muted-foreground line-through truncate">
                             {formatINR(product.originalPrice)}
                           </p>
                         )}
@@ -565,13 +565,13 @@ export default function ShopPageContent() {
                         aria-label={`Add ${product.name} to bag`}
                         className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full flex items-center gap-1 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider transition-all duration-300 cursor-pointer shadow-md whitespace-nowrap shrink-0 ${
                           addedId === product.id
-                            ? 'bg-[#FAF6ED] text-[#0B0B0D] scale-105'
+                            ? 'bg-primary text-primary-foreground scale-105'
                             : 'gold-button hover:scale-105'
                         }`}
                       >
                         {addedId === product.id ? (
                           <>
-                            <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#0B0B0D]" />
+                            <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                             <span className="hidden xs:inline">Added</span>
                           </>
                         ) : (
@@ -601,20 +601,20 @@ export default function ShopPageContent() {
       >
         <div
           data-lenis-prevent
-          className={`w-[85vw] max-w-sm h-full bg-gradient-to-b from-[#16161D] via-[#121217] to-[#0A0A0D] border-l border-[#C5A059]/40 p-5 flex flex-col justify-between overflow-y-auto shadow-[-20px_0_50px_rgba(0,0,0,0.9)] transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`w-[85vw] max-w-sm h-full bg-card dark:bg-gradient-to-b dark:from-[#16161D] dark:via-[#121217] dark:to-[#0A0A0D] border-l border-[#C5A059]/40 p-5 flex flex-col justify-between overflow-y-auto shadow-2xl transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             mobileFiltersOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
           onClick={(e) => e.stopPropagation()}
         >
           <div className="space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#C5A059]/20">
               <div className="flex items-center gap-2">
                 <SlidersHorizontal className="w-4 h-4 text-[#C5A059]" />
                 <h3 className="font-display font-bold text-base text-foreground">Vault Filters</h3>
               </div>
               <button
                 onClick={() => setMobileFiltersOpen(false)}
-                className="p-1.5 rounded-full bg-white/[0.06] text-foreground hover:text-[#C5A059] cursor-pointer"
+                className="p-1.5 rounded-full bg-foreground/[0.06] text-foreground hover:text-[#C5A059] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -637,7 +637,7 @@ export default function ShopPageContent() {
                     className={`text-left px-3 py-1.5 rounded-xl font-bold transition-colors ${
                       selectedCategory === cat.id
                         ? 'bg-[#C5A059] text-[#0B0B0D]'
-                        : 'text-[#D8D2C5] bg-foreground/[0.03]'
+                        : 'text-foreground/85 bg-foreground/[0.03]'
                     }`}
                   >
                     {cat.label}
@@ -647,7 +647,7 @@ export default function ShopPageContent() {
             </div>
 
             {/* Max Price */}
-            <div className="space-y-1.5 pt-3 border-t border-white/[0.08]">
+            <div className="space-y-1.5 pt-3 border-t border-[#C5A059]/20">
               <div className="flex justify-between text-xs font-bold">
                 <span className="text-muted-foreground">Max Price:</span>
                 <span className="text-[#C5A059]">{formatINR(priceMax)}</span>
@@ -664,7 +664,7 @@ export default function ShopPageContent() {
             </div>
 
             {/* House */}
-            <div className="space-y-1.5 pt-3 border-t border-white/[0.08]">
+            <div className="space-y-1.5 pt-3 border-t border-[#C5A059]/20">
               <label className="text-[9px] uppercase tracking-wider font-extrabold text-muted-foreground block">
                 Maison / House
               </label>
@@ -679,7 +679,7 @@ export default function ShopPageContent() {
                     >
                       <div
                         className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors ${
-                          isSelected ? 'bg-[#C5A059] border-[#C5A059] text-[#0B0B0D]' : 'border-white/20'
+                          isSelected ? 'bg-[#C5A059] border-[#C5A059] text-[#0B0B0D]' : 'border-foreground/20'
                         }`}
                       >
                         {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
@@ -693,10 +693,10 @@ export default function ShopPageContent() {
           </div>
 
           {/* Bottom Actions */}
-          <div className="pt-4 border-t border-white/[0.08] flex gap-2">
+          <div className="pt-4 border-t border-[#C5A059]/20 flex gap-2">
             <button
               onClick={clearAllFilters}
-              className="flex-1 py-2.5 rounded-xl bg-white/[0.06] text-xs font-bold text-foreground cursor-pointer"
+              className="flex-1 py-2.5 rounded-xl bg-foreground/[0.06] text-xs font-bold text-foreground cursor-pointer"
             >
               Reset
             </button>

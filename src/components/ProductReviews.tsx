@@ -53,7 +53,7 @@ export default function ProductReviews({
 
   return (
     <div className="rounded-3xl p-6 sm:p-8 bg-card border border-[#C5A059]/25 shadow-xl space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#C5A059]/20 pb-6">
         <div>
           <div className="flex items-center gap-1.5 text-[10px] uppercase font-extrabold tracking-[0.25em] text-[#C5A059]">
             <Sparkles className="w-3.5 h-3.5" />
@@ -73,7 +73,7 @@ export default function ProductReviews({
       </div>
 
       {/* Rating Snapshot */}
-      <div className="flex flex-col sm:flex-row items-center gap-6 p-6 rounded-2xl bg-white/[0.02] border border-white/[0.08]">
+      <div className="flex flex-col sm:flex-row items-center gap-6 p-6 rounded-2xl bg-secondary border border-[#C5A059]/20">
         <div className="text-center sm:text-left space-y-1 shrink-0">
           <div className="font-display text-4xl sm:text-5xl font-extrabold text-foreground">
             {rating.toFixed(1)}
@@ -88,7 +88,7 @@ export default function ProductReviews({
           </p>
         </div>
 
-        <div className="h-px sm:h-16 w-full sm:w-px bg-foreground/10" />
+        <div className="h-px sm:h-16 w-full sm:w-px bg-[#C5A059]/20" />
 
         <div className="flex-1 space-y-2 w-full text-xs">
           {[
@@ -99,8 +99,8 @@ export default function ProductReviews({
             { star: 1, pct: 0 },
           ].map((bar) => (
             <div key={bar.star} className="flex items-center gap-3 text-muted-foreground">
-              <span className="w-12 text-[11px]">{bar.star} Stars</span>
-              <div className="flex-1 h-2 rounded-full bg-white/[0.06] overflow-hidden">
+              <span className="w-12 text-[11px] font-semibold">{bar.star} Stars</span>
+              <div className="flex-1 h-2 rounded-full bg-foreground/[0.08] overflow-hidden">
                 <div
                   className="h-full bg-[#C5A059] rounded-full"
                   style={{ width: `${bar.pct}%` }}
@@ -119,7 +119,7 @@ export default function ProductReviews({
         {allReviews.map((rev) => (
           <div
             key={rev.id}
-            className="p-5 rounded-2xl bg-[#16161D] border border-white/[0.06] space-y-3"
+            className="p-5 rounded-2xl bg-secondary border border-[#C5A059]/20 space-y-3"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
@@ -132,7 +132,7 @@ export default function ProductReviews({
                       {rev.author}
                     </span>
                     {rev.verified && (
-                      <span className="inline-flex items-center gap-1 text-[9px] text-emerald-400 font-semibold bg-emerald-500/10 px-1.5 py-0.2 rounded">
+                      <span className="inline-flex items-center gap-1 text-[9px] text-emerald-600 dark:text-emerald-400 font-semibold bg-emerald-500/10 px-1.5 py-0.2 rounded">
                         <CheckCircle2 className="w-2.5 h-2.5" /> Verified
                       </span>
                     )}
@@ -150,7 +150,7 @@ export default function ProductReviews({
               </div>
             </div>
 
-            <p className="text-xs text-[#D4CBBF] leading-relaxed font-normal">
+            <p className="text-xs text-foreground/90 leading-relaxed font-normal">
               &ldquo;{rev.comment}&rdquo;
             </p>
           </div>

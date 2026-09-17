@@ -1,9 +1,23 @@
 'use client'
 
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { Sparkles, ShieldCheck, Truck } from 'lucide-react'
+import { getStoredSettings, DEFAULT_STORE_SETTINGS, StoreSettings } from '@/lib/services/storeService'
 
 export default function AnnouncementBar() {
+  const [settings, setSettings] = useState<StoreSettings>(DEFAULT_STORE_SETTINGS)
+
+  useEffect(() => {
+    getStoredSettings().then(setSettings)
+
+    const handleUpdate = (e: CustomEvent<StoreSettings>) => {
+      if (e.detail) setSettings(e.detail)
+    }
+
+    window.addEventListener('tsm-settings-updated' as any, handleUpdate)
+    return () => window.removeEventListener('tsm-settings-updated' as any, handleUpdate)
+  }, [])
+
   return (
     <div className="bg-secondary border-b border-[#C5A059]/20 text-xs font-medium py-2 text-muted-foreground">
       <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 flex flex-wrap items-center justify-between gap-3 text-center sm:text-left">
@@ -12,7 +26,7 @@ export default function AnnouncementBar() {
             <Sparkles className="w-2.5 h-2.5 text-[#C5A059]" /> 100% Full-Size Only
           </span>
           <span className="hidden sm:inline text-muted-foreground text-[11px] whitespace-nowrap">
-            Zero decants · Zero clones · Sealed collector edition bottles only
+            {settings.announcementBarText || DEFAULT_STORE_SETTINGS.announcementBarText}
           </span>
         </div>
         

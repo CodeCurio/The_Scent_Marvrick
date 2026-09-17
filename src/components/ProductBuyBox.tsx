@@ -96,7 +96,7 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
       </div>
 
       {/* Price & Savings */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#16161D] border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 rounded-2xl bg-secondary border border-[#C5A059]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-baseline gap-3">
             <span className="font-display text-3xl sm:text-4xl font-extrabold text-foreground">
@@ -120,8 +120,8 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
 
         {/* Stock status */}
         <div className="flex items-center gap-1.5 self-start sm:self-auto">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
             In Stock · Factory Sealed
           </span>
         </div>
@@ -136,12 +136,12 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
       <div className="space-y-3 pt-2">
         <div className="flex items-center gap-3">
           {/* Quantity Counter */}
-          <div className="flex items-center bg-[#181820] rounded-2xl border border-foreground/10 p-1">
+          <div className="flex items-center bg-secondary rounded-2xl border border-[#C5A059]/25 p-1">
             <button
               onClick={() => setQty(Math.max(1, qty - 1))}
               disabled={qty <= 1}
               aria-label="Decrease Quantity"
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-foreground hover:bg-white/[0.06] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-xl flex items-center justify-center text-foreground hover:bg-foreground/[0.06] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
             >
               <Minus className="w-4 h-4" />
             </button>
@@ -151,7 +151,7 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
             <button
               onClick={() => setQty(qty + 1)}
               aria-label="Increase Quantity"
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-foreground hover:bg-white/[0.06] transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-xl flex items-center justify-center text-foreground hover:bg-foreground/[0.06] transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
             </button>

@@ -83,7 +83,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       {/* Main Container */}
       <main className="flex-1 max-w-[1500px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         {/* ════════════ BREADCRUMBS ════════════ */}
-        <nav className="flex items-center gap-2 text-xs text-muted-foreground pb-6 border-b border-white/[0.06] mb-8 overflow-x-auto no-scrollbar whitespace-nowrap">
+        <nav className="flex items-center gap-2 text-xs text-muted-foreground pb-6 border-b border-[#C5A059]/15 mb-8 overflow-x-auto no-scrollbar whitespace-nowrap">
           <Link href="/" className="hover:text-foreground transition-colors">
             Home
           </Link>
@@ -101,7 +101,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* ── LEFT: LUXURY BOTTLE GALLERY (lg: 6 cols) ── */}
           <div className="lg:col-span-6 flex flex-col gap-5 sticky top-24">
-            <div className="relative aspect-[3/4] max-h-[600px] w-full rounded-3xl bg-gradient-to-b from-[#1C1C24] via-[#141419] to-[#0E0E12] border border-[#C5A059]/30 p-8 flex items-center justify-center shadow-[0_25px_80px_rgba(0,0,0,0.9),0_0_40px_rgba(197,160,89,0.2)] overflow-hidden group">
+            <div className="relative aspect-[3/4] max-h-[600px] w-full rounded-3xl bg-card dark:bg-gradient-to-b dark:from-[#1C1C24] dark:via-[#141419] dark:to-[#0E0E12] border border-[#C5A059]/30 p-8 flex items-center justify-center shadow-xl dark:shadow-[0_25px_80px_rgba(0,0,0,0.9),0_0_40px_rgba(197,160,89,0.2)] overflow-hidden group">
               {/* Ambient Glow */}
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] bg-[#C5A059]/[0.08] blur-[120px] rounded-full pointer-events-none" />
 
@@ -111,7 +111,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   <Sparkles className="w-3 h-3 text-[#C5A059]" />
                   <span>{product.badge}</span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md text-[10px] uppercase font-bold text-emerald-400 border border-emerald-500/30 shadow">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-card/90 dark:bg-black/70 backdrop-blur-md text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shadow">
                   <Check className="w-3 h-3" />
                   <span>100% Sealed Original</span>
                 </span>
@@ -129,12 +129,12 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   alt={product.name}
                   fill
                   priority
-                  className="object-contain p-4 drop-shadow-[0_20px_40px_rgba(0,0,0,0.95)] transition-transform duration-700 group-hover:scale-105"
+                  className="object-contain p-4 drop-shadow-[0_20px_40px_rgba(0,0,0,0.25)] dark:drop-shadow-[0_20px_40px_rgba(0,0,0,0.95)] transition-transform duration-700 group-hover:scale-105"
                 />
               </div>
 
               {/* Authentication Stamp */}
-              <div className="absolute bottom-5 inset-x-5 z-20 flex items-center justify-between text-xs bg-black/75 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-foreground/10 text-foreground">
+              <div className="absolute bottom-5 inset-x-5 z-20 flex items-center justify-between text-xs bg-card/90 dark:bg-black/75 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-[#C5A059]/20 text-foreground">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-[#C5A059]" />
                   <span className="font-bold text-[11px]">Official Batch Verified</span>
@@ -155,7 +155,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 return (
                   <div
                     key={i}
-                    className="p-3 rounded-2xl bg-secondary border border-white/[0.06] space-y-1"
+                    className="p-3 rounded-2xl bg-secondary border border-[#C5A059]/20 space-y-1 shadow-sm"
                   >
                     <Icon className="w-4 h-4 text-[#C5A059] mx-auto" />
                     <p className="text-[11px] font-bold text-foreground leading-tight">{pill.label}</p>

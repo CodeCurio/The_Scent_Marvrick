@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
   Sparkles,
@@ -16,10 +16,23 @@ import {
   ArrowUpRight,
   Award,
 } from 'lucide-react'
+import { getStoredSettings, DEFAULT_STORE_SETTINGS, StoreSettings } from '@/lib/services/storeService'
 
 export default function Footer() {
   const [email, setEmail] = useState('')
   const [subscribed, setSubscribed] = useState(false)
+  const [settings, setSettings] = useState<StoreSettings>(DEFAULT_STORE_SETTINGS)
+
+  useEffect(() => {
+    getStoredSettings().then(setSettings)
+
+    const handleUpdate = (e: CustomEvent<StoreSettings>) => {
+      if (e.detail) setSettings(e.detail)
+    }
+
+    window.addEventListener('tsm-settings-updated' as any, handleUpdate)
+    return () => window.removeEventListener('tsm-settings-updated' as any, handleUpdate)
+  }, [])
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault()
@@ -28,6 +41,9 @@ export default function Footer() {
     setEmail('')
     setTimeout(() => setSubscribed(false), 4000)
   }
+
+  const hotline = settings.conciergeHotline || DEFAULT_STORE_SETTINGS.conciergeHotline
+  const hotlineDigits = hotline.replace(/[^0-9+]/g, '')
 
   return (
     <footer className="border-t border-[#C5A059]/25 bg-[#08080A] text-[#FAF6ED] relative overflow-hidden">
@@ -118,7 +134,7 @@ export default function Footer() {
           {/* Concierge Contact Badges */}
           <div className="space-y-2.5 pt-2 text-xs font-semibold">
             <a
-              href="tel:+918858984994"
+              href={`tel:${hotlineDigits}`}
               className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#C5A059]/50 text-[#FAF6ED] hover:text-[#C5A059] transition-all group"
             >
               <div className="w-8 h-8 rounded-lg bg-[#C5A059]/15 flex items-center justify-center text-[#C5A059]">
@@ -128,7 +144,7 @@ export default function Footer() {
                 <span className="text-[10px] text-[#A39C90] uppercase tracking-wider block font-bold">
                   Direct Scent Concierge
                 </span>
-                <span>+91 8858984994</span>
+                <span>{hotline}</span>
               </div>
             </a>
 

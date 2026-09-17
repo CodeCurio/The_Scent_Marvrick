@@ -14,9 +14,12 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import { useCart } from '@/context/CartContext'
+import { useAuth } from '@/context/AuthContext'
 import { formatINR } from '@/data/fragrances'
+import { createStoredOrder } from '@/lib/services/storeService'
 
 export default function CartDrawer() {
+  const { user } = useAuth()
   const {
     cart,
     isCartOpen,
@@ -30,13 +33,53 @@ export default function CartDrawer() {
   const [isCheckingOut, setIsCheckingOut] = useState(false)
   const [orderComplete, setOrderComplete] = useState(false)
 
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
+    if (cart.length === 0) return
     setIsCheckingOut(true)
+
+    const orderId = `TSM-${Math.floor(1000 + Math.random() * 9000)}`
+    const now = new Date()
+    const dateFormatted = now.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+
+    const customerName = user?.user_metadata?.full_name || (user?.email ? user.email.split('@')[0] : 'VIP Fragrance Collector')
+    const customerEmail = user?.email || 'collector@scentmaverick.in'
+    const customerPhone = user?.user_metadata?.phone || '+91 98110 99881'
+    const customerCity = 'Delhi NCR, India'
+
+    const newOrder = {
+      id: orderId,
+      customerName,
+      email: customerEmail,
+      phone: customerPhone,
+      city: customerCity,
+      items: cart.map(item => ({
+        productName: item.product.name,
+        quantity: item.quantity,
+        price: item.product.price,
+      })),
+      totalAmount: subtotal,
+      status: 'Processing' as const,
+      date: dateFormatted,
+      paymentMethod: 'Prepaid Razorpay / UPI',
+    }
+
+    try {
+      await createStoredOrder(newOrder)
+    } catch (err) {
+      console.error('Error creating order:', err)
+    }
+
     setTimeout(() => {
       setIsCheckingOut(false)
       setOrderComplete(true)
       clearCart()
-    }, 1500)
+    }, 1200)
   }
 
   const handleClose = () => {

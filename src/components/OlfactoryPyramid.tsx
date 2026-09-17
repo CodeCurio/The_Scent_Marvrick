@@ -18,7 +18,7 @@ export default function OlfactoryPyramid({
 }: OlfactoryPyramidProps) {
   return (
     <div className="rounded-3xl p-6 sm:p-8 bg-card border border-[#C5A059]/25 shadow-xl space-y-6">
-      <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+      <div className="flex items-center justify-between border-b border-[#C5A059]/20 pb-4">
         <div>
           <div className="flex items-center gap-1.5 text-[10px] uppercase font-extrabold tracking-[0.25em] text-[#C5A059]">
             <Sparkles className="w-3.5 h-3.5" />
@@ -28,7 +28,7 @@ export default function OlfactoryPyramid({
             Olfactory Accord Pyramid
           </h3>
         </div>
-        <span className="text-[11px] text-muted-foreground font-medium bg-foreground/[0.04] px-3 py-1 rounded-full border border-white/[0.08] hidden sm:inline">
+        <span className="text-[11px] text-muted-foreground font-medium bg-foreground/[0.04] px-3 py-1 rounded-full border border-[#C5A059]/20 hidden sm:inline">
           {house} Formula
         </span>
       </div>
@@ -36,7 +36,7 @@ export default function OlfactoryPyramid({
       {/* 3-Tier Olfactive Pyramid */}
       <div className="space-y-4">
         {/* 1. TOP NOTES (Opening 0-30 mins) */}
-        <div className="relative p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-[#181820] to-[#141419] border border-[#C5A059]/30 transition-all hover:border-[#C5A059]/60 group">
+        <div className="relative p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-secondary to-secondary dark:via-[#181820] dark:to-[#141419] border border-[#C5A059]/30 transition-all hover:border-[#C5A059]/60 group">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <span className="w-6 h-6 rounded-full bg-[#C5A059]/20 text-[#C5A059] flex items-center justify-center text-xs font-black">
@@ -69,7 +69,7 @@ export default function OlfactoryPyramid({
         </div>
 
         {/* 2. HEART NOTES (Core Character 1-4 hours) */}
-        <div className="relative p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-purple-500/10 via-[#181820] to-[#141419] border border-[#C5A059]/30 transition-all hover:border-[#C5A059]/60 group">
+        <div className="relative p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-purple-500/10 via-secondary to-secondary dark:via-[#181820] dark:to-[#141419] border border-[#C5A059]/30 transition-all hover:border-[#C5A059]/60 group">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <span className="w-6 h-6 rounded-full bg-[#C5A059]/20 text-[#C5A059] flex items-center justify-center text-xs font-black">
@@ -102,7 +102,7 @@ export default function OlfactoryPyramid({
         </div>
 
         {/* 3. BASE NOTES (Drydown 4-24+ hours) */}
-        <div className="relative p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#C5A059]/15 via-[#181820] to-[#141419] border border-[#C5A059]/40 transition-all hover:border-[#C5A059] group">
+        <div className="relative p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#C5A059]/15 via-secondary to-secondary dark:via-[#181820] dark:to-[#141419] border border-[#C5A059]/40 transition-all hover:border-[#C5A059] group">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <span className="w-6 h-6 rounded-full bg-[#C5A059] text-[#0B0B0D] flex items-center justify-center text-xs font-black shadow">
@@ -111,13 +111,13 @@ export default function OlfactoryPyramid({
               <div>
                 <h4 className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-2">
                   <span>Base &amp; Fixative Notes</span>
-                  <span className="text-[10px] text-foreground font-normal tracking-wide">
+                  <span className="text-[10px] text-muted-foreground font-normal tracking-wide">
                     (Eternal Sillage · 4–24+ Hours)
                   </span>
                 </h4>
               </div>
             </div>
-            <span className="text-[10px] text-foreground uppercase tracking-wider font-bold">
+            <span className="text-[10px] text-[#C5A059] uppercase tracking-wider font-bold">
               Heavy Fixatives
             </span>
           </div>

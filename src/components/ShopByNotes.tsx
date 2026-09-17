@@ -11,101 +11,22 @@ import {
   Droplets,
 } from 'lucide-react'
 
-interface NoteCard {
-  id: string
-  name: string
-  family: string
-  vibe: string
-  image: string
-  perfumes: string
-}
-
-const OLFACTORY_NOTES: NoteCard[] = [
-  {
-    id: 'aged-oud',
-    name: 'Cambodian Oud',
-    family: 'Precious Woods',
-    vibe: 'Smoky, balsamic, regal & intensely woody',
-    image: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=700&q=85',
-    perfumes: 'Laathani · Nocturno',
-  },
-  {
-    id: 'bourbon-vanilla',
-    name: 'Bourbon Vanilla',
-    family: 'Gourmand',
-    vibe: 'Rich, boozy, creamy & deeply intoxicating',
-    image: 'https://images.unsplash.com/photo-1506368249639-73a05d6f6488?auto=format&fit=crop&w=700&q=85',
-    perfumes: 'Layton · 9 PM',
-  },
-  {
-    id: 'persian-saffron',
-    name: 'Persian Saffron',
-    family: 'Royal Spice',
-    vibe: 'Metallic warmth, bittersweet & luxurious',
-    image: 'https://images.unsplash.com/photo-1509358271058-acd22cc93898?auto=format&fit=crop&w=700&q=85',
-    perfumes: 'Laathani · Sauvage Elixir',
-  },
-  {
-    id: 'taif-rose',
-    name: 'Damask Rose',
-    family: 'Velvet Floral',
-    vibe: 'Honeyed, romantic, velvety & fresh petals',
-    image: 'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&w=700&q=85',
-    perfumes: 'Oud & Roses',
-  },
-  {
-    id: 'calabrian-bergamot',
-    name: 'Calabrian Citrus',
-    family: 'Citrus',
-    vibe: 'Zesty, radiant, sun-drenched & crisp',
-    image: 'https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=700&q=85',
-    perfumes: 'Sauvage · Supremacy',
-  },
-  {
-    id: 'dark-amber',
-    name: 'Dark Amber',
-    family: 'Balsamic',
-    vibe: 'Golden warmth, powdery sillage & depth',
-    image: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?auto=format&fit=crop&w=700&q=85',
-    perfumes: 'Nocturno · 9 PM',
-  },
-  {
-    id: 'ceylon-cinnamon',
-    name: 'Ceylon Spice',
-    family: 'Spice',
-    vibe: 'Fiery sweet warmth & seductive sillage',
-    image: 'https://images.unsplash.com/photo-1514733670139-4d87a1941d55?auto=format&fit=crop&w=700&q=85',
-    perfumes: '9 PM · Stronger With You',
-  },
-  {
-    id: 'mineral-ambergris',
-    name: 'Ambergris',
-    family: 'Oceanic',
-    vibe: 'Crisp marine breeze & diffusive mineral glow',
-    image: 'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=700&q=85',
-    perfumes: 'Invictus · Supremacy',
-  },
-  {
-    id: 'french-lavender',
-    name: 'Blue Lavender',
-    family: 'Aromatic',
-    vibe: 'Clean, noble, refined & calming trail',
-    image: 'https://images.unsplash.com/photo-1528183429752-a97d0bf99b5a?auto=format&fit=crop&w=700&q=85',
-    perfumes: 'Sauvage Elixir · Layton',
-  },
-  {
-    id: 'mysore-sandalwood',
-    name: 'Sandalwood',
-    family: 'Sacred Woods',
-    vibe: 'Milky smooth, sacred woods & long-lasting base',
-    image: 'https://images.unsplash.com/photo-1520072959219-c595dc870360?auto=format&fit=crop&w=700&q=85',
-    perfumes: 'Invictus · Oud & Roses',
-  },
-]
+import { getStoredNotes, OlfactoryNote, INITIAL_NOTES } from '@/lib/services/storeService'
 
 export default function ShopByNotes() {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [isPaused, setIsPaused] = useState(false)
+  const [notesList, setNotesList] = useState<OlfactoryNote[]>(INITIAL_NOTES)
+
+  useEffect(() => {
+    getStoredNotes().then(setNotesList)
+
+    const handleUpdate = () => {
+      getStoredNotes().then(setNotesList)
+    }
+    window.addEventListener('tsm-notes-updated', handleUpdate)
+    return () => window.removeEventListener('tsm-notes-updated', handleUpdate)
+  }, [])
 
   // Auto-scroll loop
   useEffect(() => {
@@ -181,7 +102,7 @@ export default function ShopByNotes() {
         onTouchEnd={() => setIsPaused(false)}
         className="mt-6 flex items-stretch gap-3 sm:gap-5 overflow-x-auto pb-4 pt-1 scroll-smooth snap-x snap-mandatory no-scrollbar"
       >
-        {OLFACTORY_NOTES.map((note) => (
+        {notesList.map((note) => (
           <Link
             key={note.id}
             href="/#catalog"
