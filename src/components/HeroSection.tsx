@@ -16,7 +16,7 @@ export default function HeroSection() {
             loop
             muted
             playsInline
-            preload="auto"
+            preload="metadata"
             className="w-full h-full object-cover object-center filter brightness-105 contrast-105"
           />
           {/* Left-to-Right Seamless Blend */}
@@ -49,7 +49,7 @@ export default function HeroSection() {
               loop
               muted
               playsInline
-              preload="auto"
+              preload="metadata"
               className="w-full h-full object-cover object-center filter brightness-105 contrast-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
