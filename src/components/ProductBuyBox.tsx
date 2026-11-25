@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   ShoppingBag,
   MessageCircle,
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { Product, formatINR } from '@/data/fragrances'
 import { useCart } from '@/context/CartContext'
+import { getStoredSettings, DEFAULT_STORE_SETTINGS } from '@/lib/services/storeService'
 
 interface ProductBuyBoxProps {
   product: Product
@@ -26,6 +27,14 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [hotlineNumber, setHotlineNumber] = useState('8858984994')
+
+  useEffect(() => {
+    getStoredSettings().then(settings => {
+      const digits = (settings.conciergeHotline || DEFAULT_STORE_SETTINGS.conciergeHotline).replace(/[^0-9]/g, '')
+      setHotlineNumber(digits)
+    })
+  }, [])
 
   const handleAddToCart = () => {
     addToCart(product, qty)
@@ -37,7 +46,7 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
     const message = encodeURIComponent(
       `Hello The Scent Maverick Concierge,\n\nI would like to order the original sealed allocation of:\n\n*${product.name}* (${product.size})\nHouse: ${product.house}\nPrice: ${formatINR(product.price * qty)} (Qty: ${qty})\n\nPlease share payment details (UPI/Card) and confirm express dispatch to my city.`
     )
-    window.open(`https://wa.me/919999999999?text=${message}`, '_blank')
+    window.open(`https://wa.me/91${hotlineNumber}?text=${message}`, '_blank')
   }
 
   const handleShare = async () => {

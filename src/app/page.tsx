@@ -1,8 +1,5 @@
-'use client'
-
-import React, { useState } from 'react'
-import AnnouncementBar from '@/components/AnnouncementBar'
-import Navbar from '@/components/Navbar'
+import React from 'react'
+import HomeAuthWrapper from '@/components/HomeAuthWrapper'
 import HeroSection from '@/components/HeroSection'
 import TrustPillars from '@/components/TrustPillars'
 import ShopByCategory from '@/components/ShopByCategory'
@@ -12,19 +9,13 @@ import SeasonPicker from '@/components/SeasonPicker'
 import ScentReels from '@/components/ScentReels'
 import EditorialJournal from '@/components/EditorialJournal'
 import CartDrawer from '@/components/CartDrawer'
-import AuthModal from '@/components/AuthModal'
 import Footer from '@/components/Footer'
 
 export default function HomePage() {
-  const [isAuthOpen, setIsAuthOpen] = useState(false)
-
   return (
     <div id="top" className="min-h-screen bg-[var(--background)] flex flex-col">
-      {/* Top Banner */}
-      <AnnouncementBar />
-
-      {/* Luxury Navigation Header */}
-      <Navbar onOpenAuth={() => setIsAuthOpen(true)} />
+      {/* Luxury Navigation Header + Auth Modal */}
+      <HomeAuthWrapper />
 
       {/* Main Content Area */}
       <main className="flex-1">
@@ -58,12 +49,6 @@ export default function HomePage() {
 
       {/* Slide-over Shopping Bag */}
       <CartDrawer />
-
-      {/* Supabase Authentication Modal */}
-      <AuthModal
-        isOpen={isAuthOpen}
-        onClose={() => setIsAuthOpen(false)}
-      />
     </div>
   )
 }

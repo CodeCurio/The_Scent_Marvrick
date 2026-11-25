@@ -20,16 +20,12 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import CartDrawer from '@/components/CartDrawer'
 import AuthModal from '@/components/AuthModal'
-import CustomCursor from '@/components/CustomCursor'
 
 export default function AboutPage() {
   const [isAuthOpen, setIsAuthOpen] = useState(false)
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans-brand selection:bg-[#C5A059]/30 selection:text-foreground">
-      {/* Dynamic Cursor */}
-      <CustomCursor />
-
       {/* Navigation Header */}
       <Navbar onOpenAuth={() => setIsAuthOpen(true)} />
 

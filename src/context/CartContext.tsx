@@ -51,17 +51,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [cart, isHydrated])
 
+  const MAX_QUANTITY = 10
+
   const addToCart = (product: Product, quantity = 1) => {
     setCart((prev) => {
       const existing = prev.find((item) => item.product.id === product.id)
       if (existing) {
         return prev.map((item) =>
           item.product.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
+            ? { ...item, quantity: Math.min(MAX_QUANTITY, item.quantity + quantity) }
             : item
         )
       }
-      return [...prev, { product, quantity }]
+      return [...prev, { product, quantity: Math.min(MAX_QUANTITY, quantity) }]
     })
     setIsCartOpen(true)
   }
@@ -75,9 +77,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       removeFromCart(productId)
       return
     }
+    const clamped = Math.min(MAX_QUANTITY, quantity)
     setCart((prev) =>
       prev.map((item) =>
-        item.product.id === productId ? { ...item, quantity } : item
+        item.product.id === productId ? { ...item, quantity: clamped } : item
       )
     )
   }

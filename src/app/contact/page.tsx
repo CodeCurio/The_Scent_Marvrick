@@ -18,7 +18,6 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import CartDrawer from '@/components/CartDrawer'
 import AuthModal from '@/components/AuthModal'
-import CustomCursor from '@/components/CustomCursor'
 import { createStoredInquiry } from '@/lib/services/storeService'
 
 export default function ContactPage() {
@@ -36,7 +35,9 @@ export default function ContactPage() {
     e.preventDefault()
     if (!formData.name || !formData.email || !formData.message) return
 
-    const inqId = `INQ-${Math.floor(100 + Math.random() * 900)}`
+    const timestamp = Date.now().toString(36).toUpperCase()
+    const random = Math.random().toString(36).slice(2, 6).toUpperCase()
+    const inqId = `INQ-${timestamp}-${random}`
     const now = new Date()
     const dateFormatted = now.toLocaleDateString('en-GB', {
       day: '2-digit',
@@ -51,7 +52,7 @@ export default function ContactPage() {
         id: inqId,
         name: formData.name.trim(),
         email: formData.email.trim(),
-        phone: formData.phone.trim() || '+91 98000 00000',
+        phone: formData.phone.trim(),
         topic: formData.interest,
         message: formData.message.trim(),
         date: dateFormatted,
@@ -76,9 +77,6 @@ export default function ContactPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans-brand selection:bg-[#C5A059]/30 selection:text-foreground">
-      {/* Dynamic Cursor */}
-      <CustomCursor />
-
       {/* Navigation */}
       <Navbar onOpenAuth={() => setIsAuthOpen(true)} />
 

@@ -1,8 +1,9 @@
 'use client'
 
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import {
   Search,
   SlidersHorizontal,
@@ -54,10 +55,27 @@ const SEASONS = [
 
 export default function ShopPageContent() {
   const { addToCart } = useCart()
+  const searchParams = useSearchParams()
+
+  const urlQuery = searchParams.get('q') || ''
+  const urlCategory = searchParams.get('category')
 
   // State
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState<'all' | 'middle-eastern' | 'french-niche'>('all')
+  const [searchQuery, setSearchQuery] = useState(urlQuery)
+  const [selectedCategory, setSelectedCategory] = useState<'all' | 'middle-eastern' | 'french-niche'>(
+    urlCategory === 'middle-eastern' || urlCategory === 'french-niche' ? urlCategory : 'all'
+  )
+
+  useEffect(() => {
+    const q = searchParams.get('q')
+    const cat = searchParams.get('category')
+    if (q !== null) {
+      setSearchQuery(q)
+    }
+    if (cat === 'middle-eastern' || cat === 'french-niche' || cat === 'all') {
+      setSelectedCategory(cat)
+    }
+  }, [searchParams])
   const [selectedHouses, setSelectedHouses] = useState<string[]>([])
   const [selectedNotes, setSelectedNotes] = useState<string[]>([])
   const [selectedSeasons, setSelectedSeasons] = useState<string[]>([])
@@ -372,9 +390,14 @@ export default function ShopPageContent() {
                 return (
                   <label
                     key={house}
-                    onClick={() => toggleHouse(house)}
                     className="flex items-center gap-2 text-xs text-foreground cursor-pointer p-1 rounded-lg hover:bg-foreground/[0.04] transition-colors"
                   >
+                    <input
+                      type="checkbox"
+                      className="sr-only"
+                      checked={isSelected}
+                      onChange={() => toggleHouse(house)}
+                    />
                     <div
                       className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors shrink-0 ${
                         isSelected
@@ -427,9 +450,14 @@ export default function ShopPageContent() {
                 return (
                   <label
                     key={season.id}
-                    onClick={() => toggleSeason(season.id)}
                     className="flex items-center gap-2 text-xs text-foreground cursor-pointer p-1 rounded-lg hover:bg-foreground/[0.04] transition-colors"
                   >
+                    <input
+                      type="checkbox"
+                      className="sr-only"
+                      checked={isSelected}
+                      onChange={() => toggleSeason(season.id)}
+                    />
                     <div
                       className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors shrink-0 ${
                         isSelected
@@ -674,9 +702,14 @@ export default function ShopPageContent() {
                   return (
                     <label
                       key={house}
-                      onClick={() => toggleHouse(house)}
                       className="flex items-center gap-2 text-xs text-foreground p-1 cursor-pointer"
                     >
+                      <input
+                        type="checkbox"
+                        className="sr-only"
+                        checked={isSelected}
+                        onChange={() => toggleHouse(house)}
+                      />
                       <div
                         className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors ${
                           isSelected ? 'bg-[#C5A059] border-[#C5A059] text-[#0B0B0D]' : 'border-foreground/20'

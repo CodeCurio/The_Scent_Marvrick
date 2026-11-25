@@ -16,7 +16,7 @@ import {
   ArrowUpRight,
   Award,
 } from 'lucide-react'
-import { getStoredSettings, DEFAULT_STORE_SETTINGS, StoreSettings } from '@/lib/services/storeService'
+import { getStoredSettings, DEFAULT_STORE_SETTINGS, StoreSettings, createStoredInquiry } from '@/lib/services/storeService'
 
 export default function Footer() {
   const [email, setEmail] = useState('')
@@ -34,9 +34,24 @@ export default function Footer() {
     return () => window.removeEventListener('tsm-settings-updated' as any, handleUpdate)
   }, [])
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!email) return
+    const timestamp = Date.now().toString(36).toUpperCase()
+    try {
+      await createStoredInquiry({
+        id: `SUB-${timestamp}`,
+        name: 'VIP Newsletter Subscriber',
+        email: email.trim(),
+        phone: '+91 00000 00000',
+        topic: 'VIP Newsletter Subscription',
+        message: `Customer subscribed to VIP allocation drop notices: ${email.trim()}`,
+        date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+        status: 'New',
+      })
+    } catch (err) {
+      console.error('Newsletter subscribe error:', err)
+    }
     setSubscribed(true)
     setEmail('')
     setTimeout(() => setSubscribed(false), 4000)
@@ -148,17 +163,20 @@ export default function Footer() {
               </div>
             </a>
 
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/10 text-[#FAF6ED]">
-              <div className="w-8 h-8 rounded-lg bg-[#C5A059]/15 flex items-center justify-center text-[#C5A059]">
+            <a
+              href="mailto:concierge@thescentmaverick.com"
+              className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#C5A059]/50 text-[#FAF6ED] hover:text-[#C5A059] transition-all group"
+            >
+              <div className="w-8 h-8 rounded-lg bg-[#C5A059]/15 flex items-center justify-center text-[#C5A059] group-hover:scale-105 transition-transform">
                 <Mail className="w-4 h-4" />
               </div>
               <div>
                 <span className="text-[10px] text-[#A39C90] uppercase tracking-wider block font-bold">
                   Client Inquiries & Orders
                 </span>
-                <span>Private VIP Concierge Desk</span>
+                <span className="text-xs font-semibold">concierge@thescentmaverick.com</span>
               </div>
-            </div>
+            </a>
           </div>
         </div>
 
@@ -250,12 +268,12 @@ export default function Footer() {
               </Link>
             </li>
             <li>
-              <Link href="/#blog" className="hover:text-[#C5A059] transition-colors block">
+              <Link href="/about" className="hover:text-[#C5A059] transition-colors block">
                 Oud Layering Secrets
               </Link>
             </li>
             <li>
-              <Link href="/#blog" className="hover:text-[#C5A059] transition-colors block">
+              <Link href="/about" className="hover:text-[#C5A059] transition-colors block">
                 Extrait vs. EDP Guide
               </Link>
             </li>

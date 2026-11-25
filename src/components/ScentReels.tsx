@@ -17,11 +17,10 @@ import {
   Flame,
   CheckCircle2,
   Play,
-  Pause,
 } from 'lucide-react'
 import { COMMUNITY_REELS, CommunityReel } from '@/data/fragrances'
 
-// Featured products mapped to each reel
+// Featured products mapped to each reel with working shop links
 const REEL_PRODUCT_MAP: Record<
   string,
   { name: string; house: string; price: string; link: string; badge: string }
@@ -30,54 +29,65 @@ const REEL_PRODUCT_MAP: Record<
     name: 'Khamrah Qahwa',
     house: 'Lattafa',
     price: '₹2,699',
-    link: '/#catalog',
+    link: '/shop?category=middle-eastern',
     badge: 'Arabian Beast',
   },
   'reel-seduction': {
     name: 'Club De Nuit Intense Man',
     house: 'Armaf',
     price: '₹3,899',
-    link: '/#catalog',
+    link: '/shop?q=club+de+nuit',
     badge: 'King of Sillage',
   },
   'reel-fall-autumn': {
     name: 'Stronger With You Intensely',
     house: 'Giorgio Armani',
     price: '₹9,400',
-    link: '/#catalog',
+    link: '/shop?q=vanilla',
     badge: 'Date Night Seduction',
   },
   'reel-summer-fresh': {
     name: 'Sauvage Eau de Toilette',
     house: 'Christian Dior',
     price: '₹11,500',
-    link: '/#catalog',
+    link: '/shop?category=french-niche',
     badge: '14H Fresh Projection',
   },
   'reel-this-or-that': {
     name: 'Tobacco Vanille',
     house: 'Tom Ford',
     price: '₹22,500',
-    link: '/#catalog',
+    link: '/shop?q=tobacco',
     badge: 'Private Blend',
   },
   'reel-sexiest-men': {
     name: 'Baccarat Rouge 540',
     house: 'Maison Francis Kurkdjian',
     price: '₹24,500',
-    link: '/#catalog',
+    link: '/shop?q=elixir',
     badge: 'Pure Luxury',
   },
   'reel-luxury-women': {
     name: 'Invictus Parfum',
     house: 'Paco Rabanne',
     price: '₹9,800',
-    link: '/#catalog',
+    link: '/shop?q=fresh',
     badge: 'Pure Victory',
   },
 }
 
 export default function ScentReels() {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const cardElementsRef = useRef<(HTMLDivElement | null)[]>([])
+  const progressBarsRef = useRef<(HTMLDivElement | null)[]>([])
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+
+  const touchStartXRef = useRef<number | null>(null)
+  const touchStartYRef = useRef<number | null>(null)
+  const isSwipingRef = useRef<boolean>(false)
+
+  const totalReels = COMMUNITY_REELS.length
+
   const [activeIndex, setActiveIndex] = useState(0)
   const [isMuted, setIsMuted] = useState(true)
   const [isPlaying, setIsPlaying] = useState(true)
@@ -94,23 +104,169 @@ export default function ScentReels() {
     'reel-luxury-women': 1630,
   })
 
-  const videoRef = useRef<HTMLVideoElement | null>(null)
-  const carouselContainerRef = useRef<HTMLDivElement>(null)
-  const touchStartXRef = useRef<number | null>(null)
-  const touchStartYRef = useRef<number | null>(null)
-  const isSwipingRef = useRef<boolean>(false)
-
-  const totalReels = COMMUNITY_REELS.length
   const activeReel = COMMUNITY_REELS[activeIndex] || COMMUNITY_REELS[0]
   const activeProduct = REEL_PRODUCT_MAP[activeReel.id] || {
     name: 'Signature Fragrance',
     house: 'The Scent Maverick',
     price: '₹4,999',
-    link: '/#catalog',
+    link: '/shop',
     badge: 'Editor Pick',
   }
 
-  // Handle active video playback smoothly
+  // ── High-Performance Scroll-Driven Physics Engine ──
+  // Optimized for low-end mobile devices:
+  // 1. Only runs when viewport IntersectionObserver is true.
+  // 2. Uses cached coordinates to eliminate getBoundingClientRect layout thrashing.
+  // 3. Runs RAF ONLY while progress is interpolating; sleeps when idle (0% CPU).
+  // 4. Directly updates hardware-accelerated transforms without React state lag.
+  useEffect(() => {
+    let targetProgress = 0
+    let currentProgress = 0
+    let currentActiveIdx = 0
+    let animId: number = 0
+    let isVisible = false
+    let isTicking = false
+    let cachedTop = 0
+    let cachedHeight = 0
+
+    const updateMeasurements = () => {
+      if (!containerRef.current) return
+      const rect = containerRef.current.getBoundingClientRect()
+      cachedTop = window.scrollY + rect.top
+      cachedHeight = rect.height
+    }
+
+    const updateCardTransforms = (floatIdx: number) => {
+      const isMobile = window.innerWidth < 768
+      const stepX = isMobile ? 220 : 330
+
+      cardElementsRef.current.forEach((card, idx) => {
+        if (!card) return
+        const delta = idx - floatIdx
+        const absDelta = Math.abs(delta)
+
+        // Viewport Culling: Completely hide cards that are far away to free mobile GPU memory
+        if (absDelta > (isMobile ? 1.4 : 2.2)) {
+          card.style.display = 'none'
+          return
+        }
+
+        card.style.display = 'block'
+        card.style.pointerEvents = absDelta < 0.4 ? 'auto' : 'none'
+
+        // Hardware-accelerated 3D composition (translate3d prevents layout reflows)
+        const translateX = delta * stepX
+        const translateZ = -absDelta * (isMobile ? 70 : 150)
+        const rotateY = delta * (isMobile ? -8 : -15)
+        const scale = Math.max(0.78, 1 - absDelta * (isMobile ? 0.14 : 0.12))
+        const opacity = Math.max(0, 1 - absDelta * (isMobile ? 0.65 : 0.48))
+        const zIndex = Math.round(50 - absDelta * 10)
+
+        card.style.transform = `translate3d(-50%, -50%, 0) translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`
+        card.style.opacity = `${opacity}`
+        card.style.zIndex = `${zIndex}`
+      })
+    }
+
+    const updateProgressBars = (progress: number) => {
+      const currentSegment = progress * (totalReels - 1)
+      progressBarsRef.current.forEach((bar, idx) => {
+        if (!bar) return
+        if (idx < Math.floor(currentSegment)) {
+          bar.style.width = '100%'
+          bar.style.opacity = '0.9'
+        } else if (idx === Math.floor(currentSegment)) {
+          const fillPercent = Math.min(Math.max((currentSegment - idx) * 100, 15), 100)
+          bar.style.width = `${fillPercent}%`
+          bar.style.opacity = '1'
+        } else {
+          bar.style.width = '0%'
+          bar.style.opacity = '0.2'
+        }
+      })
+    }
+
+    const renderLoop = () => {
+      if (!isVisible) {
+        isTicking = false
+        return
+      }
+
+      // Smooth inertia dampening factor (0.16 provides instant responsiveness without jitter)
+      currentProgress += (targetProgress - currentProgress) * 0.16
+
+      const diff = Math.abs(targetProgress - currentProgress)
+      if (diff < 0.0008) {
+        currentProgress = targetProgress
+      }
+
+      const floatIndex = currentProgress * (totalReels - 1)
+      const roundedIndex = Math.min(Math.round(floatIndex), totalReels - 1)
+
+      if (roundedIndex !== currentActiveIdx) {
+        currentActiveIdx = roundedIndex
+        setActiveIndex(roundedIndex)
+      }
+
+      updateCardTransforms(floatIndex)
+      updateProgressBars(currentProgress)
+
+      if (diff >= 0.0008) {
+        animId = requestAnimationFrame(renderLoop)
+      } else {
+        isTicking = false
+      }
+    }
+
+    const handleScroll = () => {
+      if (!containerRef.current || !isVisible) return
+      const totalScrollable = cachedHeight - window.innerHeight
+      if (totalScrollable <= 0) return
+
+      const scrolled = window.scrollY - cachedTop
+      targetProgress = Math.min(Math.max(scrolled / totalScrollable, 0), 1)
+
+      if (!isTicking) {
+        isTicking = true
+        animId = requestAnimationFrame(renderLoop)
+      }
+    }
+
+    // IntersectionObserver: Only listen to scroll and animate when this section is visible
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting
+        if (isVisible) {
+          updateMeasurements()
+          handleScroll()
+        } else {
+          cancelAnimationFrame(animId)
+          isTicking = false
+        }
+      },
+      { rootMargin: '150px 0px' }
+    )
+
+    if (containerRef.current) {
+      observer.observe(containerRef.current)
+      updateMeasurements()
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    window.addEventListener('resize', updateMeasurements, { passive: true })
+
+    // Initial render
+    handleScroll()
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', updateMeasurements)
+      cancelAnimationFrame(animId)
+    }
+  }, [totalReels])
+
+  // Handle active video playback cleanly (only 1 video plays at a time)
   useEffect(() => {
     if (!videoRef.current) return
     const video = videoRef.current
@@ -131,21 +287,38 @@ export default function ScentReels() {
     }
   }, [activeIndex, isMuted, isPlaying])
 
-  const goToReel = useCallback((idx: number) => {
-    const nextIdx = Math.max(0, Math.min(idx, totalReels - 1))
-    setActiveIndex(nextIdx)
-    setIsPlaying(true)
-  }, [totalReels])
+  // Smooth jump helper that glides the page scroll to the exact target reel
+  const scrollToReel = useCallback(
+    (idx: number) => {
+      if (!containerRef.current) return
+      const container = containerRef.current
+      const rect = container.getBoundingClientRect()
+      const containerTop = window.scrollY + rect.top
+      const totalScrollable = container.offsetHeight - window.innerHeight
+      if (totalScrollable <= 0) return
+
+      const nextTarget = Math.max(0, Math.min(idx, totalReels - 1))
+      const targetProgress = nextTarget / (totalReels - 1)
+      const targetScrollY = containerTop + targetProgress * totalScrollable
+
+      window.scrollTo({
+        top: targetScrollY,
+        behavior: 'smooth',
+      })
+      setIsPlaying(true)
+    },
+    [totalReels]
+  )
 
   const handleNext = useCallback(() => {
-    setActiveIndex((prev) => (prev < totalReels - 1 ? prev + 1 : 0))
-    setIsPlaying(true)
-  }, [totalReels])
+    const nextIdx = activeIndex < totalReels - 1 ? activeIndex + 1 : 0
+    scrollToReel(nextIdx)
+  }, [activeIndex, totalReels, scrollToReel])
 
   const handlePrev = useCallback(() => {
-    setActiveIndex((prev) => (prev > 0 ? prev - 1 : totalReels - 1))
-    setIsPlaying(true)
-  }, [totalReels])
+    const prevIdx = activeIndex > 0 ? activeIndex - 1 : totalReels - 1
+    scrollToReel(prevIdx)
+  }, [activeIndex, totalReels, scrollToReel])
 
   // Native Mobile Touch Swipe Gestures
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -159,8 +332,7 @@ export default function ScentReels() {
     const diffX = e.touches[0].clientX - touchStartXRef.current
     const diffY = e.touches[0].clientY - touchStartYRef.current
 
-    // If horizontal delta is clearly larger than vertical, consider it a reel swipe
-    if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 10) {
+    if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 12) {
       isSwipingRef.current = true
     }
   }
@@ -174,7 +346,7 @@ export default function ScentReels() {
     }
 
     const diffX = e.changedTouches[0].clientX - touchStartXRef.current
-    const swipeThreshold = 45 // minimum px required for a swipe
+    const swipeThreshold = 40
 
     if (diffX < -swipeThreshold) {
       handleNext()
@@ -234,133 +406,122 @@ export default function ScentReels() {
   }
 
   return (
-    <section
+    <div
+      ref={containerRef}
       id="reels"
-      className="relative w-full max-w-full overflow-hidden bg-background py-10 sm:py-16 lg:py-20 select-none scroll-mt-14"
+      className="relative min-h-[220vh] sm:min-h-[250vh] lg:min-h-[280vh] w-full max-w-full bg-background select-none scroll-mt-14"
       style={{ transform: 'translateZ(0)' }}
     >
-      {/* Optimized Background Accent (Subtle, GPU friendly) */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] sm:w-[600px] h-[300px] sm:h-[450px] bg-[#C5A059]/[0.05] rounded-full pointer-events-none -z-10 blur-3xl" />
+      {/* ════════════ STICKY 100DVH VIEWPORT ════════════ */}
+      <div className="sticky top-0 h-[100dvh] w-full max-w-full flex flex-col justify-between py-3 sm:py-5 px-3 sm:px-6 lg:px-8 overflow-hidden z-10">
+        {/* Optimized GPU Background Glow */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] sm:w-[600px] h-[300px] sm:h-[450px] bg-[#C5A059]/[0.06] rounded-full pointer-events-none -z-10 blur-3xl" />
 
-      <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-6 sm:gap-8">
-        
-        {/* ════════════ TOP BAR: HEADER & CONTROLS ════════════ */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 border-b border-[#C5A059]/20">
-          {/* Title & Badge */}
-          <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full gold-badge text-[9px] sm:text-[10px] uppercase font-black tracking-[0.2em] shrink-0">
-              <Sparkles className="w-3 h-3 text-[#C5A059]" />
-              <span>Live Reviews</span>
+        <div className="max-w-[1500px] mx-auto w-full flex flex-col gap-3 sm:gap-5">
+          {/* ════════════ TOP BAR: HEADER & CONTROLS ════════════ */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 pb-2.5 border-b border-[#C5A059]/20">
+            {/* Title & Badge */}
+            <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full gold-badge text-[9px] sm:text-[10px] uppercase font-black tracking-[0.2em] shrink-0">
+                <Sparkles className="w-3 h-3 text-[#C5A059]" />
+                <span>Live Reviews</span>
+              </div>
+              <h2 className="font-display text-xl sm:text-2xl md:text-3xl font-extrabold text-foreground tracking-tight">
+                Wear-Tests &amp; <span className="gold-text">Sillage Tests</span>
+              </h2>
             </div>
-            <h2 className="font-display text-xl sm:text-2xl md:text-3xl font-extrabold text-foreground tracking-tight">
-              Wear-Tests &amp; <span className="gold-text">Sillage Tests</span>
-            </h2>
+
+            {/* Reel Indicator & Arrow Navigation */}
+            <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+              <div className="flex items-center gap-1.5 bg-secondary px-3 py-1 rounded-full border border-[#C5A059]/30 text-xs font-bold text-foreground shadow-sm">
+                <span className="text-[#C5A059] font-black">0{activeIndex + 1}</span>
+                <span className="text-muted-foreground/60">/</span>
+                <span>0{totalReels}</span>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={handlePrev}
+                  aria-label="Previous Reel"
+                  className="p-1.5 sm:p-2 rounded-full bg-secondary text-foreground hover:text-[#C5A059] border border-[#C5A059]/30 hover:border-[#C5A059] active:scale-95 transition-transform cursor-pointer shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A059]"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={handleNext}
+                  aria-label="Next Reel"
+                  className="p-1.5 sm:p-2 rounded-full bg-secondary text-foreground hover:text-[#C5A059] border border-[#C5A059]/30 hover:border-[#C5A059] active:scale-95 transition-transform cursor-pointer shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A059]"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
           </div>
 
-          {/* Reel Indicator & Arrow Navigation */}
-          <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
-            <div className="flex items-center gap-1.5 bg-secondary px-3 py-1.5 rounded-full border border-[#C5A059]/30 text-xs font-bold text-foreground shadow-sm">
-              <span className="text-[#C5A059] font-black">0{activeIndex + 1}</span>
-              <span className="text-muted-foreground/60">/</span>
-              <span>0{totalReels}</span>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <button
-                onClick={handlePrev}
-                aria-label="Previous Reel"
-                className="p-2 sm:p-2.5 rounded-full bg-secondary text-foreground hover:text-[#C5A059] border border-[#C5A059]/30 hover:border-[#C5A059] active:scale-95 transition-transform cursor-pointer shadow-sm"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                onClick={handleNext}
-                aria-label="Next Reel"
-                className="p-2 sm:p-2.5 rounded-full bg-secondary text-foreground hover:text-[#C5A059] border border-[#C5A059]/30 hover:border-[#C5A059] active:scale-95 transition-transform cursor-pointer shadow-sm"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* ════════════ SEGMENTED STORY PROGRESS BARS ════════════ */}
-        <div className="flex items-center gap-1 sm:gap-2 max-w-xl mx-auto w-full px-1">
-          {COMMUNITY_REELS.map((reel, idx) => {
-            const isCurrent = idx === activeIndex
-            const isPassed = idx < activeIndex
-
-            return (
+          {/* ════════════ SEGMENTED STORY PROGRESS BARS ════════════ */}
+          <div className="flex items-center gap-1 sm:gap-2 max-w-xl mx-auto w-full px-1">
+            {COMMUNITY_REELS.map((reel, idx) => (
               <button
                 key={reel.id}
-                onClick={() => goToReel(idx)}
-                className="group relative flex-1 h-1.5 sm:h-2 rounded-full overflow-hidden bg-foreground/10 hover:bg-foreground/20 transition-all cursor-pointer"
+                onClick={() => scrollToReel(idx)}
+                className="group relative flex-1 h-1.5 sm:h-2 rounded-full overflow-hidden bg-foreground/10 hover:bg-foreground/20 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C5A059]"
                 aria-label={`Jump to reel ${idx + 1}`}
               >
                 <div
-                  className={`h-full rounded-full transition-all duration-300 ${
-                    isCurrent
-                      ? 'bg-gradient-to-r from-[#F5E8C7] to-[#C5A059] w-full shadow-[0_0_8px_rgba(197,160,89,0.8)]'
-                      : isPassed
-                      ? 'bg-[#C5A059]/80 w-full'
-                      : 'w-0'
-                  }`}
+                  ref={(el) => {
+                    progressBarsRef.current[idx] = el
+                  }}
+                  className="h-full rounded-full bg-gradient-to-r from-[#F5E8C7] to-[#C5A059] shadow-[0_0_8px_rgba(197,160,89,0.8)] transition-all duration-75"
+                  style={{ width: idx === 0 ? '100%' : '0%' }}
                 />
               </button>
-            )
-          })}
+            ))}
+          </div>
         </div>
 
-        {/* ════════════ HIGH-PERFORMANCE REELS RUNWAY ════════════ */}
+        {/* ════════════ 3D PERSPECTIVE REELS RUNWAY ════════════ */}
         <div
-          ref={carouselContainerRef}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
-          className="relative w-full flex items-center justify-center py-2 min-h-[460px] sm:min-h-[520px] md:min-h-[580px] overflow-hidden"
+          className="relative w-full flex-1 flex items-center justify-center my-auto min-h-[380px] xs:min-h-[440px] sm:min-h-[490px] md:min-h-[530px] overflow-hidden"
+          style={{ perspective: '1100px', transformStyle: 'preserve-3d' }}
         >
-          {/* Main Visual Showcase Deck */}
-          <div className="relative w-full max-w-4xl h-[460px] sm:h-[520px] md:h-[560px] flex items-center justify-center">
+          <div className="relative w-full max-w-4xl h-full flex items-center justify-center">
             {COMMUNITY_REELS.map((reel, index) => {
-              const delta = index - activeIndex
-              const isCurrent = delta === 0
-              const isPrev = delta === -1
-              const isNext = delta === 1
-              const isFar = Math.abs(delta) > 1
-
-              // Optimized positioning: only render close cards in DOM viewport
-              if (isFar) return null
-
+              const isCurrent = index === activeIndex
               const isLiked = !!likedMap[reel.id]
 
               return (
                 <div
                   key={reel.id}
-                  onClick={() => {
-                    if (!isCurrent) goToReel(index)
+                  ref={(el) => {
+                    cardElementsRef.current[index] = el
                   }}
-                  className={`absolute top-1/2 left-1/2 transition-all duration-500 ease-out cursor-pointer ${
-                    isCurrent
-                      ? 'z-30 scale-100 opacity-100 -translate-x-1/2 -translate-y-1/2'
-                      : isPrev
-                      ? 'z-10 scale-[0.82] opacity-40 -translate-x-[110%] sm:-translate-x-[125%] -translate-y-1/2 pointer-events-auto'
-                      : 'z-10 scale-[0.82] opacity-40 translate-x-[10%] sm:translate-x-[25%] -translate-y-1/2 pointer-events-auto'
-                  }`}
+                  onClick={() => {
+                    if (!isCurrent) scrollToReel(index)
+                  }}
+                  className="absolute top-1/2 left-1/2 cursor-pointer"
                   style={{
                     willChange: 'transform, opacity',
+                    transform:
+                      index === 0
+                        ? 'translate3d(-50%, -50%, 0) scale(1)'
+                        : 'translate3d(-50%, -50%, 0) translateX(300px) scale(0.8)',
+                    opacity: index === 0 ? 1 : 0.4,
                   }}
                 >
                   {/* Phone Chassis Container */}
                   <div
-                    className={`relative w-[265px] xs:w-[290px] sm:w-[320px] md:w-[330px] h-[450px] xs:h-[490px] sm:h-[530px] md:h-[550px] rounded-[32px] sm:rounded-[40px] p-[6px] sm:p-[8px] transition-all duration-300 ${
+                    className={`relative w-[250px] xs:w-[280px] sm:w-[310px] md:w-[325px] h-[400px] xs:h-[450px] sm:h-[490px] md:h-[515px] rounded-[30px] sm:rounded-[36px] p-[6px] sm:p-[7px] transition-all duration-300 ${
                       isCurrent
-                        ? 'bg-gradient-to-b from-[#C5A059]/50 via-[#C5A059]/20 to-[#9E7B35]/20 shadow-[0_15px_40px_rgba(197,160,89,0.25)] ring-1 ring-[#C5A059]/50'
+                        ? 'bg-gradient-to-b from-[#C5A059]/60 via-[#C5A059]/25 to-[#9E7B35]/20 shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_30px_rgba(197,160,89,0.3)] ring-1 ring-[#C5A059]/50'
                         : 'bg-secondary/80 border border-[#C5A059]/20 shadow-lg'
                     }`}
                   >
                     {/* Inner Screen */}
-                    <div className="relative w-full h-full rounded-[26px] sm:rounded-[32px] overflow-hidden bg-black flex items-center justify-center">
-                      {/* ⚡ VIDEO VIRTUALIZATION: ONLY ACTIVE REEL MOUNTS THE VIDEO ELEMENT ⚡ */}
+                    <div className="relative w-full h-full rounded-[24px] sm:rounded-[30px] overflow-hidden bg-black flex items-center justify-center">
+                      {/* ⚡ VIDEO VIRTUALIZATION: ONLY ACTIVE REEL MOUNTS DECODER ⚡ */}
                       {isCurrent ? (
                         <video
                           ref={videoRef}
@@ -372,12 +533,12 @@ export default function ScentReels() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        // Lightweight luxury placeholder for inactive card
-                        <div className="w-full h-full bg-gradient-to-b from-[#1E1E26] via-[#121217] to-black flex flex-col items-center justify-center p-6 text-center">
-                          <div className="w-12 h-12 rounded-full bg-[#C5A059]/20 border border-[#C5A059]/40 flex items-center justify-center mb-3">
+                        // Ultra-lightweight placeholder: Zero video decoder load on low-end devices
+                        <div className="w-full h-full bg-gradient-to-b from-[#1C1C22] via-[#121217] to-black flex flex-col items-center justify-center p-5 text-center">
+                          <div className="w-12 h-12 rounded-full bg-[#C5A059]/20 border border-[#C5A059]/40 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                             <Play className="w-5 h-5 text-[#C5A059] ml-0.5 fill-[#C5A059]" />
                           </div>
-                          <p className="text-xs font-bold text-foreground/80 line-clamp-2">
+                          <p className="text-xs font-bold text-foreground/80 line-clamp-2 px-2">
                             {reel.caption}
                           </p>
                           <span className="text-[10px] text-[#C5A059] font-bold mt-2 uppercase tracking-wider">
@@ -412,7 +573,7 @@ export default function ScentReels() {
                               setIsMuted(!isMuted)
                             }}
                             aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-                            className="w-8 h-8 rounded-full bg-black/80 flex items-center justify-center text-white hover:text-[#C5A059] border border-white/15 active:scale-90 transition-transform cursor-pointer shadow-md"
+                            className="w-8 h-8 rounded-full bg-black/80 flex items-center justify-center text-white hover:text-[#C5A059] border border-white/15 active:scale-90 transition-transform cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C5A059]"
                           >
                             {isMuted ? (
                               <VolumeX className="w-3.5 h-3.5" />
@@ -426,7 +587,7 @@ export default function ScentReels() {
                               setFullscreenReel(reel)
                             }}
                             aria-label="Expand Fullscreen"
-                            className="w-8 h-8 rounded-full bg-black/80 flex items-center justify-center text-white hover:text-[#C5A059] border border-white/15 active:scale-90 transition-transform cursor-pointer shadow-md"
+                            className="w-8 h-8 rounded-full bg-black/80 flex items-center justify-center text-white hover:text-[#C5A059] border border-white/15 active:scale-90 transition-transform cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C5A059]"
                           >
                             <Maximize2 className="w-3.5 h-3.5" />
                           </button>
@@ -447,18 +608,18 @@ export default function ScentReels() {
 
                       {/* Right Floating Actions (Active Only) */}
                       {isCurrent && (
-                        <div className="absolute right-3 bottom-20 z-30 flex flex-col items-center gap-3">
+                        <div className="absolute right-3 bottom-18 z-30 flex flex-col items-center gap-2.5">
                           <button
                             onClick={(e) => handleLike(reel.id, e)}
                             aria-label={isLiked ? 'Unlike' : 'Like'}
-                            className={`w-10 h-10 rounded-full flex items-center justify-center border transition-transform active:scale-90 cursor-pointer shadow-lg ${
+                            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border transition-transform active:scale-90 cursor-pointer shadow-lg ${
                               isLiked
                                 ? 'bg-red-600 text-white border-red-500 scale-105'
                                 : 'bg-black/70 text-white border-white/15 hover:text-red-400'
                             }`}
                           >
                             <Heart
-                              className={`w-4.5 h-4.5 ${
+                              className={`w-4 h-4 sm:w-4.5 sm:h-4.5 ${
                                 isLiked ? 'fill-current' : ''
                               }`}
                             />
@@ -470,7 +631,7 @@ export default function ScentReels() {
                           <button
                             onClick={(e) => handleShare(reel, e)}
                             aria-label="Share Reel"
-                            className="w-9 h-9 rounded-full bg-black/70 border border-white/15 text-white hover:text-[#C5A059] flex items-center justify-center transition-transform active:scale-90 cursor-pointer shadow-md"
+                            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/70 border border-white/15 text-white hover:text-[#C5A059] flex items-center justify-center transition-transform active:scale-90 cursor-pointer shadow-md"
                           >
                             <Share2 className="w-3.5 h-3.5" />
                           </button>
@@ -478,7 +639,7 @@ export default function ScentReels() {
                       )}
 
                       {/* Bottom Caption & Handle */}
-                      <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4 z-20 space-y-1 text-left">
+                      <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 z-20 space-y-1 text-left">
                         <div className="flex items-center gap-1.5">
                           <div className="w-4 h-4 rounded-full bg-gradient-to-tr from-[#C5A059] to-[#F5E8C7] flex items-center justify-center text-[8px] font-black text-[#0B0B0D]">
                             ✓
@@ -513,12 +674,12 @@ export default function ScentReels() {
         </div>
 
         {/* ════════════ SPOTLIGHT PRODUCT DOCK ════════════ */}
-        <div className="w-full max-w-xl mx-auto z-20">
-          <div className="relative bg-secondary/90 rounded-2xl p-3 sm:p-4 border border-[#C5A059]/30 shadow-xl">
+        <div className="w-full max-w-xl mx-auto z-20 pt-1">
+          <div className="relative bg-secondary/95 backdrop-blur-md rounded-2xl p-2.5 sm:p-3.5 border border-[#C5A059]/30 shadow-xl">
             <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-card border border-[#C5A059]/40 flex items-center justify-center shrink-0 shadow-sm">
-                  <Flame className="w-5 h-5 text-[#C5A059]" />
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-card border border-[#C5A059]/40 flex items-center justify-center shrink-0 shadow-sm">
+                  <Flame className="w-4.5 h-4.5 text-[#C5A059]" />
                 </div>
                 <div className="space-y-0.5 min-w-0">
                   <div className="flex items-center gap-1.5">
@@ -535,13 +696,13 @@ export default function ScentReels() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 shrink-0">
+              <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                 <span className="text-xs sm:text-sm font-black text-foreground">
                   {activeProduct.price}
                 </span>
                 <Link
                   href={activeProduct.link}
-                  className="gold-button px-4 py-2 rounded-xl text-[10px] sm:text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5 shadow-md cursor-pointer hover:scale-105 active:scale-95 transition-transform"
+                  className="gold-button px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5 shadow-md cursor-pointer hover:scale-105 active:scale-95 transition-transform"
                 >
                   <ShoppingBag className="w-3.5 h-3.5 text-[#0B0B0D]" />
                   <span>Shop</span>
@@ -550,11 +711,10 @@ export default function ScentReels() {
             </div>
           </div>
 
-          <p className="text-center text-[10px] text-muted-foreground mt-2 font-medium">
-            Swipe left or right to explore more reviews
+          <p className="text-center text-[10px] text-muted-foreground mt-1.5 font-medium">
+            Scroll down or swipe to glide through live wear-test reviews
           </p>
         </div>
-
       </div>
 
       {/* ════════════ FULLSCREEN THEATRE MODAL ════════════ */}
@@ -647,7 +807,7 @@ export default function ScentReels() {
 
               <div className="pt-4 border-t border-white/10 space-y-2">
                 <Link
-                  href="/#catalog"
+                  href={REEL_PRODUCT_MAP[fullscreenReel.id]?.link || '/shop'}
                   onClick={() => setFullscreenReel(null)}
                   className="gold-button w-full py-3 rounded-xl text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl cursor-pointer"
                 >
@@ -672,6 +832,6 @@ export default function ScentReels() {
           Link copied to clipboard!
         </div>
       )}
-    </section>
+    </div>
   )
 }

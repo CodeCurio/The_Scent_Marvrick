@@ -5,6 +5,8 @@ import { AuthProvider } from '@/context/AuthContext'
 import { CartProvider } from '@/context/CartContext'
 import SmoothScroll from '@/components/SmoothScroll'
 import { ThemeProvider } from '@/components/ThemeProvider'
+import AnnouncementBar from '@/components/AnnouncementBar'
+import CustomCursor from '@/components/CustomCursor'
 
 const montserrat = Montserrat({
   subsets: ['latin'],
@@ -61,6 +63,8 @@ export default function RootLayout({
         className="min-h-screen bg-background text-foreground flex flex-col font-sans-brand selection:bg-primary/30 selection:text-primary-foreground"
       >
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+          <AnnouncementBar />
+          <CustomCursor />
           <SmoothScroll />
           <AuthProvider>
             <CartProvider>{children}</CartProvider>

@@ -1,6 +1,6 @@
-import React from 'react'
+import React, { Suspense } from 'react'
 import type { Metadata } from 'next'
-import Navbar from '@/components/Navbar'
+import ShopAuthWrapper from '@/components/ShopAuthWrapper'
 import Footer from '@/components/Footer'
 import CartDrawer from '@/components/CartDrawer'
 import ShopPageContent from '@/components/ShopPageContent'
@@ -19,12 +19,14 @@ export const metadata: Metadata = {
 export default function ShopPage() {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans-brand selection:bg-[#C5A059]/30 selection:text-foreground">
-      {/* Global Navigation Header */}
-      <Navbar />
+      {/* Global Navigation Header + Auth Modal */}
+      <ShopAuthWrapper />
 
       {/* Main E-Commerce Shop Area with Sticky Fixed Left Filter & 3-Column Grid */}
       <main className="flex-1">
-        <ShopPageContent />
+        <Suspense fallback={<div className="p-12 text-center text-xs text-muted-foreground animate-pulse">Loading vault collection...</div>}>
+          <ShopPageContent />
+        </Suspense>
       </main>
 
       {/* Slide-over Cart Drawer */}

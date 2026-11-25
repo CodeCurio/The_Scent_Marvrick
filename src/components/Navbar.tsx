@@ -55,6 +55,9 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedIndex, setSelectedIndex] = useState<number>(-1)
   const [fragrancesDropdownOpen, setFragrancesDropdownOpen] = useState(false)
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
+
+  const isAdmin = user?.email === 'thescentmaverick@gmail.com' || user?.email?.includes('admin')
 
   const searchInputRef = useRef<HTMLInputElement>(null)
   const searchContainerRef = useRef<HTMLDivElement>(null)
@@ -251,10 +254,10 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
 
               {/* Discover Dropdown */}
               <div className="relative py-2 group">
-                <div className="inline-flex items-center gap-1.5 hover:text-[#C5A059] transition-colors relative py-1 text-foreground cursor-pointer">
+                <Link href="/shop" className="inline-flex items-center gap-1.5 hover:text-[#C5A059] transition-colors relative py-1 text-foreground cursor-pointer">
                   <span>Discover</span>
                   <ChevronDown className="w-3.5 h-3.5 text-[#C5A059] transition-transform duration-200 group-hover:rotate-180" />
-                </div>
+                </Link>
                 <div className="absolute top-full left-0 w-48 bg-card border border-primary/35 rounded-2xl p-3 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 translate-y-2 group-hover:translate-y-0 z-50 flex flex-col gap-3">
                   <Link href="/#notes" className="text-[11px] text-foreground hover:text-[#C5A059] font-bold tracking-wider">Notes</Link>
                   <Link href="/#blog" className="text-[11px] text-foreground hover:text-[#C5A059] font-bold tracking-wider">Journal</Link>
@@ -263,10 +266,10 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
 
               {/* The Maison Dropdown */}
               <div className="relative py-2 group">
-                <div className="inline-flex items-center gap-1.5 hover:text-[#C5A059] transition-colors relative py-1 text-foreground cursor-pointer">
+                <Link href="/about" className="inline-flex items-center gap-1.5 hover:text-[#C5A059] transition-colors relative py-1 text-foreground cursor-pointer">
                   <span>The Maison</span>
                   <ChevronDown className="w-3.5 h-3.5 text-[#C5A059] transition-transform duration-200 group-hover:rotate-180" />
-                </div>
+                </Link>
                 <div className="absolute top-full left-0 w-48 bg-card border border-primary/35 rounded-2xl p-3 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 translate-y-2 group-hover:translate-y-0 z-50 flex flex-col gap-3">
                   <Link href="/about" className="text-[11px] text-foreground hover:text-[#C5A059] font-bold tracking-wider">About Us</Link>
                   <Link href="/contact" className="text-[11px] text-foreground hover:text-[#C5A059] font-bold tracking-wider">Contact</Link>
@@ -485,12 +488,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
 
             {/* Mobile Search Icon Trigger */}
             <button
-              onClick={() => {
-                const term = prompt('Search The Scent Maverick Vault:')
-                if (term && term.trim()) {
-                  router.push(`/shop?q=${encodeURIComponent(term.trim())}`)
-                }
-              }}
+              onClick={() => setIsMobileSearchOpen(true)}
               aria-label="Search Fragrances"
               className="w-8 h-8 rounded-full bg-foreground/[0.04] hover:bg-foreground/[0.08] text-foreground hover:text-[#C5A059] lg:hidden flex items-center justify-center cursor-pointer border border-[#C5A059]/30 shrink-0 aspect-square"
             >
@@ -556,6 +554,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                       <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
                     </Link>
 
+                    {isAdmin && (
                     <Link
                       href="/admin"
                       onClick={() => setUserMenuOpen(false)}
@@ -567,6 +566,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                       </div>
                       <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
                     </Link>
+                    )}
                   </div>
 
                   {/* Sign Out Button */}
@@ -762,6 +762,133 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
           </div>
         </div>
       </div>
+
+      {/* ── MOBILE FULL-SCREEN SEARCH OVERLAY ── */}
+      {isMobileSearchOpen && (
+        <div className="fixed inset-0 z-[9999] bg-background flex flex-col lg:hidden animate-in fade-in duration-200">
+          {/* Header */}
+          <div className="flex items-center gap-3 p-4 border-b border-[#C5A059]/20">
+            <Search className="w-4 h-4 text-[#C5A059] shrink-0" />
+            <input
+              autoFocus
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value)
+                setSelectedIndex(-1)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && searchQuery.trim()) {
+                  router.push(`/shop?q=${encodeURIComponent(searchQuery.trim())}`)
+                  setIsMobileSearchOpen(false)
+                  setSearchQuery('')
+                  setSelectedIndex(-1)
+                } else if (e.key === 'Escape') {
+                  setIsMobileSearchOpen(false)
+                  setSearchQuery('')
+                  setSelectedIndex(-1)
+                }
+              }}
+              placeholder="Search fragrances, notes, brands..."
+              className="flex-1 bg-transparent text-sm text-foreground placeholder-[#7A7268] focus:outline-none font-medium"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => { setSearchQuery(''); setSelectedIndex(-1) }}
+                className="p-1 rounded-full text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setIsMobileSearchOpen(false)
+                setSearchQuery('')
+                setSelectedIndex(-1)
+              }}
+              className="w-9 h-9 rounded-full bg-foreground/[0.06] text-foreground hover:text-[#C5A059] flex items-center justify-center border border-[#C5A059]/30 transition-colors shrink-0"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Results / Trending */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            {searchQuery.trim() ? (
+              previewResults.length > 0 ? (
+                <>
+                  <div className="flex items-center gap-1.5 text-[10px] uppercase font-extrabold text-[#C5A059] tracking-wider">
+                    <Sparkles className="w-3 h-3" />
+                    <span>Vault Matches ({previewResults.length})</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {previewResults.map((p: Product, idx) => (
+                      <Link
+                        key={p.id}
+                        href={`/product/${p.id}`}
+                        onClick={() => {
+                          setIsMobileSearchOpen(false)
+                          setSearchQuery('')
+                          setSelectedIndex(-1)
+                        }}
+                        className="p-2.5 rounded-2xl border bg-foreground/[0.03] hover:bg-[#C5A059]/15 border-[#C5A059]/15 hover:border-[#C5A059]/40 transition-all flex items-center gap-3"
+                      >
+                        <div className="relative w-10 h-12 shrink-0 bg-[#F5EEDB] rounded-lg p-1 flex items-center justify-center overflow-hidden">
+                          <Image src={p.image} alt={p.name} fill className="object-contain p-0.5 mix-blend-multiply" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[9px] uppercase font-bold text-[#C5A059] truncate tracking-wider">{p.house}</p>
+                          <h4 className="text-xs font-bold text-foreground truncate leading-tight">{p.name}</h4>
+                          <span className="text-[10px] text-muted-foreground font-semibold">{formatINR(p.price)}</span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      router.push(`/shop?q=${encodeURIComponent(searchQuery.trim())}`)
+                      setIsMobileSearchOpen(false)
+                      setSearchQuery('')
+                      setSelectedIndex(-1)
+                    }}
+                    className="w-full text-xs font-bold text-[#C5A059] hover:underline flex items-center justify-center gap-1 py-2"
+                  >
+                    <span>Explore all results in Vault</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                </>
+              ) : (
+                <div className="py-10 text-center space-y-1 text-xs">
+                  <p className="font-bold text-foreground">No fragrances found for &ldquo;{searchQuery}&rdquo;</p>
+                  <p className="text-muted-foreground text-[11px]">Try searching by notes like &ldquo;Oud&rdquo;, &ldquo;Vanilla&rdquo; or brand &ldquo;Afnan&rdquo;</p>
+                </div>
+              )
+            ) : (
+              <div className="space-y-3">
+                <div className="flex items-center gap-1.5 text-[10px] uppercase font-extrabold text-[#C5A059] tracking-wider">
+                  <TrendingUp className="w-3 h-3" />
+                  <span>Trending In The Vault</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {TRENDING_SEARCHES.map((term) => (
+                    <button
+                      key={term}
+                      type="button"
+                      onClick={() => setSearchQuery(term)}
+                      className="px-3 py-1.5 rounded-xl bg-foreground/[0.04] hover:bg-[#C5A059]/20 border border-foreground/10 hover:border-[#C5A059]/40 text-xs font-semibold text-foreground transition-all cursor-pointer"
+                    >
+                      ✦ {term}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </>
   )
 }

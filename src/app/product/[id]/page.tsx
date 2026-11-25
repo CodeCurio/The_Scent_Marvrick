@@ -88,7 +88,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             Home
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-[#C5A059]/60 shrink-0" />
-          <Link href="/#catalog" className="hover:text-foreground transition-colors">
+          <Link href="/shop" className="hover:text-foreground transition-colors">
             Vault Catalog
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-[#C5A059]/60 shrink-0" />
@@ -173,8 +173,8 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             {/* Olfactory Notes Pyramid */}
             <OlfactoryPyramid
               topNotes={product.topNotes || product.notes.slice(0, 2)}
-              heartNotes={product.heartNotes || product.notes.slice(1, 3)}
-              baseNotes={product.baseNotes || product.notes.slice(2, 4)}
+              heartNotes={product.heartNotes || product.notes.slice(2, 4)}
+              baseNotes={product.baseNotes || (product.notes.length > 4 ? product.notes.slice(4, 6) : product.notes.slice(2, 4))}
               house={product.house}
             />
 
