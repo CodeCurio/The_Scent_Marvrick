@@ -241,201 +241,202 @@ export default function ScentReels() {
     const diffX = e.changedTouches[0].clientX - touchStartX.current
     const diffY = e.changedTouches[0].clientY - touchStartY.current
 
-      if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 35) {
-        if (diffX < 0) {
-          handleNext()
-        } else {
-          handlePrev()
-        }
-      }
-
-      touchStartX.current = null
-      touchStartY.current = null
-    }
-
-    // 7. Likes & Sharing
-    const handleLike = (id: string, e?: React.MouseEvent) => {
-      if (e) e.stopPropagation()
-      const currentlyLiked = !!likedMap[id]
-      setLikedMap((prev) => ({ ...prev, [id]: !currentlyLiked }))
-      setLikesCount((prev) => ({
-        ...prev,
-        [id]: (prev[id] || 1000) + (currentlyLiked ? -1 : 1),
-      }))
-    }
-
-    const handleShare = async (reel: CommunityReel, e?: React.MouseEvent) => {
-      if (e) e.stopPropagation()
-      if (typeof navigator !== 'undefined' && navigator.share) {
-        try {
-          await navigator.share({
-            title: reel.caption,
-            text: `Check out this fragrance wear test on The Scent Maverick: ${reel.caption}`,
-            url: window.location.href,
-          })
-        } catch {
-          // user cancelled
-        }
-      } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        navigator.clipboard.writeText(window.location.href)
-        setIsCopied(true)
-        setTimeout(() => setIsCopied(false), 2000)
+    if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 35) {
+      if (diffX < 0) {
+        handleNext()
+      } else {
+        handlePrev()
       }
     }
 
-    return (
-      <section
-        ref={containerRef}
-        id="reels"
-        className="relative w-full py-12 sm:py-16 lg:py-20 bg-background transition-colors scroll-mt-20 overflow-hidden select-none"
-      >
-        {/* ── AMBIENT 3D RUNWAY GLOWS ── */}
-        <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-[350px] sm:w-[500px] h-[350px] sm:h-[500px] rounded-full bg-[#C8AD77]/12 dark:bg-[#C8AD77]/8 blur-[120px] pointer-events-none" />
-        <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-[350px] sm:w-[500px] h-[350px] sm:h-[500px] rounded-full bg-[#1D8280]/12 dark:bg-[#1D8280]/15 blur-[120px] pointer-events-none" />
+    touchStartX.current = null
+    touchStartY.current = null
+  }
 
-          <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8 relative z-10">
+  // 7. Likes & Sharing
+  const handleLike = (id: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation()
+    const currentlyLiked = !!likedMap[id]
+    setLikedMap((prev) => ({ ...prev, [id]: !currentlyLiked }))
+    setLikesCount((prev) => ({
+      ...prev,
+      [id]: (prev[id] || 1000) + (currentlyLiked ? -1 : 1),
+    }))
+  }
 
-            {/* ── 1. TOP HEADER WITH REAL-TIME INDICATOR & CONTROLS ── */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E5DFD3] dark:border-[#2D615C]">
-              <div className="space-y-1.5 sm:space-y-2">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#C8AD77]/40 bg-[#C8AD77]/10 text-[9px] sm:text-[10px] uppercase font-bold tracking-[0.25em] text-[#C8AD77]">
-                  <Sparkles className="w-3 h-3 text-[#C8AD77]" />
-                  <span>LIVE COMMUNITY WEAR-TESTS</span>
-                </div>
-                <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight">
-                  Wear-Tests &amp; <span className="font-display italic font-normal text-[#A88846] dark:text-[#DFCDA4]">Sillage Tests</span>
-                </h2>
-                <p className="text-xs sm:text-sm text-muted-foreground max-w-xl font-normal leading-relaxed">
-                  Real community reviews tested in extreme Indian high heat. 12h to 16h projection verified.
-                </p>
-              </div>
+  const handleShare = async (reel: CommunityReel, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation()
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: reel.caption,
+          text: `Check out this fragrance wear test on The Scent Maverick: ${reel.caption}`,
+          url: window.location.href,
+        })
+      } catch {
+        // user cancelled
+      }
+    } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href)
+      setIsCopied(true)
+      setTimeout(() => setIsCopied(false), 2000)
+    }
+  }
 
-              {/* Right Header Navigation Pill */}
-              <div className="flex items-center gap-3 shrink-0">
-                <div className="flex items-center gap-1.5 bg-card px-3.5 py-1.5 rounded-full border border-[#E5DFD3] dark:border-[#2D615C] text-xs font-bold text-foreground shadow-xs">
-                  <span className="text-[#A88846] dark:text-[#C8AD77] font-black">0{activeIndex + 1}</span>
-                  <span className="text-muted-foreground/60">/</span>
-                  <span>0{totalReels}</span>
-                </div>
+  return (
+    <section
+      ref={containerRef}
+      id="reels"
+      className="relative w-full py-12 sm:py-16 lg:py-20 bg-background transition-colors scroll-mt-20 overflow-hidden select-none"
+    >
+      {/* ── AMBIENT 3D RUNWAY GLOWS ── */}
+      <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-[350px] sm:w-[500px] h-[350px] sm:h-[500px] rounded-full bg-[#C8AD77]/12 dark:bg-[#C8AD77]/8 blur-[120px] pointer-events-none" />
+      <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-[350px] sm:w-[500px] h-[350px] sm:h-[500px] rounded-full bg-[#1D8280]/12 dark:bg-[#1D8280]/15 blur-[120px] pointer-events-none" />
 
-                <div className="flex items-center gap-1.5">
-                  <button
-                    onClick={handlePrev}
-                    aria-label="Previous Review Reel"
-                    className="w-10 h-10 rounded-full bg-card hover:bg-[#F3EFE6] dark:hover:bg-[#185553] text-foreground hover:text-[#A88846] dark:hover:text-[#C8AD77] border border-[#E5DFD3] dark:border-[#2D615C] flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95"
-                  >
-                    <ChevronLeft className="w-5 h-5" />
-                  </button>
-                  <button
-                    onClick={handleNext}
-                    aria-label="Next Review Reel"
-                    className="w-10 h-10 rounded-full bg-card hover:bg-[#F3EFE6] dark:hover:bg-[#185553] text-foreground hover:text-[#A88846] dark:hover:text-[#C8AD77] border border-[#E5DFD3] dark:border-[#2D615C] flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95"
-                  >
-                    <ChevronRight className="w-5 h-5" />
-                  </button>
-                </div>
-              </div>
+      <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8 relative z-10">
+
+        {/* ── 1. TOP HEADER WITH REAL-TIME INDICATOR & CONTROLS ── */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E5DFD3] dark:border-[#2D615C]">
+          <div className="space-y-1.5 sm:space-y-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#C8AD77]/40 bg-[#C8AD77]/10 text-[9px] sm:text-[10px] uppercase font-bold tracking-[0.25em] text-[#C8AD77]">
+              <Sparkles className="w-3 h-3 text-[#C8AD77]" />
+              <span>LIVE COMMUNITY WEAR-TESTS</span>
+            </div>
+            <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight">
+              Wear-Tests &amp; <span className="font-display italic font-normal text-[#A88846] dark:text-[#DFCDA4]">Sillage Tests</span>
+            </h2>
+            <p className="text-xs sm:text-sm text-muted-foreground max-w-xl font-normal leading-relaxed">
+              Real community reviews tested in extreme Indian high heat. 12h to 16h projection verified.
+            </p>
+          </div>
+
+          {/* Right Header Navigation Pill */}
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-1.5 bg-card px-3.5 py-1.5 rounded-full border border-[#E5DFD3] dark:border-[#2D615C] text-xs font-bold text-foreground shadow-xs">
+              <span className="text-[#A88846] dark:text-[#C8AD77] font-black">0{activeIndex + 1}</span>
+              <span className="text-muted-foreground/60">/</span>
+              <span>0{totalReels}</span>
             </div>
 
-              {/* ── 2. SEGMENTED STORY PROGRESS TABS (INSTANT REEL GLIDE) ── */}
-              <div className="flex items-center gap-1.5 sm:gap-2 max-w-2xl mx-auto w-full px-2">
-                {COMMUNITY_REELS.map((reel, idx) => {
-                  const isActive = idx === activeIndex
-                  return (
-                    <button
-                      key={reel.id}
-                      onClick={() => goToReel(idx)}
-                      aria-label={`Jump to reel ${idx + 1}`}
-                      className="group relative flex-1 h-2 rounded-full overflow-hidden bg-black/10 dark:bg-white/10 hover:bg-black/20 transition-all cursor-pointer"
-                    >
-                      <div
-                                ? 'w-full bg-gradient-to-r from-[#DFCDA4] to-[#C8AD77] shadow-[0_0_10px_rgba(200,173,119,0.8)]'
-                                : 'w-0'
-                            }`}
-                    />
-              </button>
-              )
-          })}
-            </div>
-
-            {/* ── 3. THE 3D PERSPECTIVE COVERFLOW RUNWAY ── */}
-            <div
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
-              className="relative w-full flex items-center justify-center py-4 min-h-[480px] xs:min-h-[520px] sm:min-h-[560px] md:min-h-[600px] overflow-visible"
-              style={{
-                perspective: '1200px',
-                transformStyle: 'preserve-3d',
-              }}
-            >
-                {/* Left Arrow Runway Button (PC Click Navigation) */}
-          <button
+            <div className="flex items-center gap-1.5">
+              <button
                 onClick={handlePrev}
-                aria-label="Glide Left"
-                className="hidden md:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-40 w-12 h-12 rounded-full bg-card/90 dark:bg-[#103D3C]/90 hover:bg-[#F3EFE6] dark:hover:bg-[#185553] text-[#103D3C] dark:text-[#F7F2E7] hover:text-[#A88846] dark:hover:text-[#C8AD77] border border-[#C8AD77]/50 shadow-xl items-center justify-center cursor-pointer transition-all hover:scale-110 active:scale-95 backdrop-blur-md"
+                aria-label="Previous Review Reel"
+                className="w-10 h-10 rounded-full bg-card hover:bg-[#F3EFE6] dark:hover:bg-[#185553] text-foreground hover:text-[#A88846] dark:hover:text-[#C8AD77] border border-[#E5DFD3] dark:border-[#2D615C] flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95"
               >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                onClick={handleNext}
+                aria-label="Next Review Reel"
+                className="w-10 h-10 rounded-full bg-card hover:bg-[#F3EFE6] dark:hover:bg-[#185553] text-foreground hover:text-[#A88846] dark:hover:text-[#C8AD77] border border-[#E5DFD3] dark:border-[#2D615C] flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* ── 2. SEGMENTED STORY PROGRESS TABS (INSTANT REEL GLIDE) ── */}
+        <div className="flex items-center gap-1.5 sm:gap-2 max-w-2xl mx-auto w-full px-2">
+          {COMMUNITY_REELS.map((reel, idx) => {
+            const isActive = idx === activeIndex
+            return (
+              <button
+                key={reel.id}
+                onClick={() => goToReel(idx)}
+                aria-label={`Jump to reel ${idx + 1}`}
+                className="group relative flex-1 h-2 rounded-full overflow-hidden bg-black/10 dark:bg-white/10 hover:bg-black/20 transition-all cursor-pointer"
+              >
+                <div
+                className={`h-full rounded-full transition-all duration-300 ${isActive
+                    ? 'w-full bg-gradient-to-r from-[#DFCDA4] to-[#C8AD77] shadow-[0_0_10px_rgba(200,173,119,0.8)]'
+                    : 'w-0'
+                  }`}
+                      />
+              </button>
+            )
+          })}
+        </div>
+
+        {/* ── 3. THE 3D PERSPECTIVE COVERFLOW RUNWAY ── */}
+        <div
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="relative w-full flex items-center justify-center py-4 min-h-[480px] xs:min-h-[520px] sm:min-h-[560px] md:min-h-[600px] overflow-visible"
+          style={{
+            perspective: '1200px',
+            transformStyle: 'preserve-3d',
+          }}
+        >
+          {/* Left Arrow Runway Button (PC Click Navigation) */}
+          <button
+            onClick={handlePrev}
+            aria-label="Glide Left"
+            className="hidden md:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-40 w-12 h-12 rounded-full bg-card/90 dark:bg-[#103D3C]/90 hover:bg-[#F3EFE6] dark:hover:bg-[#185553] text-[#103D3C] dark:text-[#F7F2E7] hover:text-[#A88846] dark:hover:text-[#C8AD77] border border-[#C8AD77]/50 shadow-xl items-center justify-center cursor-pointer transition-all hover:scale-110 active:scale-95 backdrop-blur-md"
+          >
             <ChevronLeft className="w-6 h-6" />
           </button>
 
-              {/* Right Arrow Runway Button (PC Click Navigation) */}
-              <button
-                onClick={handleNext}
-                aria-label="Glide Right"
-                className="hidden md:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-40 w-12 h-12 rounded-full bg-card/90 dark:bg-[#103D3C]/90 hover:bg-[#F3EFE6] dark:hover:bg-[#185553] text-[#103D3C] dark:text-[#F7F2E7] hover:text-[#A88846] dark:hover:text-[#C8AD77] border border-[#C8AD77]/50 shadow-xl items-center justify-center cursor-pointer transition-all hover:scale-110 active:scale-95 backdrop-blur-md"
-              >
-                <ChevronRight className="w-6 h-6" />
-              </button>
+          {/* Right Arrow Runway Button (PC Click Navigation) */}
+          <button
+            onClick={handleNext}
+            aria-label="Glide Right"
+            className="hidden md:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-40 w-12 h-12 rounded-full bg-card/90 dark:bg-[#103D3C]/90 hover:bg-[#F3EFE6] dark:hover:bg-[#185553] text-[#103D3C] dark:text-[#F7F2E7] hover:text-[#A88846] dark:hover:text-[#C8AD77] border border-[#C8AD77]/50 shadow-xl items-center justify-center cursor-pointer transition-all hover:scale-110 active:scale-95 backdrop-blur-md"
+          >
+            <ChevronRight className="w-6 h-6" />
+          </button>
 
-              {/* 3D CARDS DECK CONTAINER */}
-              <div
-                className="relative w-full max-w-5xl h-[460px] xs:h-[500px] sm:h-[540px] md:h-[570px] flex items-center justify-center"
-                style={{ transformStyle: 'preserve-3d' }}
-              >
-                {COMMUNITY_REELS.map((reel, index) => {
-                  // Calculate shortest cyclic delta (-3 to +3)
-                  let delta = index - activeIndex
-                  if (delta > totalReels / 2) delta -= totalReels
-                  if (delta < -totalReels / 2) delta += totalReels
+          {/* 3D CARDS DECK CONTAINER */}
+          <div
+            className="relative w-full max-w-5xl h-[460px] xs:h-[500px] sm:h-[540px] md:h-[570px] flex items-center justify-center"
+            style={{ transformStyle: 'preserve-3d' }}
+          >
+            {COMMUNITY_REELS.map((reel, index) => {
+              // Calculate shortest cyclic delta (-3 to +3)
+              let delta = index - activeIndex
+              if (delta > totalReels / 2) delta -= totalReels
+              if (delta < -totalReels / 2) delta += totalReels
 
-                  const absDelta = Math.abs(delta)
-                  // Viewport Culling: Render up to 5 cards (delta -2 to +2), skip outer cards for 60fps GPU speed
-                  if (absDelta > 2) return null
+              const absDelta = Math.abs(delta)
+              // Viewport Culling: Render up to 5 cards (delta -2 to +2), skip outer cards for 60fps GPU speed
+              if (absDelta > 2) return null
 
-                  const isCurrent = delta === 0
-                  const meta = REEL_META_MAP[reel.id]
-                  const isLiked = !!likedMap[reel.id]
+              const isCurrent = delta === 0
+              const meta = REEL_META_MAP[reel.id]
+              const isLiked = !!likedMap[reel.id]
 
-                        // 3D Matrix Math (Hardware Accelerated on Compositor Thread)
-                        // Step distance: 290px desktop, 200px mobile
-                        // Depth Z: -150px per step
-                        // Rotation Y: -24deg per step
-                        return (
-                          <div
-                            key={reel.id}
-                            onClick={() => {
-                              if (!isCurrent) goToReel(index)
-                            }}
-                            className={`absolute top-1/2 left-1/2 cursor-pointer transition-all duration-500 ease-out ${isCurrent
-                                ? 'z-30 pointer-events-auto'
-                                : 'pointer-events-auto hover:opacity-90'
-                              }`}
-                            style={{
-                              transformStyle: 'preserve-3d',
-                              willChange: 'transform',
-                              backfaceVisibility: 'hidden',
-                              WebkitBackfaceVisibility: 'hidden',
-                              transform: `translate3d(-50%, -50%, 0) translateX(calc(${delta} * clamp(200px, 22vw, 305px))) translateZ(${-absDelta * 145
-                                }px) rotateY(${delta * -22}deg) scale(${1 - absDelta * 0.12
-                                })`,
-                              opacity: 1 - absDelta * 0.38,
-                              zIndex: 30 - absDelta * 10,
-                            }}
-                          >
-                  {/* Phone Chassis Container */ }
+              // 3D Matrix Math (Hardware Accelerated on Compositor Thread)
+              // Step distance: 290px desktop, 200px mobile
+              // Depth Z: -150px per step
+              // Rotation Y: -24deg per step
+              return (
+                <div
+                  key={reel.id}
+                  onClick={() => {
+                    if (!isCurrent) goToReel(index)
+                  }}
+                  className={`absolute top-1/2 left-1/2 cursor-pointer transition-all duration-500 ease-out ${isCurrent
+                    ? 'z-30 pointer-events-auto'
+                    : 'pointer-events-auto hover:opacity-90'
+                    }`}
+                  style={{
+                    transformStyle: 'preserve-3d',
+                    willChange: 'transform',
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                    transform: `translate3d(-50%, -50%, 0) translateX(calc(${delta} * clamp(200px, 22vw, 305px))) translateZ(${-absDelta * 145
+                      }px) rotateY(${delta * -22}deg) scale(${1 - absDelta * 0.12
+                      })`,
+                    opacity: 1 - absDelta * 0.38,
+                    zIndex: 30 - absDelta * 10,
+                  }}
+                >
+                  {/* Phone Chassis Container */}
                   <div
                     className={`relative w-[275px] xs:w-[305px] sm:w-[330px] md:w-[350px] h-[440px] xs:h-[480px] sm:h-[520px] md:h-[550px] rounded-[30px] sm:rounded-[36px] p-[6px] sm:p-[7px] transition-all duration-300 ${isCurrent
-                        ? 'bg-gradient-to-b from-[#C8AD77]/80 via-[#C8AD77]/40 to-[#9C824E]/25 shadow-[0_25px_60px_rgba(16,61,60,0.28)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.92)] ring-1 ring-[#C8AD77]/70'
-                        : 'bg-card/85 dark:bg-[#103D3C]/80 border border-[#E5DFD3] dark:border-[#2D615C] shadow-xl hover:border-[#C8AD77]/50'
+                      ? 'bg-gradient-to-b from-[#C8AD77]/80 via-[#C8AD77]/40 to-[#9C824E]/25 shadow-[0_25px_60px_rgba(16,61,60,0.28)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.92)] ring-1 ring-[#C8AD77]/70'
+                      : 'bg-card/85 dark:bg-[#103D3C]/80 border border-[#E5DFD3] dark:border-[#2D615C] shadow-xl hover:border-[#C8AD77]/50'
                       }`}
                   >
                     {/* Inner Screen */}
@@ -473,19 +474,19 @@ export default function ScentReels() {
                       {/* Deep Luxury Contrast Vignette */}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/35 pointer-events-none" />
 
-                        {/* Top Badge: Wear Test */}
-                        <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-[#C8AD77]/40 text-white shadow-xs">
-                          <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-                          <span className="text-[9px] font-black uppercase tracking-wider text-[#F7F2E7]">
-                            WEAR TEST
-                          </span>
-                        </div>
+                      {/* Top Badge: Wear Test */}
+                      <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-[#C8AD77]/40 text-white shadow-xs">
+                        <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                        <span className="text-[9px] font-black uppercase tracking-wider text-[#F7F2E7]">
+                          WEAR TEST
+                        </span>
+                      </div>
 
-                        {/* Views Count */}
-                        <div className="absolute top-3 right-12 z-20 flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-white text-[9px] font-bold shadow-xs">
-                          <Eye className="w-3 h-3 text-[#C8AD77]" />
-                          <span>{reel.views}</span>
-                        </div>
+                      {/* Views Count */}
+                      <div className="absolute top-3 right-12 z-20 flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-white text-[9px] font-bold shadow-xs">
+                        <Eye className="w-3 h-3 text-[#C8AD77]" />
+                        <span>{reel.views}</span>
+                      </div>
 
                       {/* Sound Toggle (Active Card Only) */}
                       {isCurrent && (
@@ -506,244 +507,244 @@ export default function ScentReels() {
                         </div>
                       )}
 
-                        {/* Play / Pause Toggle Center Overlay (Active Card Only) */}
-                        {isCurrent && (
-                          <div
-                            onClick={handleTogglePlay}
-                            className="absolute inset-0 z-10 flex items-center justify-center cursor-pointer"
-                          >
-                            {!isPlaying && (
-                              <div className="w-14 h-14 rounded-full bg-[#C8AD77] text-[#103D3C] flex items-center justify-center shadow-2xl hover:scale-110 active:scale-95 transition-transform">
-                                <Play className="w-6 h-6 ml-0.5 fill-current" />
-                              </div>
-                            )}
+                      {/* Play / Pause Toggle Center Overlay (Active Card Only) */}
+                      {isCurrent && (
+                        <div
+                          onClick={handleTogglePlay}
+                          className="absolute inset-0 z-10 flex items-center justify-center cursor-pointer"
+                        >
+                          {!isPlaying && (
+                            <div className="w-14 h-14 rounded-full bg-[#C8AD77] text-[#103D3C] flex items-center justify-center shadow-2xl hover:scale-110 active:scale-95 transition-transform">
+                              <Play className="w-6 h-6 ml-0.5 fill-current" />
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Right Floating Actions (Heart & Share & Fullscreen) */}
+                      {
+                        isCurrent && (
+                          <div className="absolute right-3 bottom-24 z-20 flex flex-col items-center gap-2.5">
+                            <button
+                              onClick={(e) => handleLike(reel.id, e)}
+                              aria-label="Like review"
+                              className={`w-9 h-9 rounded-full flex items-center justify-center border transition-all cursor-pointer shadow-lg active:scale-90 ${isLiked
+                                ? 'bg-red-600 text-white border-red-500 scale-105'
+                                : 'bg-black/60 backdrop-blur-md text-white border-white/20 hover:text-red-400'
+                                }`}
+                            >
+                              <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
+                            </button>
+                            <span className="text-[9px] font-extrabold text-white drop-shadow">
+                              {likesCount[reel.id] ?? '1.8k'}
+                            </span>
+
+                            <button
+                              onClick={(e) => handleShare(reel, e)}
+                              aria-label="Share review link"
+                              className="w-9 h-9 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white hover:text-[#C8AD77] flex items-center justify-center cursor-pointer transition-all active:scale-90 shadow-md"
+                            >
+                              <Share2 className="w-4 h-4" />
+                            </button>
+
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setFullscreenReel(reel)
+                              }}
+                              aria-label="Expand theatre view"
+                              className="w-9 h-9 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white hover:text-[#C8AD77] flex items-center justify-center cursor-pointer transition-all active:scale-90 shadow-md"
+                            >
+                              <Maximize2 className="w-4 h-4" />
+                            </button>
                           </div>
                         )}
 
-                  {/* Right Floating Actions (Heart & Share & Fullscreen) */ }
-                  {
-                    isCurrent && (
-                      <div className="absolute right-3 bottom-24 z-20 flex flex-col items-center gap-2.5">
-                        <button
-                          onClick={(e) => handleLike(reel.id, e)}
-                          aria-label="Like review"
-                          className={`w-9 h-9 rounded-full flex items-center justify-center border transition-all cursor-pointer shadow-lg active:scale-90 ${isLiked
-                              ? 'bg-red-600 text-white border-red-500 scale-105'
-                              : 'bg-black/60 backdrop-blur-md text-white border-white/20 hover:text-red-400'
-                            }`}
-                        >
-                          <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
-                        </button>
-                        <span className="text-[9px] font-extrabold text-white drop-shadow">
-                          {likesCount[reel.id] ?? '1.8k'}
-                        </span>
+                      {/* Bottom Caption & Reviewer Bio */}
+                      <div className="absolute inset-x-0 bottom-0 p-4 z-20 space-y-1.5 text-left pointer-events-none">
+                        <div className="flex items-center gap-2">
+                          <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-[#C8AD77] to-[#DFCDA4] flex items-center justify-center text-[9px] font-black text-[#103D3C]">
+                            ✓
+                          </div>
+                          <span className="text-xs font-bold text-white drop-shadow">
+                            {reel.handle}
+                          </span>
+                          <span className="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-[#C8AD77]/25 text-[#F0E2C8] border border-[#C8AD77]/40">
+                            {meta?.longevity || '14+ Hours'}
+                          </span>
+                        </div>
 
-                                <button
-                                  onClick={(e) => handleShare(reel, e)}
-                                  aria-label="Share review link"
-                                  className="w-9 h-9 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white hover:text-[#C8AD77] flex items-center justify-center cursor-pointer transition-all active:scale-90 shadow-md"
-                                >
-                                  <Share2 className="w-4 h-4" />
-                                </button>
-
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    setFullscreenReel(reel)
-                                  }}
-                                  aria-label="Expand theatre view"
-                                  className="w-9 h-9 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white hover:text-[#C8AD77] flex items-center justify-center cursor-pointer transition-all active:scale-90 shadow-md"
-                                >
-                                  <Maximize2 className="w-4 h-4" />
-                                </button>
-                              </div>
-                      )}
-
-                              {/* Bottom Caption & Reviewer Bio */}
-                              <div className="absolute inset-x-0 bottom-0 p-4 z-20 space-y-1.5 text-left pointer-events-none">
-                                <div className="flex items-center gap-2">
-                                  <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-[#C8AD77] to-[#DFCDA4] flex items-center justify-center text-[9px] font-black text-[#103D3C]">
-                                    ✓
-                                  </div>
-                                  <span className="text-xs font-bold text-white drop-shadow">
-                                    {reel.handle}
-                                  </span>
-                                  <span className="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-[#C8AD77]/25 text-[#F0E2C8] border border-[#C8AD77]/40">
-                                    {meta?.longevity || '14+ Hours'}
-                                  </span>
-                                </div>
-
-                                <p className="text-xs sm:text-[13px] font-extrabold text-white leading-snug line-clamp-2 drop-shadow">
-                                  {reel.caption}
-                                </p>
-                              </div>
-                            </div>
-                  </div>
+                        <p className="text-xs sm:text-[13px] font-extrabold text-white leading-snug line-clamp-2 drop-shadow">
+                          {reel.caption}
+                        </p>
                       </div>
+                    </div>
+                  </div>
+                </div>
               )
             })}
-            </div>
-          </div>
-
-          {/* ── 4. SPOTLIGHT PRODUCT DOCK (DIRECT ONE-CLICK BUY CTA) ── */}
-          <div className="w-full max-w-xl mx-auto z-20">
-            <div className="bg-card rounded-2xl p-3 sm:p-4 border border-[#E5DFD3] dark:border-[#2D615C] shadow-lg flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="relative w-12 h-12 rounded-xl bg-[#FAF8F5] dark:bg-[#103D3C] border border-[#C8AD77]/40 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
-                  <Image
-                    src={activeMeta.poster}
-                    alt={activeMeta.name}
-                    fill
-                    className="object-contain p-1"
-                    sizes="48px"
-                  />
-                </div>
-                <div className="space-y-0.5 min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[8px] sm:text-[9px] uppercase font-bold px-1.5 py-0.5 rounded gold-badge">
-                      {activeMeta.badge}
-                    </span>
-                    <span className="text-[10px] sm:text-[11px] text-muted-foreground truncate">
-                      {activeMeta.house}
-                    </span>
-                  </div>
-                  <h4 className="font-display text-xs sm:text-sm font-bold text-foreground truncate">
-                    {activeMeta.name}
-                  </h4>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                <span className="text-xs sm:text-sm font-black text-foreground">
-                  {activeMeta.price}
-                </span>
-                <Link
-                  href={activeMeta.link}
-                  className="px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-[#DFCDA4] via-[#C8AD77] to-[#A88846] text-[#103D3C] text-[10px] sm:text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5 shadow-md cursor-pointer hover:scale-105 active:scale-95 transition-transform"
-                >
-                  <ShoppingBag className="w-3.5 h-3.5 text-[#103D3C]" />
-                  <span>Shop</span>
-                </Link>
-              </div>
-            </div>
-
-            <p className="text-center text-[11px] text-muted-foreground mt-2 font-medium">
-              Click any 3D review card or use arrows / swipe to glide through live wear-tests
-            </p>
           </div>
         </div>
 
-        {/* ── 5. FULLSCREEN THEATRE MODAL ── */}
-        {fullscreenReel && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/90 animate-in fade-in duration-200"
-            onClick={() => setFullscreenReel(null)}
-          >
-            <div
-              className="relative bg-[#0E3231] rounded-3xl overflow-hidden border border-[#C8AD77]/40 shadow-2xl max-w-4xl w-full flex flex-col md:flex-row h-[85vh] max-h-[740px]"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                onClick={() => setFullscreenReel(null)}
-                aria-label="Close Modal"
-                className="absolute top-3 right-3 z-40 p-2 rounded-full bg-black/70 text-white hover:text-[#C8AD77] border border-white/20 cursor-pointer shadow-md"
-              >
-                <X className="w-4 h-4 sm:w-5 sm:h-5" />
-              </button>
-
-              {/* Video Pane */}
-              <div className="relative flex-1 bg-black flex items-center justify-center h-full overflow-hidden">
-                <video
-                  src={fullscreenReel.videoUrl}
-                  poster={REEL_META_MAP[fullscreenReel.id]?.poster}
-                  autoPlay
-                  loop
-                  playsInline
-                  muted={isMuted}
-                  className="h-full w-full object-contain"
+        {/* ── 4. SPOTLIGHT PRODUCT DOCK (DIRECT ONE-CLICK BUY CTA) ── */}
+        <div className="w-full max-w-xl mx-auto z-20">
+          <div className="bg-card rounded-2xl p-3 sm:p-4 border border-[#E5DFD3] dark:border-[#2D615C] shadow-lg flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="relative w-12 h-12 rounded-xl bg-[#FAF8F5] dark:bg-[#103D3C] border border-[#C8AD77]/40 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+                <Image
+                  src={activeMeta.poster}
+                  alt={activeMeta.name}
+                  fill
+                  className="object-contain p-1"
+                  sizes="48px"
                 />
-                <button
-                  onClick={() => setIsMuted(!isMuted)}
-                  aria-label="Toggle Sound"
-                  className="absolute top-3 left-3 p-2.5 rounded-full bg-black/70 text-white hover:text-[#C8AD77] border border-[#C8AD77]/40 cursor-pointer shadow-md z-20"
-                >
-                  {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-[#C8AD77]" />}
-                </button>
               </div>
+              <div className="space-y-0.5 min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[8px] sm:text-[9px] uppercase font-bold px-1.5 py-0.5 rounded gold-badge">
+                    {activeMeta.badge}
+                  </span>
+                  <span className="text-[10px] sm:text-[11px] text-muted-foreground truncate">
+                    {activeMeta.house}
+                  </span>
+                </div>
+                <h4 className="font-display text-xs sm:text-sm font-bold text-foreground truncate">
+                  {activeMeta.name}
+                </h4>
+              </div>
+            </div>
 
-              {/* Details Pane */}
-              <div className="w-full md:w-80 lg:w-96 p-5 sm:p-7 flex flex-col justify-between border-t md:border-t-0 md:border-l border-white/10 bg-[#103D3C] text-[#F7F2E7] overflow-y-auto">
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3 pb-3 border-b border-[#38605A]">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#C8AD77] to-[#DFCDA4] text-[#103D3C] font-black flex items-center justify-center text-xs shadow-md">
-                      TM
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-sm text-[#F7F2E7] flex items-center gap-1">
-                        <span>{fullscreenReel.handle}</span>
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#C8AD77]" />
-                      </h4>
-                      <span className="text-[10px] text-[#CADBD5]">
-                        Verified Fragrance Reviewer
-                      </span>
-                    </div>
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              <span className="text-xs sm:text-sm font-black text-foreground">
+                {activeMeta.price}
+              </span>
+              <Link
+                href={activeMeta.link}
+                className="px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-[#DFCDA4] via-[#C8AD77] to-[#A88846] text-[#103D3C] text-[10px] sm:text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5 shadow-md cursor-pointer hover:scale-105 active:scale-95 transition-transform"
+              >
+                <ShoppingBag className="w-3.5 h-3.5 text-[#103D3C]" />
+                <span>Shop</span>
+              </Link>
+            </div>
+          </div>
+
+          <p className="text-center text-[11px] text-muted-foreground mt-2 font-medium">
+            Click any 3D review card or use arrows / swipe to glide through live wear-tests
+          </p>
+        </div>
+      </div>
+
+      {/* ── 5. FULLSCREEN THEATRE MODAL ── */}
+      {fullscreenReel && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/90 animate-in fade-in duration-200"
+          onClick={() => setFullscreenReel(null)}
+        >
+          <div
+            className="relative bg-[#0E3231] rounded-3xl overflow-hidden border border-[#C8AD77]/40 shadow-2xl max-w-4xl w-full flex flex-col md:flex-row h-[85vh] max-h-[740px]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setFullscreenReel(null)}
+              aria-label="Close Modal"
+              className="absolute top-3 right-3 z-40 p-2 rounded-full bg-black/70 text-white hover:text-[#C8AD77] border border-white/20 cursor-pointer shadow-md"
+            >
+              <X className="w-4 h-4 sm:w-5 sm:h-5" />
+            </button>
+
+            {/* Video Pane */}
+            <div className="relative flex-1 bg-black flex items-center justify-center h-full overflow-hidden">
+              <video
+                src={fullscreenReel.videoUrl}
+                poster={REEL_META_MAP[fullscreenReel.id]?.poster}
+                autoPlay
+                loop
+                playsInline
+                muted={isMuted}
+                className="h-full w-full object-contain"
+              />
+              <button
+                onClick={() => setIsMuted(!isMuted)}
+                aria-label="Toggle Sound"
+                className="absolute top-3 left-3 p-2.5 rounded-full bg-black/70 text-white hover:text-[#C8AD77] border border-[#C8AD77]/40 cursor-pointer shadow-md z-20"
+              >
+                {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-[#C8AD77]" />}
+              </button>
+            </div>
+
+            {/* Details Pane */}
+            <div className="w-full md:w-80 lg:w-96 p-5 sm:p-7 flex flex-col justify-between border-t md:border-t-0 md:border-l border-white/10 bg-[#103D3C] text-[#F7F2E7] overflow-y-auto">
+              <div className="space-y-4">
+                <div className="flex items-center gap-3 pb-3 border-b border-[#38605A]">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#C8AD77] to-[#DFCDA4] text-[#103D3C] font-black flex items-center justify-center text-xs shadow-md">
+                    TM
                   </div>
-
-                  <div className="space-y-1.5">
-                    <span className="text-[9px] uppercase font-bold tracking-widest text-[#C8AD77]">
-                      Scent Review &amp; Sillage Test
+                  <div>
+                    <h4 className="font-bold text-sm text-[#F7F2E7] flex items-center gap-1">
+                      <span>{fullscreenReel.handle}</span>
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#C8AD77]" />
+                    </h4>
+                    <span className="text-[10px] text-[#CADBD5]">
+                      Verified Fragrance Reviewer
                     </span>
-                    <p className="text-xs sm:text-sm text-[#F7F2E7] font-semibold leading-relaxed">
-                      {fullscreenReel.caption}
-                    </p>
-                    <p className="text-[11px] text-[#CADBD5] leading-relaxed pt-1">
-                      Tested in extreme Indian high heat (38°C+). Sillage checked after 12+ hours with zero skin irritation.
-                    </p>
-                  </div>
-
-                  <div className="p-3 rounded-xl bg-[#174947] border border-[#38605A] space-y-1.5 text-[11px]">
-                    <div className="flex justify-between text-[#CADBD5]">
-                      <span>Longevity:</span>
-                      <span className="font-bold text-[#C8AD77]">
-                        {REEL_META_MAP[fullscreenReel.id]?.longevity || '14+ Hours (Beast Mode)'}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-[#CADBD5]">
-                      <span>Authenticity:</span>
-                      <span className="font-bold text-emerald-400">
-                        100% Sealed Original
-                      </span>
-                    </div>
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-[#38605A] space-y-2">
-                  <Link
-                    href={REEL_META_MAP[fullscreenReel.id]?.link || '/shop'}
-                    onClick={() => setFullscreenReel(null)}
-                    className="w-full py-3 rounded-xl bg-gradient-to-r from-[#DFCDA4] via-[#C8AD77] to-[#A88846] text-[#103D3C] text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl cursor-pointer hover:scale-102 transition-transform"
-                  >
-                    <ShoppingBag className="w-3.5 h-3.5 text-[#103D3C]" />
-                    <span>Shop Featured Fragrance</span>
-                  </Link>
-                  <div className="flex items-center justify-between text-[10px] text-[#CADBD5] px-1">
-                    <span>{fullscreenReel.views} Total Views</span>
-                    <span className="text-[#C8AD77] font-bold">
-                      The Maverick Vault
+                <div className="space-y-1.5">
+                  <span className="text-[9px] uppercase font-bold tracking-widest text-[#C8AD77]">
+                    Scent Review &amp; Sillage Test
+                  </span>
+                  <p className="text-xs sm:text-sm text-[#F7F2E7] font-semibold leading-relaxed">
+                    {fullscreenReel.caption}
+                  </p>
+                  <p className="text-[11px] text-[#CADBD5] leading-relaxed pt-1">
+                    Tested in extreme Indian high heat (38°C+). Sillage checked after 12+ hours with zero skin irritation.
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[#174947] border border-[#38605A] space-y-1.5 text-[11px]">
+                  <div className="flex justify-between text-[#CADBD5]">
+                    <span>Longevity:</span>
+                    <span className="font-bold text-[#C8AD77]">
+                      {REEL_META_MAP[fullscreenReel.id]?.longevity || '14+ Hours (Beast Mode)'}
                     </span>
                   </div>
+                  <div className="flex justify-between text-[#CADBD5]">
+                    <span>Authenticity:</span>
+                    <span className="font-bold text-emerald-400">
+                      100% Sealed Original
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-[#38605A] space-y-2">
+                <Link
+                  href={REEL_META_MAP[fullscreenReel.id]?.link || '/shop'}
+                  onClick={() => setFullscreenReel(null)}
+                  className="w-full py-3 rounded-xl bg-gradient-to-r from-[#DFCDA4] via-[#C8AD77] to-[#A88846] text-[#103D3C] text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl cursor-pointer hover:scale-102 transition-transform"
+                >
+                  <ShoppingBag className="w-3.5 h-3.5 text-[#103D3C]" />
+                  <span>Shop Featured Fragrance</span>
+                </Link>
+                <div className="flex items-center justify-between text-[10px] text-[#CADBD5] px-1">
+                  <span>{fullscreenReel.views} Total Views</span>
+                  <span className="text-[#C8AD77] font-bold">
+                    The Maverick Vault
+                  </span>
                 </div>
               </div>
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Toast Notification */}
-        {isCopied && (
-          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#C8AD77] text-[#103D3C] font-bold text-xs px-4 py-2 rounded-full shadow-2xl">
-            Link copied to clipboard!
-          </div>
-        )}
-      </section>
-    )
-  }
+      {/* Toast Notification */}
+      {isCopied && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#C8AD77] text-[#103D3C] font-bold text-xs px-4 py-2 rounded-full shadow-2xl">
+          Link copied to clipboard!
+        </div>
+      )}
+    </section>
+  )
+}
