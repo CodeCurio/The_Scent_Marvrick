@@ -92,24 +92,24 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
       <div className="absolute inset-0" onClick={onClose} />
       
       {/* 2-Column Split Luxury Modal Window */}
-      <div className="relative z-10 max-w-2xl w-full rounded-3xl overflow-hidden border border-[#C5A059]/40 bg-card shadow-2xl grid grid-cols-1 md:grid-cols-12">
+      <div className="relative z-10 max-w-2xl w-full rounded-3xl overflow-hidden border border-[#C8AD77]/40 bg-card shadow-2xl grid grid-cols-1 md:grid-cols-12">
         {/* Close Button */}
         <button
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-4 right-4 z-20 p-1.5 rounded-full bg-foreground/[0.08] text-foreground hover:text-[#C5A059] hover:scale-105 transition-transform cursor-pointer border border-[#C5A059]/30"
+          className="absolute top-4 right-4 z-20 p-1.5 rounded-full bg-foreground/[0.08] text-foreground hover:text-[#C8AD77] hover:scale-105 transition-transform cursor-pointer border border-[#C8AD77]/30"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* 1. Left Column: Luxury Member Benefits & Scent Society Branding (5 Cols) */}
-        <div className="md:col-span-5 bg-gradient-to-b from-[#181820] via-[#141419] to-[#0F0F13] p-6 sm:p-7 border-b md:border-b-0 md:border-r border-white/10 flex flex-col justify-between relative overflow-hidden">
+        <div className="md:col-span-5 bg-gradient-to-b from-[#181820] via-[#174947] to-[#0F0F13] p-6 sm:p-7 border-b md:border-b-0 md:border-r border-white/10 flex flex-col justify-between relative overflow-hidden">
           {/* Subtle Ambient Glow */}
-          <div className="absolute -top-12 -left-12 w-48 h-48 rounded-full bg-[#C5A059]/10 blur-3xl pointer-events-none" />
+          <div className="absolute -top-12 -left-12 w-48 h-48 rounded-full bg-[#C8AD77]/10 blur-3xl pointer-events-none" />
 
           <div className="space-y-4 relative z-10">
             {/* Logo Badge */}
-            <div className="bg-[#FAF6ED] px-3 py-1 rounded-xl border border-[#C5A059]/40 shadow-md inline-flex items-center">
+            <div className="bg-[#F7F2E7] px-3 py-1 rounded-xl border border-[#C8AD77]/40 shadow-md inline-flex items-center">
               <img
                 src="/images/logo.png"
                 alt="The Scent Maverick"
@@ -119,7 +119,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
 
             <div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full gold-badge text-[9px] uppercase font-bold tracking-widest mb-1.5">
-                <Crown className="w-3 h-3 text-[#C5A059]" /> VIP Society
+                <Crown className="w-3 h-3 text-[#C8AD77]" /> VIP Society
               </div>
               <h3 className="font-display text-xl font-bold text-white leading-snug">
                 Collector Privileges
@@ -132,15 +132,15 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
             {/* Member Perks List */}
             <ul className="space-y-2.5 pt-2 text-[11px] text-white">
               <li className="flex items-start gap-2">
-                <Sparkles className="w-3.5 h-3.5 text-[#C5A059] shrink-0 mt-0.5" />
+                <Sparkles className="w-3.5 h-3.5 text-[#C8AD77] shrink-0 mt-0.5" />
                 <span>Private limited batch drop notices</span>
               </li>
               <li className="flex items-start gap-2">
-                <Truck className="w-3.5 h-3.5 text-[#C5A059] shrink-0 mt-0.5" />
+                <Truck className="w-3.5 h-3.5 text-[#C8AD77] shrink-0 mt-0.5" />
                 <span>Priority temperature air transit</span>
               </li>
               <li className="flex items-start gap-2">
-                <Compass className="w-3.5 h-3.5 text-[#C5A059] shrink-0 mt-0.5" />
+                <Compass className="w-3.5 h-3.5 text-[#C8AD77] shrink-0 mt-0.5" />
                 <span>1-on-1 WhatsApp olfactive advice</span>
               </li>
             </ul>
@@ -148,7 +148,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
 
           {/* Bottom Security Guarantee */}
           <div className="pt-4 mt-4 border-t border-white/10 flex items-center gap-2 text-[10px] text-[#A39C90] relative z-10">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#C5A059] shrink-0" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[#C8AD77] shrink-0" />
             <span>100% Sealed · 256-Bit SSL Encrypted</span>
           </div>
         </div>
@@ -172,11 +172,11 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
             <div
               className={`mb-3 p-2.5 rounded-xl text-xs flex items-center gap-2 ${
                 message.type === 'success'
-                  ? 'bg-[#C5A059]/15 border border-[#C5A059]/40 text-foreground'
+                  ? 'bg-[#C8AD77]/15 border border-[#C8AD77]/40 text-foreground'
                   : 'bg-red-500/10 border border-red-500/30 text-red-300'
               }`}
             >
-              {message.type === 'success' && <Check className="w-3.5 h-3.5 text-[#C5A059] shrink-0" />}
+              {message.type === 'success' && <Check className="w-3.5 h-3.5 text-[#C8AD77] shrink-0" />}
               <span className="text-[11px] leading-tight">{message.text}</span>
             </div>
           )}
@@ -185,7 +185,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           <button
             onClick={handleOAuthLogin}
             disabled={loading}
-            className="w-full py-2.5 px-3 rounded-xl bg-foreground/[0.04] hover:bg-foreground/[0.08] border border-foreground/10 hover:border-[#C5A059]/40 text-xs font-bold uppercase tracking-wider text-foreground flex items-center justify-center gap-2.5 transition-all cursor-pointer shadow-sm"
+            className="w-full py-2.5 px-3 rounded-xl bg-foreground/[0.04] hover:bg-foreground/[0.08] border border-foreground/10 hover:border-[#C8AD77]/40 text-xs font-bold uppercase tracking-wider text-foreground flex items-center justify-center gap-2.5 transition-all cursor-pointer shadow-sm"
           >
             <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
               <path
@@ -227,7 +227,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Email address"
                 required
-                className="w-full bg-secondary border border-[#C5A059]/25 focus:border-[#C5A059] rounded-xl py-2.5 pl-9 pr-3 text-xs text-foreground placeholder-[#7A7268] focus:outline-none transition-colors"
+                className="w-full bg-secondary border border-[#C8AD77]/25 focus:border-[#C8AD77] rounded-xl py-2.5 pl-9 pr-3 text-xs text-foreground placeholder-[#7A7268] focus:outline-none transition-colors"
               />
             </div>
 
@@ -239,7 +239,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password"
                 required
-                className="w-full bg-secondary border border-[#C5A059]/25 focus:border-[#C5A059] rounded-xl py-2.5 pl-9 pr-3 text-xs text-foreground placeholder-[#7A7268] focus:outline-none transition-colors"
+                className="w-full bg-secondary border border-[#C8AD77]/25 focus:border-[#C8AD77] rounded-xl py-2.5 pl-9 pr-3 text-xs text-foreground placeholder-[#7A7268] focus:outline-none transition-colors"
               />
             </div>
 
@@ -260,7 +260,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 <button
                   type="button"
                   onClick={() => setIsSignUp(false)}
-                  className="text-[#C5A059] font-bold hover:underline cursor-pointer"
+                  className="text-[#C8AD77] font-bold hover:underline cursor-pointer"
                 >
                   Sign In
                 </button>
@@ -271,7 +271,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 <button
                   type="button"
                   onClick={() => setIsSignUp(true)}
-                  className="text-[#C5A059] font-bold hover:underline cursor-pointer"
+                  className="text-[#C8AD77] font-bold hover:underline cursor-pointer"
                 >
                   Create Account
                 </button>

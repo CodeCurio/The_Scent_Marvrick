@@ -16,55 +16,78 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
+
+  /* Refined Deep Teal & Brass Luxury Palette */
+  --color-teal-bg: #0E3231;
+  --color-teal-card: #185553;
+  --color-teal-card-hover: #1D6360;
+  --color-teal-brand: #1D8280;
+  --color-teal-brand-hover: #249996;
+  --color-brass: #C8AD77;
+  --color-brass-light: #F0E2C8;
+  --color-brass-dark: #9A7F48;
+  --color-text-primary: #F7F2E7;
+  --color-text-secondary: #CAD8D5;
+  --color-teal-border: #2D615C;
 }
 
 @layer base {
   :root {
-    /* Color Palette extracted from The Scent Maverick Logo */
-    --maverick-gold: #C5A059;
-    --maverick-gold-light: #F5E8C7;
-    --maverick-gold-dark: #8F6A1E;
-    --maverick-onyx: #141312;
-    --maverick-card: #131317;
-    --maverick-card-subtle: #18181E;
-    --maverick-champagne: #FAF6ED;
-    --maverick-platinum: #B8B2A7;
-    --maverick-border: rgba(166, 126, 44, 0.25);
-    --maverick-border-glow: rgba(197, 160, 89, 0.45);
+    /* Luxury Warm Ivory & Cream Default Theme (Matching Client PDF Screenshots 1, 2, 3) */
+    --maverick-gold: #C8AD77;
+    --maverick-gold-light: #E4D5B7;
+    --maverick-gold-dark: #9A7F48;
+    --maverick-onyx: #103D3C;
+    --maverick-card: #FFFFFF;
+    --maverick-card-subtle: #F6F2E9;
+    --maverick-champagne: #FAF8F5;
+    --maverick-platinum: #5C6F6D;
+    --maverick-border: #E8E2D5;
+    --maverick-border-glow: rgba(200, 173, 119, 0.45);
 
-    /* Light Theme Tokens — Luxury Silk Alabaster & Royal Onyx */
-    --background: #F8F5EE;
-    --foreground: #141312;
+    --background: #FAF8F5;
+    --foreground: #102B2A;
     --card: #FFFFFF;
-    --card-foreground: #141312;
-    --primary: #A67E2C;
-    --primary-foreground: #FFFFFF;
-    --secondary: #EFE8DC;
-    --secondary-foreground: #141312;
-    --muted: #EAE3D5;
-    --muted-foreground: #5C5446;
-    --accent: #A67E2C;
-    --accent-foreground: #FFFFFF;
-    --border: rgba(166, 126, 44, 0.25);
-    --ring: #A67E2C;
+    --card-foreground: #102B2A;
+    --primary: #103D3C;
+    --primary-foreground: #F7F2E7;
+    --secondary: #F3EFE6;
+    --secondary-foreground: #102B2A;
+    --muted: #EFECE4;
+    --muted-foreground: #5C6F6D;
+    --accent: #C8AD77;
+    --accent-foreground: #103D3C;
+    --border: #E5DFD3;
+    --ring: #C8AD77;
   }
 
   .dark {
-    /* Dark Theme Tokens */
-    --background: #0B0B0D;
-    --foreground: #FAF6ED;
-    --card: #131317;
-    --card-foreground: #FAF6ED;
-    --primary: #C5A059;
-    --primary-foreground: #0B0B0D;
-    --secondary: #18181E;
-    --secondary-foreground: #FAF6ED;
-    --muted: #18181E;
-    --muted-foreground: #B8B2A7;
-    --accent: #C5A059;
-    --accent-foreground: #0B0B0D;
-    --border: rgba(197, 160, 89, 0.22);
-    --ring: #C5A059;
+    /* Refined Deep Teal & Brass Theme (Matching Client PDF Screenshot 4) */
+    --maverick-gold: #C8AD77;
+    --maverick-gold-light: #F0E2C8;
+    --maverick-gold-dark: #9A7F48;
+    --maverick-onyx: #0E3231;
+    --maverick-card: #185553;
+    --maverick-card-subtle: #1D8280;
+    --maverick-champagne: #F7F2E7;
+    --maverick-platinum: #CAD8D5;
+    --maverick-border: #2D615C;
+    --maverick-border-glow: rgba(200, 173, 119, 0.45);
+
+    --background: #0E3231;
+    --foreground: #F7F2E7;
+    --card: #185553;
+    --card-foreground: #F7F2E7;
+    --primary: #C8AD77;
+    --primary-foreground: #0E3231;
+    --secondary: #1D8280;
+    --secondary-foreground: #F7F2E7;
+    --muted: #144644;
+    --muted-foreground: #CAD8D5;
+    --accent: #C8AD77;
+    --accent-foreground: #0E3231;
+    --border: #2D615C;
+    --ring: #C8AD77;
   }
 }
 
@@ -114,56 +137,58 @@ body {
   font-family: var(--font-montserrat), 'Montserrat', sans-serif;
 }
 
-/* Signature Maverick Gold Gradients */
+/* Radiant Metallic Brass Gradients */
 .gold-text {
-  background: linear-gradient(120deg, #6E4F10 0%, #9E771D 35%, #7A5B18 70%, #543B08 100%);
+  background: linear-gradient(120deg, #FFFFFF 0%, #F0E2C8 28%, #C8AD77 65%, #9A7F48 100%);
   color: transparent;
   -webkit-background-clip: text;
   background-clip: text;
 }
 
 .dark .gold-text {
-  background: linear-gradient(120deg, #FAF6ED 0%, #E8CD96 35%, #C5A059 70%, #9E7B35 100%);
+  background: linear-gradient(120deg, #FFFFFF 0%, #F0E2C8 28%, #C8AD77 65%, #9A7F48 100%);
   color: transparent;
   -webkit-background-clip: text;
   background-clip: text;
 }
 
 .gold-badge {
-  background: linear-gradient(135deg, rgba(166, 126, 44, 0.14), rgba(166, 126, 44, 0.05));
-  border: 1px solid rgba(166, 126, 44, 0.45);
-  color: #6E4F10;
+  background: linear-gradient(135deg, rgba(200, 173, 119, 0.22), rgba(29, 130, 128, 0.2));
+  border: 1px solid rgba(200, 173, 119, 0.5);
+  color: #F0E2C8;
+  box-shadow: 0 2px 10px rgba(14, 50, 49, 0.4);
 }
 
 .dark .gold-badge {
-  background: linear-gradient(135deg, rgba(197, 160, 89, 0.18), rgba(197, 160, 89, 0.05));
-  border: 1px solid rgba(197, 160, 89, 0.45);
-  color: #F5E8C7;
+  background: linear-gradient(135deg, rgba(200, 173, 119, 0.22), rgba(29, 130, 128, 0.2));
+  border: 1px solid rgba(200, 173, 119, 0.5);
+  color: #F0E2C8;
+  box-shadow: 0 2px 10px rgba(14, 50, 49, 0.4);
 }
 
 .gold-button {
-  background: linear-gradient(135deg, #F5E8C7 0%, #C5A059 55%, #9E7B35 100%);
-  color: #0B0B0D !important;
+  background: linear-gradient(135deg, #F0E2C8 0%, #C8AD77 48%, #9A7F48 100%);
+  color: #0E3231 !important;
   font-family: var(--font-montserrat), 'Montserrat', sans-serif;
   font-weight: 800;
   letter-spacing: 0.08em;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 20px -2px rgba(197, 160, 89, 0.4);
+  box-shadow: 0 4px 20px -2px rgba(200, 173, 119, 0.45);
 }
 
 .gold-button:hover {
-  box-shadow: 0 6px 28px rgba(197, 160, 89, 0.6);
+  box-shadow: 0 6px 28px rgba(200, 173, 119, 0.65);
   transform: translateY(-2px);
-  filter: brightness(1.05);
+  filter: brightness(1.06);
 }
 
-/* Luxury Glassmorphism */
+/* Luxury Glassmorphism with Jewel Teal Depth */
 .glass {
-  background: color-mix(in srgb, var(--card) 88%, transparent);
+  background: rgba(24, 85, 83, 0.78);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid rgba(197, 160, 89, 0.25);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.08);
+  border: 1px solid #2D615C;
+  box-shadow: 0 10px 30px -10px rgba(7, 24, 23, 0.4);
 }
 
 @media (max-width: 768px) {
@@ -174,15 +199,16 @@ body {
 }
 
 .dark .glass {
-  background: color-mix(in srgb, var(--card) 82%, transparent);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  background: rgba(24, 85, 83, 0.78);
+  border: 1px solid #2D615C;
+  box-shadow: 0 10px 30px -10px rgba(7, 24, 23, 0.5);
 }
 
 .glass-subtle {
-  background: color-mix(in srgb, var(--secondary) 60%, transparent);
+  background: rgba(14, 50, 49, 0.85);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(197, 160, 89, 0.2);
+  border: 1px solid #2D615C;
 }
 
 @media (max-width: 768px) {
@@ -193,10 +219,11 @@ body {
 }
 
 .glass-nav {
-  background: color-mix(in srgb, var(--background) 94%, transparent);
+  background: rgba(14, 50, 49, 0.92);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(197, 160, 89, 0.25);
+  border-bottom: 1px solid rgba(200, 173, 119, 0.25);
+  box-shadow: 0 8px 32px rgba(7, 24, 23, 0.55);
 }
 
 @media (max-width: 768px) {
@@ -206,20 +233,20 @@ body {
   }
 }
 
-/* Custom Scrollbars in Maverick Gold */
+/* Custom Scrollbars in Brass */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--background);
+  background: #0E3231;
 }
 ::-webkit-scrollbar-thumb {
-  background: #C5A059;
+  background: #C8AD77;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #E8CD96;
+  background: #F0E2C8;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -257,4 +284,3 @@ body {
     animation: none !important;
   }
 }
-

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function ShopPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans-brand selection:bg-[#C5A059]/30 selection:text-foreground">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans-brand selection:bg-[#C8AD77]/30 selection:text-foreground">
       {/* Global Navigation Header + Auth Modal */}
       <ShopAuthWrapper />
 

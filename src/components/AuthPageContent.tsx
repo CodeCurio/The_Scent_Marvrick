@@ -173,7 +173,7 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
   return (
     <div
       ref={containerRef}
-      className="relative min-h-screen w-full bg-background text-foreground flex flex-col justify-between overflow-hidden select-none selection:bg-[#C5A059]/30 font-sans-brand"
+      className="relative min-h-screen w-full bg-background text-foreground flex flex-col justify-between overflow-hidden select-none selection:bg-[#C8AD77]/30 font-sans-brand"
     >
       {/* ════════════ PARALLAX ATMOSPHERIC LAYERS ════════════ */}
       
@@ -184,12 +184,12 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
           transform: `translate(${mousePos.normalizedX * 40}px, ${mousePos.normalizedY * 40}px)`,
           background: `radial-gradient(circle 600px at ${mousePos.x || 600}px ${
             mousePos.y || 400
-          }px, rgba(197, 160, 89, 0.35), transparent 70%)`,
+          }px, rgba(200, 173, 119, 0.35), transparent 70%)`,
         }}
       />
 
       {/* Layer 2: Subtle Luxury Grid Pattern */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(197,160,89,0.12)_1px,transparent_1px)] [background-size:32px_32px] opacity-40" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(200, 173, 119,0.12)_1px,transparent_1px)] [background-size:32px_32px] opacity-40" />
 
       {/* ════════════ TOP LUXURY HEADER ════════════ */}
       <header className="relative z-30 w-full max-w-[1500px] mx-auto px-4 sm:px-8 py-5 sm:py-6 flex items-center justify-between">
@@ -212,7 +212,7 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
           <ThemeToggle />
           <Link
             href="/"
-            className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground bg-foreground/[0.04] hover:bg-foreground/[0.08] border border-[#C5A059]/30 hover:border-[#C5A059] px-3.5 sm:px-4 py-2 rounded-full transition-all duration-300 shadow-sm"
+            className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground bg-foreground/[0.04] hover:bg-foreground/[0.08] border border-[#C8AD77]/30 hover:border-[#C8AD77] px-3.5 sm:px-4 py-2 rounded-full transition-all duration-300 shadow-sm"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Return to Vault</span>
@@ -226,11 +226,11 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           
           {/* ── LEFT COLUMN: 3D PARALLAX LUXURY SHOWCASE (5 Cols Desktop) ── */}
-          <div className="hidden lg:flex lg:col-span-5 flex-col justify-between h-[640px] p-8 rounded-3xl bg-gradient-to-b from-card via-card/90 to-secondary/80 border border-[#C5A059]/35 shadow-2xl relative overflow-hidden group">
+          <div className="hidden lg:flex lg:col-span-5 flex-col justify-between h-[640px] p-8 rounded-3xl bg-gradient-to-b from-card via-card/90 to-secondary/80 border border-[#C8AD77]/35 shadow-2xl relative overflow-hidden group">
             
             {/* Ambient Interior Glow */}
             <div
-              className="absolute top-1/4 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-[#C5A059]/15 blur-3xl pointer-events-none transition-transform duration-500"
+              className="absolute top-1/4 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-[#C8AD77]/15 blur-3xl pointer-events-none transition-transform duration-500"
               style={{
                 transform: `translate(${mousePos.normalizedX * -30}px, ${mousePos.normalizedY * -30}px)`,
               }}
@@ -239,7 +239,7 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
             {/* Top Badge & Society Title */}
             <div className="relative z-10 space-y-3">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full gold-badge text-[10px] uppercase font-extrabold tracking-widest shadow-sm">
-                <Crown className="w-3.5 h-3.5 text-[#C5A059]" />
+                <Crown className="w-3.5 h-3.5 text-[#C8AD77]" />
                 <span>The Scent Society</span>
               </div>
               <h2 className="font-display text-3xl font-extrabold text-foreground leading-tight">
@@ -277,45 +277,45 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
 
               {/* Parallax Floating Note Tag 1 */}
               <div
-                className="absolute -top-2 -left-2 px-3 py-1.5 rounded-2xl bg-card/90 backdrop-blur-md border border-[#C5A059]/40 shadow-xl text-[10px] font-bold text-foreground flex items-center gap-1.5 transition-transform duration-700"
+                className="absolute -top-2 -left-2 px-3 py-1.5 rounded-2xl bg-card/90 backdrop-blur-md border border-[#C8AD77]/40 shadow-xl text-[10px] font-bold text-foreground flex items-center gap-1.5 transition-transform duration-700"
                 style={{
                   transform: `translate(${mousePos.normalizedX * 35}px, ${
                     mousePos.normalizedY * 30
                   }px)`,
                 }}
               >
-                <Flame className="w-3.5 h-3.5 text-[#C5A059]" />
+                <Flame className="w-3.5 h-3.5 text-[#C8AD77]" />
                 <span>Aged Cambodian Oud</span>
               </div>
 
               {/* Parallax Floating Note Tag 2 */}
               <div
-                className="absolute bottom-6 -right-2 px-3 py-1.5 rounded-2xl bg-card/90 backdrop-blur-md border border-[#C5A059]/40 shadow-xl text-[10px] font-bold text-foreground flex items-center gap-1.5 transition-transform duration-700"
+                className="absolute bottom-6 -right-2 px-3 py-1.5 rounded-2xl bg-card/90 backdrop-blur-md border border-[#C8AD77]/40 shadow-xl text-[10px] font-bold text-foreground flex items-center gap-1.5 transition-transform duration-700"
                 style={{
                   transform: `translate(${mousePos.normalizedX * -40}px, ${
                     mousePos.normalizedY * -35
                   }px)`,
                 }}
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#C5A059]" />
+                <Sparkles className="w-3.5 h-3.5 text-[#C8AD77]" />
                 <span>Bourbon Vanilla</span>
               </div>
             </div>
 
             {/* Bottom 3 Society Privileges */}
-            <div className="relative z-10 pt-4 border-t border-[#C5A059]/20 grid grid-cols-3 gap-2 text-center">
+            <div className="relative z-10 pt-4 border-t border-[#C8AD77]/20 grid grid-cols-3 gap-2 text-center">
               <div className="p-2 rounded-xl bg-foreground/[0.02] border border-white/[0.04]">
-                <Award className="w-3.5 h-3.5 text-[#C5A059] mx-auto mb-1" />
+                <Award className="w-3.5 h-3.5 text-[#C8AD77] mx-auto mb-1" />
                 <span className="text-[9px] font-extrabold uppercase text-foreground block">100% Sealed</span>
                 <span className="text-[8px] text-muted-foreground">Original Bottles</span>
               </div>
               <div className="p-2 rounded-xl bg-foreground/[0.02] border border-white/[0.04]">
-                <Clock className="w-3.5 h-3.5 text-[#C5A059] mx-auto mb-1" />
+                <Clock className="w-3.5 h-3.5 text-[#C8AD77] mx-auto mb-1" />
                 <span className="text-[9px] font-extrabold uppercase text-foreground block">Early Drops</span>
                 <span className="text-[8px] text-muted-foreground">VIP Priority</span>
               </div>
               <div className="p-2 rounded-xl bg-foreground/[0.02] border border-white/[0.04]">
-                <Compass className="w-3.5 h-3.5 text-[#C5A059] mx-auto mb-1" />
+                <Compass className="w-3.5 h-3.5 text-[#C8AD77] mx-auto mb-1" />
                 <span className="text-[9px] font-extrabold uppercase text-foreground block">Olfactive Desk</span>
                 <span className="text-[8px] text-muted-foreground">1-on-1 Advice</span>
               </div>
@@ -325,7 +325,7 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
           {/* ── RIGHT COLUMN: GLASSMORPHIC AUTHENTICATION CONSOLE (7 Cols Desktop) ── */}
           <div className="lg:col-span-7 flex justify-center w-full">
             <div
-              className="w-full max-w-lg p-6 sm:p-10 rounded-3xl bg-card/95 backdrop-blur-xl border border-[#C5A059]/35 shadow-[0_20px_70px_rgba(0,0,0,0.4)] transition-all duration-300 relative overflow-hidden"
+              className="w-full max-w-lg p-6 sm:p-10 rounded-3xl bg-card/95 backdrop-blur-xl border border-[#C8AD77]/35 shadow-[0_20px_70px_rgba(0,0,0,0.4)] transition-all duration-300 relative overflow-hidden"
               style={{
                 transform: `perspective(1000px) rotateY(${mousePos.normalizedX * -2}deg) rotateX(${
                   mousePos.normalizedY * 2
@@ -333,10 +333,10 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
               }}
             >
               {/* Subtle top golden light strip */}
-              <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#C5A059] to-transparent" />
+              <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#C8AD77] to-transparent" />
 
               {/* Mode Switcher Tabs */}
-              <div className="flex p-1 rounded-2xl bg-secondary border border-[#C5A059]/25 mb-6">
+              <div className="flex p-1 rounded-2xl bg-secondary border border-[#C8AD77]/25 mb-6">
                 <button
                   type="button"
                   onClick={() => {
@@ -405,7 +405,7 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
                     type="button"
                     onClick={handleGoogleSignIn}
                     disabled={loading}
-                    className="w-full py-3 px-4 rounded-2xl bg-foreground/[0.04] hover:bg-foreground/[0.08] border border-foreground/15 hover:border-[#C5A059] text-xs font-bold uppercase tracking-wider text-foreground flex items-center justify-center gap-3 transition-all duration-300 cursor-pointer shadow-sm hover:scale-[1.01] active:scale-[0.99]"
+                    className="w-full py-3 px-4 rounded-2xl bg-foreground/[0.04] hover:bg-foreground/[0.08] border border-foreground/15 hover:border-[#C8AD77] text-xs font-bold uppercase tracking-wider text-foreground flex items-center justify-center gap-3 transition-all duration-300 cursor-pointer shadow-sm hover:scale-[1.01] active:scale-[0.99]"
                   >
                     <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                       <path
@@ -455,7 +455,7 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="e.g. Vikramaditya Rathore"
                         required
-                        className="w-full bg-secondary border border-[#C5A059]/25 focus:border-[#C5A059] rounded-2xl py-3 pl-10 pr-4 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-all shadow-inner"
+                        className="w-full bg-secondary border border-[#C8AD77]/25 focus:border-[#C8AD77] rounded-2xl py-3 pl-10 pr-4 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-all shadow-inner"
                       />
                     </div>
                   </div>
@@ -474,7 +474,7 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@example.com"
                       required
-                      className="w-full bg-secondary border border-[#C5A059]/25 focus:border-[#C5A059] rounded-2xl py-3 pl-10 pr-4 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-all shadow-inner"
+                      className="w-full bg-secondary border border-[#C8AD77]/25 focus:border-[#C8AD77] rounded-2xl py-3 pl-10 pr-4 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-all shadow-inner"
                     />
                   </div>
                 </div>
@@ -494,7 +494,7 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
                             setErrorMsg(null)
                             setSuccessMsg(null)
                           }}
-                          className="text-[10px] font-bold text-[#C5A059] hover:underline cursor-pointer"
+                          className="text-[10px] font-bold text-[#C8AD77] hover:underline cursor-pointer"
                         >
                           Forgot Password?
                         </button>
@@ -508,7 +508,7 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="••••••••"
                         required
-                        className="w-full bg-secondary border border-[#C5A059]/25 focus:border-[#C5A059] rounded-2xl py-3 pl-10 pr-11 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-all shadow-inner"
+                        className="w-full bg-secondary border border-[#C8AD77]/25 focus:border-[#C8AD77] rounded-2xl py-3 pl-10 pr-11 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-all shadow-inner"
                       />
                       <button
                         type="button"
@@ -530,7 +530,7 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full gold-button py-3.5 rounded-2xl text-xs font-black uppercase tracking-widest cursor-pointer shadow-lg shadow-[#C5A059]/20 flex items-center justify-center gap-2 mt-2"
+                  className="w-full gold-button py-3.5 rounded-2xl text-xs font-black uppercase tracking-widest cursor-pointer shadow-lg shadow-[#C8AD77]/20 flex items-center justify-center gap-2 mt-2"
                 >
                   {loading ? (
                     <span className="flex items-center gap-2">
@@ -560,7 +560,7 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
                       setErrorMsg(null)
                       setSuccessMsg(null)
                     }}
-                    className="text-xs text-[#C5A059] font-bold hover:underline cursor-pointer"
+                    className="text-xs text-[#C8AD77] font-bold hover:underline cursor-pointer"
                   >
                     ← Back to Sign In
                   </button>
@@ -569,7 +569,7 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
 
               {/* Security Footnote */}
               <div className="mt-6 pt-5 border-t border-foreground/10 flex items-center justify-center gap-2 text-[10px] text-muted-foreground">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#C5A059]" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#C8AD77]" />
                 <span>Protected by 256-Bit SSL · Official Supabase Authentication</span>
               </div>
             </div>
@@ -578,7 +578,7 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
       </main>
 
       {/* ════════════ LUXURY FOOTER STRIP ════════════ */}
-      <footer className="relative z-20 w-full py-4 text-center text-[11px] text-muted-foreground border-t border-[#C5A059]/20 bg-card/40 backdrop-blur-md">
+      <footer className="relative z-20 w-full py-4 text-center text-[11px] text-muted-foreground border-t border-[#C8AD77]/20 bg-card/40 backdrop-blur-md">
         <span>© {new Date().getFullYear()} The Scent Maverick. All Rights Reserved. 100% Sealed Original Perfumes.</span>
       </footer>
     </div>

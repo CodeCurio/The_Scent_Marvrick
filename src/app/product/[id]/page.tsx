@@ -76,24 +76,24 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   ).slice(0, 3)
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans-brand selection:bg-[#C5A059]/30 selection:text-foreground">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans-brand selection:bg-[#C8AD77]/30 selection:text-foreground">
       {/* Navigation */}
       <Navbar />
 
       {/* Main Container */}
       <main className="flex-1 max-w-[1500px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         {/* ════════════ BREADCRUMBS ════════════ */}
-        <nav className="flex items-center gap-2 text-xs text-muted-foreground pb-6 border-b border-[#C5A059]/15 mb-8 overflow-x-auto no-scrollbar whitespace-nowrap">
+        <nav className="flex items-center gap-2 text-xs text-muted-foreground pb-6 border-b border-[#C8AD77]/15 mb-8 overflow-x-auto no-scrollbar whitespace-nowrap">
           <Link href="/" className="hover:text-foreground transition-colors">
             Home
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-[#C5A059]/60 shrink-0" />
+          <ChevronRight className="w-3.5 h-3.5 text-[#C8AD77]/60 shrink-0" />
           <Link href="/shop" className="hover:text-foreground transition-colors">
             Vault Catalog
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-[#C5A059]/60 shrink-0" />
-          <span className="text-[#C5A059] font-medium">{product.house}</span>
-          <ChevronRight className="w-3.5 h-3.5 text-[#C5A059]/60 shrink-0" />
+          <ChevronRight className="w-3.5 h-3.5 text-[#C8AD77]/60 shrink-0" />
+          <span className="text-[#C8AD77] font-medium">{product.house}</span>
+          <ChevronRight className="w-3.5 h-3.5 text-[#C8AD77]/60 shrink-0" />
           <span className="text-foreground font-bold truncate">{product.name}</span>
         </nav>
 
@@ -101,14 +101,14 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* ── LEFT: LUXURY BOTTLE GALLERY (lg: 6 cols) ── */}
           <div className="lg:col-span-6 flex flex-col gap-5 sticky top-24">
-            <div className="relative aspect-[3/4] max-h-[600px] w-full rounded-3xl bg-card dark:bg-gradient-to-b dark:from-[#1C1C24] dark:via-[#141419] dark:to-[#0E0E12] border border-[#C5A059]/30 p-8 flex items-center justify-center shadow-xl dark:shadow-[0_25px_80px_rgba(0,0,0,0.9),0_0_40px_rgba(197,160,89,0.2)] overflow-hidden group">
+            <div className="relative aspect-[3/4] max-h-[600px] w-full rounded-3xl bg-card dark:bg-gradient-to-b dark:from-[#1C1C24] dark:via-[#174947] dark:to-[#0E0E12] border border-[#C8AD77]/30 p-8 flex items-center justify-center shadow-xl dark:shadow-[0_25px_80px_rgba(0,0,0,0.9),0_0_40px_rgba(200, 173, 119,0.2)] overflow-hidden group">
               {/* Ambient Glow */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] bg-[#C5A059]/[0.08] blur-[120px] rounded-full pointer-events-none" />
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] bg-[#C8AD77]/[0.08] blur-[120px] rounded-full pointer-events-none" />
 
               {/* Badges */}
               <div className="absolute top-5 left-5 z-20 flex flex-col gap-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full gold-badge text-[10px] uppercase font-black tracking-wider shadow-lg">
-                  <Sparkles className="w-3 h-3 text-[#C5A059]" />
+                  <Sparkles className="w-3 h-3 text-[#C8AD77]" />
                   <span>{product.badge}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-card/90 dark:bg-black/70 backdrop-blur-md text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shadow">
@@ -134,12 +134,12 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               </div>
 
               {/* Authentication Stamp */}
-              <div className="absolute bottom-5 inset-x-5 z-20 flex items-center justify-between text-xs bg-card/90 dark:bg-black/75 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-[#C5A059]/20 text-foreground">
+              <div className="absolute bottom-5 inset-x-5 z-20 flex items-center justify-between text-xs bg-card/90 dark:bg-black/75 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-[#C8AD77]/20 text-foreground">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#C5A059]" />
+                  <ShieldCheck className="w-4 h-4 text-[#C8AD77]" />
                   <span className="font-bold text-[11px]">Official Batch Verified</span>
                 </div>
-                <span className="text-[11px] text-[#C5A059] font-extrabold">{product.size}</span>
+                <span className="text-[11px] text-[#C8AD77] font-extrabold">{product.size}</span>
               </div>
             </div>
 
@@ -155,9 +155,9 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 return (
                   <div
                     key={i}
-                    className="p-3 rounded-2xl bg-secondary border border-[#C5A059]/20 space-y-1 shadow-sm"
+                    className="p-3 rounded-2xl bg-secondary border border-[#C8AD77]/20 space-y-1 shadow-sm"
                   >
-                    <Icon className="w-4 h-4 text-[#C5A059] mx-auto" />
+                    <Icon className="w-4 h-4 text-[#C8AD77] mx-auto" />
                     <p className="text-[11px] font-bold text-foreground leading-tight">{pill.label}</p>
                     <p className="text-[9px] text-muted-foreground">{pill.sub}</p>
                   </div>
@@ -201,10 +201,10 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
         {/* ════════════ COMPLEMENTARY VAULT PAIRINGS ════════════ */}
         {relatedProducts.length > 0 && (
-          <div className="mt-20 pt-12 border-t border-[#C5A059]/20 space-y-6">
+          <div className="mt-20 pt-12 border-t border-[#C8AD77]/20 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <div className="inline-flex items-center gap-1.5 text-[10px] uppercase font-extrabold tracking-[0.25em] text-[#C5A059]">
+                <div className="inline-flex items-center gap-1.5 text-[10px] uppercase font-extrabold tracking-[0.25em] text-[#C8AD77]">
                   <Flame className="w-3.5 h-3.5" />
                   <span>Curated Pairings</span>
                 </div>
@@ -214,7 +214,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               </div>
               <Link
                 href="/#catalog"
-                className="text-xs font-bold text-[#C5A059] hover:underline"
+                className="text-xs font-bold text-[#C8AD77] hover:underline"
               >
                 Browse All Masterpieces →
               </Link>
@@ -225,7 +225,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 <Link
                   key={rel.id}
                   href={`/product/${rel.id}`}
-                  className="p-5 rounded-3xl bg-secondary border border-[#C5A059]/20 hover:border-[#C5A059] transition-all hover:-translate-y-1.5 shadow-xl flex flex-col justify-between group"
+                  className="p-5 rounded-3xl bg-secondary border border-[#C8AD77]/20 hover:border-[#C8AD77] transition-all hover:-translate-y-1.5 shadow-xl flex flex-col justify-between group"
                 >
                   <div className="relative aspect-square w-full rounded-2xl bg-[#F5EEDB] p-4 flex items-center justify-center overflow-hidden mb-4 shadow-inner">
                     <Image
@@ -240,7 +240,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   </div>
 
                   <div className="space-y-1">
-                    <span className="text-[10px] uppercase font-bold text-[#C5A059] tracking-wider block">
+                    <span className="text-[10px] uppercase font-bold text-[#C8AD77] tracking-wider block">
                       {rel.house}
                     </span>
                     <h4 className="font-display text-base font-bold text-foreground group-hover:text-foreground transition-colors truncate">
@@ -250,7 +250,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                       <span className="text-sm font-extrabold text-foreground">
                         {formatINR(rel.price)}
                       </span>
-                      <span className="text-[10px] font-bold text-[#C5A059] uppercase tracking-wider">
+                      <span className="text-[10px] font-bold text-[#C8AD77] uppercase tracking-wider">
                         View Details →
                       </span>
                     </div>

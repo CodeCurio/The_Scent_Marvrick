@@ -23,10 +23,10 @@ export default function ScentPerformanceRadar({
   reviewsCount,
 }: ScentPerformanceRadarProps) {
   return (
-    <div className="rounded-3xl p-6 sm:p-8 bg-card border border-[#C5A059]/25 shadow-xl space-y-6">
-      <div className="flex items-center justify-between border-b border-[#C5A059]/20 pb-4">
+    <div className="rounded-3xl p-6 sm:p-8 bg-card border border-[#C8AD77]/25 shadow-xl space-y-6">
+      <div className="flex items-center justify-between border-b border-[#C8AD77]/20 pb-4">
         <div>
-          <div className="flex items-center gap-1.5 text-[10px] uppercase font-extrabold tracking-[0.25em] text-[#C5A059]">
+          <div className="flex items-center gap-1.5 text-[10px] uppercase font-extrabold tracking-[0.25em] text-[#C8AD77]">
             <Zap className="w-3.5 h-3.5" />
             <span>High-Heat &amp; Longevity Benchmark</span>
           </div>
@@ -34,8 +34,8 @@ export default function ScentPerformanceRadar({
             Performance &amp; Sillage Metrics
           </h3>
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-foreground font-bold bg-[#C5A059]/15 px-3 py-1 rounded-full border border-[#C5A059]/40">
-          <Star className="w-3.5 h-3.5 text-[#C5A059] fill-current" />
+        <div className="flex items-center gap-1.5 text-xs text-foreground font-bold bg-[#C8AD77]/15 px-3 py-1 rounded-full border border-[#C8AD77]/40">
+          <Star className="w-3.5 h-3.5 text-[#C8AD77] fill-current" />
           <span>{rating} / 5</span>
           <span className="text-muted-foreground font-normal">({reviewsCount})</span>
         </div>
@@ -44,9 +44,9 @@ export default function ScentPerformanceRadar({
       {/* Benchmark Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* 1. Longevity Gauge */}
-        <div className="p-4 rounded-2xl bg-secondary border border-[#C5A059]/20 space-y-2">
+        <div className="p-4 rounded-2xl bg-secondary border border-[#C8AD77]/20 space-y-2">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-[#C5A059] text-xs font-bold">
+            <div className="flex items-center gap-2 text-[#C8AD77] text-xs font-bold">
               <Clock className="w-4 h-4" />
               <span>Skin &amp; Fabric Longevity</span>
             </div>
@@ -56,31 +56,31 @@ export default function ScentPerformanceRadar({
           </div>
           <p className="text-sm font-extrabold text-foreground">{longevity}</p>
           <div className="w-full h-1.5 rounded-full bg-foreground/[0.08] overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-[#C5A059] to-emerald-400 w-[95%] rounded-full shadow-[0_0_8px_rgba(52,211,153,0.5)]" />
+            <div className="h-full bg-gradient-to-r from-[#C8AD77] to-emerald-400 w-[95%] rounded-full shadow-[0_0_8px_rgba(52,211,153,0.5)]" />
           </div>
         </div>
 
         {/* 2. Sillage & Projection Radius */}
-        <div className="p-4 rounded-2xl bg-secondary border border-[#C5A059]/20 space-y-2">
+        <div className="p-4 rounded-2xl bg-secondary border border-[#C8AD77]/20 space-y-2">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-[#C5A059] text-xs font-bold">
+            <div className="flex items-center gap-2 text-[#C8AD77] text-xs font-bold">
               <Wind className="w-4 h-4" />
               <span>Sillage &amp; Projection Trail</span>
             </div>
-            <span className="text-[10px] font-black text-foreground bg-[#C5A059]/20 px-2 py-0.5 rounded">
+            <span className="text-[10px] font-black text-foreground bg-[#C8AD77]/20 px-2 py-0.5 rounded">
               Heavy Trail
             </span>
           </div>
           <p className="text-sm font-extrabold text-foreground">{sillage}</p>
           <div className="w-full h-1.5 rounded-full bg-foreground/[0.08] overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-[#C5A059] to-[#F5E8C7] w-[90%] rounded-full shadow-[0_0_8px_rgba(197,160,89,0.5)]" />
+            <div className="h-full bg-gradient-to-r from-[#C8AD77] to-[#DFCDA4] w-[90%] rounded-full shadow-[0_0_8px_rgba(200, 173, 119,0.5)]" />
           </div>
         </div>
 
         {/* 3. Concentration & Oil Purity */}
-        <div className="p-4 rounded-2xl bg-secondary border border-[#C5A059]/20 space-y-2">
+        <div className="p-4 rounded-2xl bg-secondary border border-[#C8AD77]/20 space-y-2">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-[#C5A059] text-xs font-bold">
+            <div className="flex items-center gap-2 text-[#C8AD77] text-xs font-bold">
               <Flame className="w-4 h-4" />
               <span>Oil Concentration</span>
             </div>
@@ -93,13 +93,13 @@ export default function ScentPerformanceRadar({
         </div>
 
         {/* 4. Ideal Occasion */}
-        <div className="p-4 rounded-2xl bg-secondary border border-[#C5A059]/20 space-y-2">
+        <div className="p-4 rounded-2xl bg-secondary border border-[#C8AD77]/20 space-y-2">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-[#C5A059] text-xs font-bold">
+            <div className="flex items-center gap-2 text-[#C8AD77] text-xs font-bold">
               <ShieldCheck className="w-4 h-4" />
               <span>Ideal Occasion Match</span>
             </div>
-            <span className="text-[10px] font-black text-[#C5A059] bg-[#C5A059]/10 px-2 py-0.5 rounded border border-[#C5A059]/20">
+            <span className="text-[10px] font-black text-[#C8AD77] bg-[#C8AD77]/10 px-2 py-0.5 rounded border border-[#C8AD77]/20">
               Signature
             </span>
           </div>

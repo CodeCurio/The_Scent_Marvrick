@@ -2,6 +2,11 @@ import React from 'react'
 import HomeAuthWrapper from '@/components/HomeAuthWrapper'
 import HeroSection from '@/components/HeroSection'
 import TrustPillars from '@/components/TrustPillars'
+import ShopByAvatarCategory from '@/components/ShopByAvatarCategory'
+import FragranceForYourDay from '@/components/FragranceForYourDay'
+import ShopByLifeStage from '@/components/ShopByLifeStage'
+import BrandSpotlight from '@/components/BrandSpotlight'
+import ShopByOccasion from '@/components/ShopByOccasion'
 import ShopByCategory from '@/components/ShopByCategory'
 import ShopByNotes from '@/components/ShopByNotes'
 import ProductCatalog from '@/components/ProductCatalog'
@@ -18,24 +23,39 @@ export default function HomePage() {
       <HomeAuthWrapper />
 
       {/* Main Content Area */}
-      <main className="flex-1">
-        {/* Video Hero Section */}
+      <main className="flex-1 space-y-4 sm:space-y-8">
+        {/* Cinematic Launch Stage Video Hero */}
         <HeroSection />
 
-        {/* 4 Trust & Authenticity Pillars */}
+        {/* Value Propositions & Official Brand Distributors Banner (Client PDF Screenshot 1 & 2) */}
         <TrustPillars />
 
-        {/* Shop By Category & Mood Showcase */}
+        {/* Shop by Category Circular Avatars - No Attar, No Gifts (Client PDF Screenshot 1) */}
+        <ShopByAvatarCategory />
+
+        {/* A Fragrance for Your Kind of Day (Client PDF Screenshot 1) */}
+        <FragranceForYourDay />
+
+        {/* Shop by Life Stage: Teens, Young Professionals, Gen-Z, Newlyweds (Client PDF Screenshot 1) */}
+        <ShopByLifeStage />
+
+        {/* Browse Brands & Shop by Middle Eastern Brand (Client PDF Screenshot 1 & 2) */}
+        <BrandSpotlight />
+
+        {/* 03 — Shop By Occasion Showcase (Client PDF Screenshot 3) */}
+        <ShopByOccasion />
+
+        {/* 4 Classification Collections: Middle Eastern, French Niche, Designer, Beast Extraits */}
         <ShopByCategory />
 
         {/* Shop By Olfactory Notes Scrolling Showcase */}
         <ShopByNotes />
 
+        {/* Find Your Signature Scent (Client PDF Screenshot 2) */}
+        <SeasonPicker />
+
         {/* Featured Full-Size Catalog with Filters */}
         <ProductCatalog />
-
-        {/* Mood & Seasonal Scent Matcher */}
-        <SeasonPicker />
 
         {/* Community Video Reels */}
         <ScentReels />
@@ -44,10 +64,10 @@ export default function HomePage() {
         <EditorialJournal />
       </main>
 
-      {/* Global Footer */}
+      {/* Global Refined Deep Teal & Brass Footer (Client PDF Screenshot 4) */}
       <Footer />
 
-      {/* Slide-over Shopping Bag */}
+      {/* Slide-over Shopping Bag with Order Note Support (Client PDF Screenshot 2) */}
       <CartDrawer />
     </div>
   )

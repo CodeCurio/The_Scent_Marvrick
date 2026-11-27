@@ -13,7 +13,7 @@ export interface Product {
   name: string
   house: string
   subtitle: string
-  category: 'all' | 'middle-eastern' | 'french-niche'
+  category: 'all' | 'middle-eastern' | 'french-niche' | 'designer' | 'extraits'
   season: 'summer' | 'winter' | 'spring' | 'autumn'
   price: number
   originalPrice?: number
@@ -290,7 +290,7 @@ export const PRODUCTS: Product[] = [
     name: 'Stronger With You Intensely',
     house: 'Giorgio Armani',
     subtitle: 'Addictive Glazed Chestnut & Vanilla',
-    category: 'french-niche',
+    category: 'designer',
     season: 'winter',
     price: 9400,
     originalPrice: 10500,
@@ -316,7 +316,7 @@ export const PRODUCTS: Product[] = [
     name: 'Sauvage Eau de Toilette',
     house: 'Christian Dior',
     subtitle: 'The Iconic Radiant Fresh Signature',
-    category: 'french-niche',
+    category: 'designer',
     season: 'summer',
     price: 11500,
     originalPrice: 12800,
@@ -342,7 +342,7 @@ export const PRODUCTS: Product[] = [
     name: 'Invictus Parfum',
     house: 'Paco Rabanne',
     subtitle: 'Magnetic Aquatic Lavender & Woods',
-    category: 'french-niche',
+    category: 'designer',
     season: 'summer',
     price: 9800,
     originalPrice: 10900,

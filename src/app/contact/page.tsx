@@ -76,7 +76,7 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans-brand selection:bg-[#C5A059]/30 selection:text-foreground">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans-brand selection:bg-[#C8AD77]/30 selection:text-foreground">
       {/* Navigation */}
       <Navbar onOpenAuth={() => setIsAuthOpen(true)} />
 
@@ -84,11 +84,11 @@ export default function ContactPage() {
         {/* ── 1. CINEMATIC CONTACT HERO ── */}
         <section className="relative py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto text-center">
           {/* Ambient Gold Glow */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-[#C5A059]/10 blur-[130px] pointer-events-none" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-[#C8AD77]/10 blur-[130px] pointer-events-none" />
 
           <div className="relative z-10 max-w-3xl mx-auto space-y-4">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full gold-badge text-[11px] uppercase font-bold tracking-[0.3em]">
-              <Sparkles className="w-3.5 h-3.5 text-[#C5A059]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#C8AD77]" />
               <span>Direct Scent Concierge</span>
             </div>
 
@@ -112,14 +112,14 @@ export default function ContactPage() {
               {/* Direct Phone Concierge */}
               <a
                 href="tel:+918858984994"
-                className="group block p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-[#16151C] via-[#131217] to-[#0E0E12] border border-[#C5A059]/25 hover:border-[#C5A059] shadow-xl hover:shadow-[0_20px_45px_rgba(0,0,0,0.8),0_0_25px_rgba(197,160,89,0.15)] transition-all duration-300"
+                className="group block p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-[#16151C] via-[#131217] to-[#0E0E12] border border-[#C8AD77]/25 hover:border-[#C8AD77] shadow-xl hover:shadow-[0_20px_45px_rgba(0,0,0,0.8),0_0_25px_rgba(200, 173, 119,0.15)] transition-all duration-300"
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/15 border border-primary/35 flex items-center justify-center text-[#C5A059] group-hover:scale-110 group-hover:bg-[#C5A059] group-hover:text-[#0B0B0D] transition-all shrink-0">
+                  <div className="w-12 h-12 rounded-2xl bg-[#C8AD77]/15 border border-primary/35 flex items-center justify-center text-[#C8AD77] group-hover:scale-110 group-hover:bg-[#C8AD77] group-hover:text-[#103D3C] transition-all shrink-0">
                     <Phone className="w-5 h-5" />
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[10px] uppercase tracking-[0.25em] text-[#C5A059] font-extrabold block">
+                    <span className="text-[10px] uppercase tracking-[0.25em] text-[#C8AD77] font-extrabold block">
                       Direct Voice & WhatsApp Line
                     </span>
                     <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
@@ -135,14 +135,14 @@ export default function ContactPage() {
               {/* Email Support Tile */}
               <a
                 href="mailto:concierge@thescentmaverick.com"
-                className="group block p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-[#16151C] via-[#131217] to-[#0E0E12] border border-[#C5A059]/25 hover:border-[#C5A059] shadow-xl hover:shadow-[0_20px_45px_rgba(0,0,0,0.8),0_0_25px_rgba(197,160,89,0.15)] transition-all duration-300"
+                className="group block p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-[#16151C] via-[#131217] to-[#0E0E12] border border-[#C8AD77]/25 hover:border-[#C8AD77] shadow-xl hover:shadow-[0_20px_45px_rgba(0,0,0,0.8),0_0_25px_rgba(200, 173, 119,0.15)] transition-all duration-300"
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/15 border border-primary/35 flex items-center justify-center text-[#C5A059] group-hover:scale-110 group-hover:bg-[#C5A059] group-hover:text-[#0B0B0D] transition-all shrink-0">
+                  <div className="w-12 h-12 rounded-2xl bg-[#C8AD77]/15 border border-primary/35 flex items-center justify-center text-[#C8AD77] group-hover:scale-110 group-hover:bg-[#C8AD77] group-hover:text-[#103D3C] transition-all shrink-0">
                     <Mail className="w-5 h-5" />
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[10px] uppercase tracking-[0.25em] text-[#C5A059] font-extrabold block">
+                    <span className="text-[10px] uppercase tracking-[0.25em] text-[#C8AD77] font-extrabold block">
                       VIP Allocations & Support
                     </span>
                     <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
@@ -158,7 +158,7 @@ export default function ContactPage() {
               {/* Dispatch & Authenticity Assurance */}
               <div className="p-6 sm:p-7 rounded-3xl bg-[#111116] border border-white/[0.08] space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-foreground/[0.04] border border-[#C5A059]/30 flex items-center justify-center text-[#C5A059]">
+                  <div className="w-10 h-10 rounded-xl bg-foreground/[0.04] border border-[#C8AD77]/30 flex items-center justify-center text-[#C8AD77]">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
                   <div>
@@ -172,7 +172,7 @@ export default function ContactPage() {
                 </div>
 
                 <div className="flex items-center gap-3 pt-2 border-t border-white/[0.06]">
-                  <div className="w-10 h-10 rounded-xl bg-foreground/[0.04] border border-[#C5A059]/30 flex items-center justify-center text-[#C5A059]">
+                  <div className="w-10 h-10 rounded-xl bg-foreground/[0.04] border border-[#C8AD77]/30 flex items-center justify-center text-[#C8AD77]">
                     <Clock className="w-5 h-5" />
                   </div>
                   <div>
@@ -189,9 +189,9 @@ export default function ContactPage() {
             </div>
 
             {/* RIGHT 7 COLS: Interactive Consultation & Message Form */}
-            <div className="lg:col-span-7 bg-gradient-to-b from-[#15151B] to-[#101014] rounded-3xl p-6 sm:p-10 border border-[#C5A059]/30 shadow-2xl relative overflow-hidden">
+            <div className="lg:col-span-7 bg-gradient-to-b from-[#15151B] to-[#101014] rounded-3xl p-6 sm:p-10 border border-[#C8AD77]/30 shadow-2xl relative overflow-hidden">
               <div className="space-y-2 mb-8">
-                <span className="text-[10px] uppercase tracking-[0.25em] text-[#C5A059] font-extrabold block">
+                <span className="text-[10px] uppercase tracking-[0.25em] text-[#C8AD77] font-extrabold block">
                   Confidential Message
                 </span>
                 <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
@@ -203,15 +203,15 @@ export default function ContactPage() {
               </div>
 
               {submitted ? (
-                <div className="p-8 rounded-2xl bg-[#C5A059]/10 border border-[#C5A059]/40 text-center space-y-3 animate-in fade-in zoom-in duration-300">
-                  <div className="w-14 h-14 rounded-full bg-[#C5A059] text-[#0B0B0D] flex items-center justify-center mx-auto shadow-lg shadow-[#C5A059]/30">
+                <div className="p-8 rounded-2xl bg-[#C8AD77]/10 border border-[#C8AD77]/40 text-center space-y-3 animate-in fade-in zoom-in duration-300">
+                  <div className="w-14 h-14 rounded-full bg-[#C8AD77] text-[#103D3C] flex items-center justify-center mx-auto shadow-lg shadow-[#C8AD77]/30">
                     <Check className="w-7 h-7" />
                   </div>
                   <h3 className="font-display text-2xl font-bold text-foreground">
                     Inquiry Received
                   </h3>
                   <p className="text-xs sm:text-sm text-[#D4CBBF] max-w-md mx-auto leading-relaxed">
-                    Thank you, <span className="text-[#C5A059] font-bold">{formData.name}</span>. A luxury scent advisor will connect with you shortly.
+                    Thank you, <span className="text-[#C8AD77] font-bold">{formData.name}</span>. A luxury scent advisor will connect with you shortly.
                   </p>
                 </div>
               ) : (
@@ -219,7 +219,7 @@ export default function ContactPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     {/* Full Name */}
                     <div className="space-y-1.5">
-                      <label className="text-[11px] uppercase tracking-wider font-bold text-[#C5A059] block">
+                      <label className="text-[11px] uppercase tracking-wider font-bold text-[#C8AD77] block">
                         Your Full Name *
                       </label>
                       <input
@@ -228,13 +228,13 @@ export default function ContactPage() {
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         placeholder="e.g. Rahul Sharma"
-                        className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-3 text-xs text-foreground placeholder-[#7A746B] focus:outline-none transition-colors"
+                        className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C8AD77] rounded-xl px-4 py-3 text-xs text-foreground placeholder-[#7A746B] focus:outline-none transition-colors"
                       />
                     </div>
 
                     {/* Email */}
                     <div className="space-y-1.5">
-                      <label className="text-[11px] uppercase tracking-wider font-bold text-[#C5A059] block">
+                      <label className="text-[11px] uppercase tracking-wider font-bold text-[#C8AD77] block">
                         Email Address *
                       </label>
                       <input
@@ -243,7 +243,7 @@ export default function ContactPage() {
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         placeholder="rahul@example.com"
-                        className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-3 text-xs text-foreground placeholder-[#7A746B] focus:outline-none transition-colors"
+                        className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C8AD77] rounded-xl px-4 py-3 text-xs text-foreground placeholder-[#7A746B] focus:outline-none transition-colors"
                       />
                     </div>
                   </div>
@@ -251,7 +251,7 @@ export default function ContactPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     {/* Phone Number */}
                     <div className="space-y-1.5">
-                      <label className="text-[11px] uppercase tracking-wider font-bold text-[#C5A059] block">
+                      <label className="text-[11px] uppercase tracking-wider font-bold text-[#C8AD77] block">
                         Phone Number (WhatsApp) *
                       </label>
                       <input
@@ -260,19 +260,19 @@ export default function ContactPage() {
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         placeholder="+91 98765 43210"
-                        className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-3 text-xs text-foreground placeholder-[#7A746B] focus:outline-none transition-colors"
+                        className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C8AD77] rounded-xl px-4 py-3 text-xs text-foreground placeholder-[#7A746B] focus:outline-none transition-colors"
                       />
                     </div>
 
                     {/* Area of Interest */}
                     <div className="space-y-1.5">
-                      <label className="text-[11px] uppercase tracking-wider font-bold text-[#C5A059] block">
+                      <label className="text-[11px] uppercase tracking-wider font-bold text-[#C8AD77] block">
                         Inquiry Topic
                       </label>
                       <select
                         value={formData.interest}
                         onChange={(e) => setFormData({ ...formData, interest: e.target.value })}
-                        className="w-full bg-[#16161C] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-3 text-xs text-foreground focus:outline-none transition-colors"
+                        className="w-full bg-[#16161C] border border-white/[0.1] focus:border-[#C8AD77] rounded-xl px-4 py-3 text-xs text-foreground focus:outline-none transition-colors"
                       >
                         <option value="General Concierge Inquiry">General Concierge Inquiry</option>
                         <option value="Scent Recommendation / Note Advice">Scent Recommendation / Note Advice</option>
@@ -284,7 +284,7 @@ export default function ContactPage() {
 
                   {/* Message */}
                   <div className="space-y-1.5">
-                    <label className="text-[11px] uppercase tracking-wider font-bold text-[#C5A059] block">
+                    <label className="text-[11px] uppercase tracking-wider font-bold text-[#C8AD77] block">
                       Your Message or Fragrance Preferences *
                     </label>
                     <textarea
@@ -293,17 +293,17 @@ export default function ContactPage() {
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                       placeholder="Tell us what you're looking for, favorite notes (e.g. oud, vanilla, bergamot), or ask a question..."
-                      className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C5A059] rounded-xl px-4 py-3 text-xs text-foreground placeholder-[#7A746B] focus:outline-none transition-colors resize-none"
+                      className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C8AD77] rounded-xl px-4 py-3 text-xs text-foreground placeholder-[#7A746B] focus:outline-none transition-colors resize-none"
                     />
                   </div>
 
                   {/* Submit CTA */}
                   <button
                     type="submit"
-                    className="gold-button w-full py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-[#C5A059]/25 hover:scale-[1.01] transition-transform"
+                    className="gold-button w-full py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-[#C8AD77]/25 hover:scale-[1.01] transition-transform"
                   >
                     <span>Submit Inquiry to Concierge</span>
-                    <Send className="w-4 h-4 text-[#0B0B0D]" />
+                    <Send className="w-4 h-4 text-[#103D3C]" />
                   </button>
                 </form>
               )}

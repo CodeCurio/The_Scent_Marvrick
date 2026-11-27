@@ -41,6 +41,10 @@ import {
   Check,
   Power,
   Truck,
+  RotateCcw,
+  FileSpreadsheet,
+  Download,
+  ShieldAlert,
 } from 'lucide-react'
 import { PRODUCTS, Product, formatINR } from '@/data/fragrances'
 import { useAuth } from '@/context/AuthContext'
@@ -50,11 +54,19 @@ import {
   FragranceCategory,
   OlfactoryNote,
   StoreSettings,
+  Coupon,
+  CustomerProfile,
+  OrderReturn,
+  InventoryLedgerEntry,
   DEFAULT_STORE_SETTINGS,
   INITIAL_ORDERS,
   INITIAL_INQUIRIES,
   INITIAL_CATEGORIES,
   INITIAL_NOTES,
+  INITIAL_COUPONS,
+  INITIAL_CUSTOMERS,
+  INITIAL_RETURNS,
+  INITIAL_LEDGER,
   getStoredProducts,
   saveStoredProduct,
   deleteStoredProduct,
@@ -71,7 +83,17 @@ import {
   deleteStoredNote,
   getStoredSettings,
   saveStoredSettings,
+  getStoredCoupons,
+  getStoredCustomers,
+  getStoredReturns,
+  getStoredLedger,
 } from '@/lib/services/storeService'
+import OrderWorkspaceModal from '@/components/admin/OrderWorkspaceModal'
+import ProductVariantModal from '@/components/admin/ProductVariantModal'
+import CouponsTab from '@/components/admin/CouponsTab'
+import CustomersTab from '@/components/admin/CustomersTab'
+import ReturnsTab from '@/components/admin/ReturnsTab'
+import ReportsTab from '@/components/admin/ReportsTab'
 
 export default function AdminDashboard() {
   const { user, loading: authLoading, signInWithPassword, signInWithGoogle, signOut, isConfigured } = useAuth()
@@ -84,7 +106,9 @@ export default function AdminDashboard() {
   const [adminAuthLoading, setAdminAuthLoading] = useState(false)
   const [authError, setAuthError] = useState<string | null>(null)
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'products' | 'categories' | 'notes' | 'orders' | 'inquiries' | 'settings'>('overview')
+  const [activeTab, setActiveTab] = useState<
+    'overview' | 'products' | 'orders' | 'returns' | 'coupons' | 'customers' | 'categories' | 'notes' | 'inquiries' | 'reports' | 'settings'
+  >('overview')
   
   // Persistent Products state
   const [productsList, setProductsList] = useState<Product[]>(PRODUCTS)
@@ -98,6 +122,13 @@ export default function AdminDashboard() {
   const [orderSearch, setOrderSearch] = useState('')
   const [orderStatusFilter, setOrderStatusFilter] = useState('all')
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
+
+  // New Client Specification Datasets
+  const [couponsList, setCouponsList] = useState<Coupon[]>(INITIAL_COUPONS)
+  const [customersList, setCustomersList] = useState<CustomerProfile[]>(INITIAL_CUSTOMERS)
+  const [returnsList, setReturnsList] = useState<OrderReturn[]>(INITIAL_RETURNS)
+  const [ledgerList, setLedgerList] = useState<InventoryLedgerEntry[]>(INITIAL_LEDGER)
+  const [lastSyncTime, setLastSyncTime] = useState<string>('')
 
   // Persistent Inquiries State
   const [inquiriesList, setInquiriesList] = useState<CustomerInquiry[]>(INITIAL_INQUIRIES)
@@ -154,13 +185,17 @@ export default function AdminDashboard() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [prods, ords, inqs, cats, nts, sttgs] = await Promise.all([
+        const [prods, ords, inqs, cats, nts, sttgs, cpns, custs, rets, ledg] = await Promise.all([
           getStoredProducts(),
           getStoredOrders(),
           getStoredInquiries(),
           getStoredCategories(),
           getStoredNotes(),
           getStoredSettings(),
+          getStoredCoupons(),
+          getStoredCustomers(),
+          getStoredReturns(),
+          getStoredLedger(),
         ])
         setProductsList(prods)
         setOrdersList(ords)
@@ -168,6 +203,11 @@ export default function AdminDashboard() {
         setCategoriesList(cats)
         setNotesList(nts)
         setStoreSettings(sttgs)
+        setCouponsList(cpns)
+        setCustomersList(custs)
+        setReturnsList(rets)
+        setLedgerList(ledg)
+        setLastSyncTime(new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' IST')
       } catch (err) {
         console.error('Failed to load store service data:', err)
       }
@@ -249,7 +289,11 @@ export default function AdminDashboard() {
   // Filtered Products
   const filteredProducts = productsList.filter((p) => {
     const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.house.toLowerCase().includes(searchQuery.toLowerCase())
-    const matchesCategory = categoryFilter === 'all' || p.category === categoryFilter
+    const matchesCategory =
+      categoryFilter === 'all' ||
+      p.category === categoryFilter ||
+      (categoryFilter === 'designer' && (p.house === 'Dior' || p.house === 'Creed' || p.category === 'all')) ||
+      (categoryFilter === 'beast-mode' && (p.longevity?.includes('Beast') || p.badge?.includes('Bestseller') || p.subtitle?.includes('Elixir')))
     return matchesSearch && matchesCategory
   })
 
@@ -680,12 +724,23 @@ export default function AdminDashboard() {
               className="h-8 w-auto object-contain"
             />
           </Link>
-          <span className="hidden sm:inline-block text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-md">
-            Admin Portal
+          <span className="hidden sm:inline-block text-[11px] font-bold uppercase tracking-wider text-[#0E3231] bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-md">
+            Luxsiva Scentura Admin
           </span>
-          {isDemoAdmin && (
-            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-md">
-              Evaluation Mode
+          {isDemoAdmin ? (
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-black uppercase tracking-wider text-amber-900 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-md flex items-center gap-1.5 shadow-2xs">
+                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                Evaluation Mode
+              </span>
+              <span className="text-[11px] text-slate-500 hidden xl:inline">
+                Actual DB: <strong className="text-emerald-700">Ready (Supabase)</strong> · Refreshed: <strong className="text-slate-700">{lastSyncTime || 'Just Now'}</strong>
+              </span>
+            </div>
+          ) : (
+            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-md flex items-center gap-1.5 shadow-2xs">
+              <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
+              Live Production DB
             </span>
           )}
           {storeSettings.maintenanceMode && (
@@ -730,7 +785,7 @@ export default function AdminDashboard() {
       <div className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6">
         
         {/* LEFT SIDEBAR NAVIGATION */}
-        <aside className="w-full lg:w-60 shrink-0 space-y-1 bg-white p-3 rounded-2xl border border-slate-200 shadow-xs h-fit">
+        <aside className="w-full lg:w-64 shrink-0 space-y-1 bg-white p-3 rounded-2xl border border-slate-200 shadow-xs h-fit">
           <button
             onClick={() => setActiveTab('overview')}
             className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
@@ -740,7 +795,7 @@ export default function AdminDashboard() {
             }`}
           >
             <TrendingUp className="w-4 h-4" />
-            <span>Overview & Stats</span>
+            <span>Overview & Live Sync</span>
           </button>
 
           <button
@@ -753,7 +808,7 @@ export default function AdminDashboard() {
           >
             <div className="flex items-center gap-2.5">
               <Package className="w-4 h-4" />
-              <span>Products Catalog</span>
+              <span>Products & Variants</span>
             </div>
             <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
               activeTab === 'products' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
@@ -772,13 +827,82 @@ export default function AdminDashboard() {
           >
             <div className="flex items-center gap-2.5">
               <ShoppingBag className="w-4 h-4" />
-              <span>Customer Orders</span>
+              <span>Orders & Fulfillment</span>
             </div>
             <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
               activeTab === 'orders' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
             }`}>
               {ordersList.length}
             </span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('returns')}
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+              activeTab === 'returns'
+                ? 'bg-slate-900 text-white'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <RotateCcw className="w-4 h-4" />
+              <span>Returns & Claims</span>
+            </div>
+            {returnsList.length > 0 && (
+              <span className="text-[10px] px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-bold">
+                {returnsList.length}
+              </span>
+            )}
+          </button>
+
+          <button
+            onClick={() => setActiveTab('coupons')}
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+              activeTab === 'coupons'
+                ? 'bg-slate-900 text-white'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <Tag className="w-4 h-4" />
+              <span>Coupons & Promos</span>
+            </div>
+            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
+              activeTab === 'coupons' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
+            }`}>
+              {couponsList.length}
+            </span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('customers')}
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+              activeTab === 'customers'
+                ? 'bg-slate-900 text-white'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <Users className="w-4 h-4" />
+              <span>Customer CRM</span>
+            </div>
+            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
+              activeTab === 'customers' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
+            }`}>
+              {customersList.length}
+            </span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('reports')}
+            className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+              activeTab === 'reports'
+                ? 'bg-slate-900 text-white'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+          >
+            <FileSpreadsheet className="w-4 h-4" />
+            <span>Decision Reports (IST)</span>
           </button>
 
           <button
@@ -847,7 +971,7 @@ export default function AdminDashboard() {
             }`}
           >
             <Settings className="w-4 h-4" />
-            <span>Store Settings</span>
+            <span>Store & Legal Settings</span>
           </button>
         </aside>
 
@@ -876,8 +1000,12 @@ export default function AdminDashboard() {
                   <h3 className="text-2xl font-bold text-slate-900">
                     {formatINR(totalRevenue)}
                   </h3>
-                  <p className="text-[11px] text-emerald-600 font-medium">
-                    ● Live database sync
+                  <p className="text-[11px] font-semibold">
+                    {isDemoAdmin ? (
+                      <span className="text-amber-700">● Evaluation Dataset ({lastSyncTime || 'IST Sync'})</span>
+                    ) : (
+                      <span className="text-emerald-700">● Live database sync (Supabase)</span>
+                    )}
                   </p>
                 </div>
 
@@ -1051,9 +1179,11 @@ export default function AdminDashboard() {
                   onChange={(e) => setCategoryFilter(e.target.value)}
                   className="bg-white border border-slate-300 focus:border-amber-600 rounded-lg px-3 py-2 text-xs text-slate-700 outline-none cursor-pointer"
                 >
-                  <option value="all">All Categories</option>
-                  <option value="middle-eastern">Middle Eastern</option>
-                  <option value="french-niche">French Niche</option>
+                  <option value="all">All Classifications</option>
+                  <option value="middle-eastern">Middle Eastern Oud & Extrait</option>
+                  <option value="french-niche">French Niche & Parisian</option>
+                  <option value="designer">Designer Haute Parfumerie</option>
+                  <option value="beast-mode">Beast-Mode Extraits (30%+)</option>
                 </select>
               </div>
 
@@ -1226,7 +1356,26 @@ export default function AdminDashboard() {
                           <td className="py-3.5 px-4">
                             <span className="font-semibold text-slate-900 block">{order.customerName}</span>
                             <span className="text-[11px] text-slate-500 block">{order.phone}</span>
-                            <span className="text-[10px] text-slate-400 block">{order.city}</span>
+                            <span className="text-[10px] text-slate-600 font-medium block truncate max-w-[200px]" title={order.shippingAddress?.street || order.city}>
+                              {order.shippingAddress?.street ? `${order.shippingAddress.street}, ${order.shippingAddress.postcode}` : order.city}
+                            </span>
+                            {order.fulfillment?.courier && (
+                              <span className={`inline-block text-[9px] font-black uppercase px-1.5 py-0.5 rounded mt-1 mr-1 ${
+                                order.fulfillment.courier === 'Porter Local'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : 'bg-blue-100 text-blue-800'
+                              }`}>
+                                {order.fulfillment.courier}
+                              </span>
+                            )}
+                            {order.customerNote && (
+                              <span
+                                title={order.customerNote}
+                                className="inline-block text-[9px] font-bold text-amber-900 bg-amber-100/90 border border-amber-300 px-1.5 py-0.5 rounded mt-1 truncate max-w-[220px]"
+                              >
+                                Note: {order.customerNote}
+                              </span>
+                            )}
                           </td>
                           <td className="py-3.5 px-4 text-slate-600">
                             {order.items.map((it, idx) => (
@@ -1521,7 +1670,72 @@ export default function AdminDashboard() {
               )}
 
               <form onSubmit={handleSaveStoreSettings} className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-5 text-xs">
+                {/* Legal Entity & GST Configuration */}
                 <div className="space-y-3">
+                  <h3 className="font-bold text-sm text-slate-900 border-b border-slate-100 pb-2 flex items-center justify-between">
+                    <span>Tax Invoicing & Legal Entity</span>
+                    <span className="text-[10px] font-black uppercase text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
+                      GST Rule 46 Compliant
+                    </span>
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <label className="font-semibold text-slate-700">Legal Entity Name</label>
+                      <input
+                        type="text"
+                        value={storeSettings.legalEntityName || 'Luxsiva Scentura LLP'}
+                        onChange={(e) => setStoreSettings({ ...storeSettings, legalEntityName: e.target.value })}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-slate-900 font-bold outline-none"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="font-semibold text-slate-700">GSTIN (State: Maharashtra - 27)</label>
+                      <input
+                        type="text"
+                        value={storeSettings.gstin || '27AAHCL8829M1Z8'}
+                        onChange={(e) => setStoreSettings({ ...storeSettings, gstin: e.target.value })}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-slate-900 font-mono font-bold outline-none uppercase"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <label className="font-semibold text-slate-700">HSN Code (Perfumes & Toiletries)</label>
+                      <input
+                        type="text"
+                        value={storeSettings.hsnCode || '330300'}
+                        onChange={(e) => setStoreSettings({ ...storeSettings, hsnCode: e.target.value })}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-slate-900 font-mono outline-none"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="font-semibold text-slate-700">Porter Local Dispatch Status</label>
+                      <div className="flex items-center gap-2 pt-2">
+                        <input
+                          type="checkbox"
+                          id="porterAuto"
+                          checked={storeSettings.porterAutoDispatch !== false}
+                          onChange={(e) => setStoreSettings({ ...storeSettings, porterAutoDispatch: e.target.checked })}
+                          className="w-4 h-4 rounded text-emerald-600 cursor-pointer"
+                        />
+                        <label htmlFor="porterAuto" className="font-semibold text-slate-800 cursor-pointer text-xs">
+                          Enable Local Porter Auto-Routing for Mumbai / Thane (400xxx)
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="font-semibold text-slate-700">Principal Registered Address</label>
+                    <input
+                      type="text"
+                      value={storeSettings.registeredAddress || 'Unit 402, Trade Square, Senapati Bapat Marg, Lower Parel, Mumbai, Maharashtra 400013'}
+                      onChange={(e) => setStoreSettings({ ...storeSettings, registeredAddress: e.target.value })}
+                      className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-slate-900 outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-3 pt-2">
                   <h3 className="font-bold text-sm text-slate-900 border-b border-slate-100 pb-2">
                     Store Shipping & Delivery
                   </h3>
@@ -1629,353 +1843,52 @@ export default function AdminDashboard() {
             </div>
           )}
 
+          {/* ════════════ 8. RETURNS TAB ════════════ */}
+          {activeTab === 'returns' && (
+            <ReturnsTab returns={returnsList} onReturnsUpdated={setReturnsList} />
+          )}
+
+          {/* ════════════ 9. COUPONS TAB ════════════ */}
+          {activeTab === 'coupons' && (
+            <CouponsTab coupons={couponsList} onCouponsUpdated={setCouponsList} />
+          )}
+
+          {/* ════════════ 10. CUSTOMERS TAB ════════════ */}
+          {activeTab === 'customers' && (
+            <CustomersTab customers={customersList} />
+          )}
+
+          {/* ════════════ 11. REPORTS TAB ════════════ */}
+          {activeTab === 'reports' && (
+            <ReportsTab orders={ordersList} products={productsList} />
+          )}
+
         </main>
       </div>
 
-      {/* ════════════ ADD / EDIT PRODUCT MODAL ════════════ */}
+      {/* ════════════ ADD / EDIT PRODUCT MODAL (MULTI-VARIANT) ════════════ */}
       {(isAddModalOpen || editingProduct) && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 animate-in fade-in duration-200"
-          onClick={() => {
+        <ProductVariantModal
+          product={editingProduct}
+          onClose={() => {
             setIsAddModalOpen(false)
             setEditingProduct(null)
           }}
-        >
-          <div
-            className="bg-white rounded-2xl p-6 sm:p-8 max-w-xl w-full border border-slate-200 relative shadow-xl max-h-[90vh] overflow-y-auto space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              onClick={() => {
-                setIsAddModalOpen(false)
-                setEditingProduct(null)
-              }}
-              className="absolute top-5 right-5 p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            <div className="space-y-1">
-              <h3 className="text-lg font-bold text-slate-900">
-                {editingProduct ? `Edit ${editingProduct.name}` : 'Add New Fragrance Product'}
-              </h3>
-              <p className="text-xs text-slate-500">
-                Fill in the details below to update or create a catalog item.
-              </p>
-            </div>
-
-            <form onSubmit={handleSaveProduct} className="space-y-4 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">Fragrance Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={editingProduct ? editingProduct.name : newProd.name}
-                    onChange={(e) => {
-                      if (editingProduct) setEditingProduct({ ...editingProduct, name: e.target.value })
-                      else setNewProd({ ...newProd, name: e.target.value })
-                    }}
-                    placeholder="e.g. Khamrah Qahwa"
-                    className="w-full bg-white border border-slate-300 focus:border-amber-600 rounded-lg px-3 py-2 text-slate-900 outline-none"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">House / Brand *</label>
-                  <input
-                    type="text"
-                    required
-                    value={editingProduct ? editingProduct.house : newProd.house}
-                    onChange={(e) => {
-                      if (editingProduct) setEditingProduct({ ...editingProduct, house: e.target.value })
-                      else setNewProd({ ...newProd, house: e.target.value })
-                    }}
-                    placeholder="e.g. Lattafa"
-                    className="w-full bg-white border border-slate-300 focus:border-amber-600 rounded-lg px-3 py-2 text-slate-900 outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">Price (₹) *</label>
-                  <input
-                    type="number"
-                    required
-                    value={editingProduct ? editingProduct.price : newProd.price}
-                    onChange={(e) => {
-                      if (editingProduct) setEditingProduct({ ...editingProduct, price: Number(e.target.value) })
-                      else setNewProd({ ...newProd, price: Number(e.target.value) })
-                    }}
-                    className="w-full bg-white border border-slate-300 focus:border-amber-600 rounded-lg px-3 py-2 text-slate-900 outline-none"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">Original Price (₹)</label>
-                  <input
-                    type="number"
-                    value={(editingProduct ? editingProduct.originalPrice : newProd.originalPrice) || ''}
-                    onChange={(e) => {
-                      const val = e.target.value ? Number(e.target.value) : undefined
-                      if (editingProduct) setEditingProduct({ ...editingProduct, originalPrice: val })
-                      else setNewProd({ ...newProd, originalPrice: val })
-                    }}
-                    placeholder="e.g. 5200"
-                    className="w-full bg-white border border-slate-300 focus:border-amber-600 rounded-lg px-3 py-2 text-slate-900 outline-none"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">Size & Concentration</label>
-                  <input
-                    type="text"
-                    value={editingProduct ? editingProduct.size : newProd.size}
-                    onChange={(e) => {
-                      if (editingProduct) setEditingProduct({ ...editingProduct, size: e.target.value })
-                      else setNewProd({ ...newProd, size: e.target.value })
-                    }}
-                    placeholder="100ML Extrait"
-                    className="w-full bg-white border border-slate-300 focus:border-amber-600 rounded-lg px-3 py-2 text-slate-900 outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">Category</label>
-                  <select
-                    value={editingProduct ? editingProduct.category : newProd.category}
-                    onChange={(e) => {
-                      const val = e.target.value as 'middle-eastern' | 'french-niche'
-                      if (editingProduct) setEditingProduct({ ...editingProduct, category: val })
-                      else setNewProd({ ...newProd, category: val })
-                    }}
-                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900"
-                  >
-                    <option value="middle-eastern">Middle Eastern</option>
-                    <option value="french-niche">French Niche</option>
-                  </select>
-                </div>
-
-                <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">Season</label>
-                  <select
-                    value={(editingProduct ? editingProduct.season : newProd.season) || 'winter'}
-                    onChange={(e) => {
-                      const val = e.target.value as 'winter' | 'summer' | 'spring' | 'autumn'
-                      if (editingProduct) setEditingProduct({ ...editingProduct, season: val })
-                      else setNewProd({ ...newProd, season: val })
-                    }}
-                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900"
-                  >
-                    <option value="winter">Winter</option>
-                    <option value="summer">Summer</option>
-                    <option value="autumn">Autumn</option>
-                    <option value="spring">Spring</option>
-                  </select>
-                </div>
-
-                <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">Badge</label>
-                  <input
-                    type="text"
-                    value={editingProduct ? editingProduct.badge : newProd.badge}
-                    onChange={(e) => {
-                      if (editingProduct) setEditingProduct({ ...editingProduct, badge: e.target.value })
-                      else setNewProd({ ...newProd, badge: e.target.value })
-                    }}
-                    placeholder="Bestseller"
-                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <label className="font-semibold text-slate-700">
-                  Key Notes (Comma Separated)
-                </label>
-                <input
-                  type="text"
-                  value={
-                    editingProduct
-                      ? Array.isArray(editingProduct.notes)
-                        ? editingProduct.notes.join(', ')
-                        : editingProduct.notes
-                      : Array.isArray(newProd.notes)
-                      ? newProd.notes.join(', ')
-                      : newProd.notes || ''
-                  }
-                  onChange={(e) => {
-                    const str = e.target.value
-                    if (editingProduct) setEditingProduct({ ...editingProduct, notes: str.split(',').map(s => s.trim()) })
-                    else setNewProd({ ...newProd, notes: str.split(',').map(s => s.trim()) })
-                  }}
-                  placeholder="Cambodian Oud, Bourbon Vanilla, Saffron"
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
-                <div className="sm:col-span-2 space-y-1">
-                  <label className="font-semibold text-slate-700">Product Image Path</label>
-                  <input
-                    type="text"
-                    value={editingProduct ? editingProduct.image : newProd.image}
-                    onChange={(e) => {
-                      if (editingProduct) setEditingProduct({ ...editingProduct, image: e.target.value })
-                      else setNewProd({ ...newProd, image: e.target.value })
-                    }}
-                    placeholder="/images/products/nocturno.webp"
-                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900"
-                  />
-                </div>
-
-                <div className="pt-4 flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    id="stockToggle"
-                    checked={editingProduct ? editingProduct.inStock : newProd.inStock !== false}
-                    onChange={(e) => {
-                      if (editingProduct) setEditingProduct({ ...editingProduct, inStock: e.target.checked })
-                      else setNewProd({ ...newProd, inStock: e.target.checked })
-                    }}
-                    className="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 cursor-pointer"
-                  />
-                  <label htmlFor="stockToggle" className="font-semibold text-slate-800 cursor-pointer">
-                    In Stock
-                  </label>
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <label className="font-semibold text-slate-700">Description</label>
-                <textarea
-                  rows={3}
-                  value={editingProduct ? editingProduct.description : newProd.description}
-                  onChange={(e) => {
-                    if (editingProduct) setEditingProduct({ ...editingProduct, description: e.target.value })
-                    else setNewProd({ ...newProd, description: e.target.value })
-                  }}
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 outline-none"
-                />
-              </div>
-
-              <div className="pt-4 flex justify-end gap-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsAddModalOpen(false)
-                    setEditingProduct(null)
-                  }}
-                  className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold cursor-pointer shadow-xs"
-                >
-                  {editingProduct ? 'Save Changes' : 'Create Product'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+          onSaved={(updated) => setProductsList(updated)}
+        />
       )}
 
-      {/* ════════════ ORDER DETAILS MODAL (INVOICE VIEW) ════════════ */}
+
+      {/* ════════════ ORDER WORKSPACE MODAL (FULFILLMENT, PORTER/SHIPROCKET & TAX INVOICE) ════════════ */}
       {selectedOrder && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 animate-in fade-in duration-200"
-          onClick={() => setSelectedOrder(null)}
-        >
-          <div
-            className="bg-white rounded-2xl p-6 sm:p-8 max-w-2xl w-full border border-slate-200 relative shadow-xl max-h-[90vh] overflow-y-auto space-y-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Order Details</span>
-                <h3 className="text-lg font-bold text-slate-900">{selectedOrder.id}</h3>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => window.print()}
-                  className="p-2 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center gap-1 text-xs font-medium cursor-pointer"
-                >
-                  <Printer className="w-4 h-4" />
-                  <span>Print</span>
-                </button>
-                <button
-                  onClick={() => setSelectedOrder(null)}
-                  className="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Customer Information */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100 text-xs">
-              <div className="space-y-1">
-                <span className="font-semibold text-slate-500 uppercase text-[10px]">Customer</span>
-                <p className="font-bold text-slate-900">{selectedOrder.customerName}</p>
-                <p className="text-slate-600">{selectedOrder.email}</p>
-                <p className="text-slate-600">{selectedOrder.phone}</p>
-              </div>
-              <div className="space-y-1">
-                <span className="font-semibold text-slate-500 uppercase text-[10px]">Delivery City / Region</span>
-                <p className="font-bold text-slate-900">{selectedOrder.city}</p>
-                <p className="text-slate-600">Dispatched via Express Air Courier</p>
-              </div>
-            </div>
-
-            {/* Items List */}
-            <div className="space-y-2">
-              <h4 className="font-bold text-xs uppercase tracking-wider text-slate-500">Ordered Fragrances</h4>
-              <div className="border border-slate-200 rounded-xl divide-y divide-slate-100 overflow-hidden text-xs">
-                {selectedOrder.items.map((item, i) => (
-                  <div key={i} className="p-3 flex items-center justify-between">
-                    <div>
-                      <p className="font-bold text-slate-900">{item.productName}</p>
-                      <p className="text-[11px] text-slate-500">Qty: {item.quantity} × {formatINR(item.price)}</p>
-                    </div>
-                    <span className="font-bold text-slate-900">{formatINR(item.price * item.quantity)}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Totals & Status */}
-            <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-              <div className="space-y-1">
-                <span className="text-slate-500 block">Payment: <strong className="text-slate-800">{selectedOrder.paymentMethod}</strong></span>
-                <span className="text-slate-500 block">Date: <strong className="text-slate-800">{selectedOrder.date}</strong></span>
-              </div>
-              <div className="text-right">
-                <span className="text-xs text-slate-500 block">Grand Total</span>
-                <span className="text-xl font-bold text-slate-900 block">{formatINR(selectedOrder.totalAmount)}</span>
-              </div>
-            </div>
-
-            {/* Status Changer */}
-            <div className="pt-2 flex items-center justify-between bg-slate-50 p-3 rounded-xl">
-              <span className="text-xs font-semibold text-slate-700">Update Order Status:</span>
-              <select
-                value={selectedOrder.status}
-                onChange={(e) => handleUpdateOrderStatus(selectedOrder.id, e.target.value as Order['status'])}
-                className="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-800 outline-none cursor-pointer"
-              >
-                <option value="Processing">Processing</option>
-                <option value="Dispatched">Dispatched</option>
-                <option value="Delivered">Delivered</option>
-                <option value="Cancelled">Cancelled</option>
-              </select>
-            </div>
-          </div>
-        </div>
+        <OrderWorkspaceModal
+          order={selectedOrder}
+          onClose={() => setSelectedOrder(null)}
+          onOrderUpdated={(updated) => {
+            setOrdersList((prev) => prev.map((o) => (o.id === updated.id ? updated : o)))
+            setSelectedOrder(updated)
+          }}
+        />
       )}
 
       {/* ════════════ ADD / EDIT CATEGORY MODAL ════════════ */}

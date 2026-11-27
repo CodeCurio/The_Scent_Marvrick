@@ -62,8 +62,8 @@ export default function ShopPageContent() {
 
   // State
   const [searchQuery, setSearchQuery] = useState(urlQuery)
-  const [selectedCategory, setSelectedCategory] = useState<'all' | 'middle-eastern' | 'french-niche'>(
-    urlCategory === 'middle-eastern' || urlCategory === 'french-niche' ? urlCategory : 'all'
+  const [selectedCategory, setSelectedCategory] = useState<'all' | 'middle-eastern' | 'french-niche' | 'designer' | 'extraits'>(
+    (urlCategory === 'middle-eastern' || urlCategory === 'french-niche' || urlCategory === 'designer' || urlCategory === 'extraits') ? urlCategory : 'all'
   )
 
   useEffect(() => {
@@ -72,8 +72,9 @@ export default function ShopPageContent() {
     if (q !== null) {
       setSearchQuery(q)
     }
-    if (cat === 'middle-eastern' || cat === 'french-niche' || cat === 'all') {
-      setSelectedCategory(cat)
+    const validCats = ['middle-eastern', 'french-niche', 'designer', 'extraits', 'all']
+    if (cat && validCats.includes(cat)) {
+      setSelectedCategory(cat as any)
     }
   }, [searchParams])
   const [selectedHouses, setSelectedHouses] = useState<string[]>([])
@@ -135,8 +136,18 @@ export default function ShopPageContent() {
       }
 
       // Category
-      if (selectedCategory !== 'all' && product.category !== selectedCategory) {
-        return false
+      if (selectedCategory !== 'all') {
+        if (selectedCategory === 'extraits') {
+          const isExtrait =
+            product.category === 'extraits' ||
+            product.concentration?.toLowerCase().includes('extrait') ||
+            product.concentration?.toLowerCase().includes('elixir') ||
+            product.badge?.toLowerCase().includes('beast') ||
+            product.size?.toLowerCase().includes('extrait')
+          if (!isExtrait) return false
+        } else if (product.category !== selectedCategory) {
+          return false
+        }
       }
 
       // Houses
@@ -199,29 +210,38 @@ export default function ShopPageContent() {
 
   const getBadgeIcon = (badge: string) => {
     const lower = badge.toLowerCase()
-    if (lower.includes('royal') || lower.includes('grail')) return <Crown className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#C5A059]" />
-    if (lower.includes('beast') || lower.includes('victory')) return <Zap className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#C5A059]" />
-    return <Flame className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#C5A059]" />
+    if (lower.includes('royal') || lower.includes('grail')) return <Crown className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#C8AD77]" />
+    if (lower.includes('beast') || lower.includes('victory')) return <Zap className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#C8AD77]" />
+    return <Flame className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#C8AD77]" />
   }
 
   const middleEasternCount = PRODUCTS.filter((p) => p.category === 'middle-eastern').length
   const frenchNicheCount = PRODUCTS.filter((p) => p.category === 'french-niche').length
+  const designerCount = PRODUCTS.filter((p) => p.category === 'designer').length
+  const extraitsCount = PRODUCTS.filter(
+    (p) =>
+      p.category === 'extraits' ||
+      p.concentration?.toLowerCase().includes('extrait') ||
+      p.concentration?.toLowerCase().includes('elixir') ||
+      p.badge?.toLowerCase().includes('beast') ||
+      p.size?.toLowerCase().includes('extrait')
+  ).length
 
   return (
     <div className="w-full bg-background">
       {/* ── TOP STICKY TOOLBAR (Optimized for Mobile & Desktop) ── */}
-      <div className="sticky top-[68px] sm:top-[73px] z-30 px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 border-b border-[#C5A059]/20 bg-background/95 backdrop-blur-md shadow-sm space-y-2">
+      <div className="sticky top-[68px] sm:top-[73px] z-30 px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 border-b border-[#C8AD77]/20 bg-background/95 backdrop-blur-md shadow-sm space-y-2">
         <div className="flex items-center justify-between gap-2.5">
           {/* Mobile Filter Button & Quick Count */}
           <div className="flex items-center gap-2">
             <button
               onClick={() => setMobileFiltersOpen(true)}
-              className="lg:hidden px-3 py-1.5 rounded-xl bg-secondary border border-[#C5A059]/40 text-[11px] font-extrabold text-foreground flex items-center gap-1.5 hover:bg-[#C5A059] hover:text-[#0B0B0D] transition-all cursor-pointer shadow-sm shrink-0"
+              className="lg:hidden px-3 py-1.5 rounded-xl bg-secondary border border-[#C8AD77]/40 text-[11px] font-extrabold text-foreground flex items-center gap-1.5 hover:bg-[#C8AD77] hover:text-[#103D3C] transition-all cursor-pointer shadow-sm shrink-0"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#C5A059]" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#C8AD77]" />
               <span>Filters</span>
               {hasActiveFilters && (
-                <span className="w-1.5 h-1.5 rounded-full bg-[#C5A059]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#C8AD77]" />
               )}
             </button>
 
@@ -233,12 +253,12 @@ export default function ShopPageContent() {
           {/* Active Search Filter indicator (if searched from Navbar) + Sort */}
           <div className="flex items-center gap-2.5 justify-end">
             {searchQuery && (
-              <div className="flex items-center gap-1.5 bg-[#C5A059]/15 border border-[#C5A059]/40 px-2.5 py-1 rounded-xl text-[11px] text-foreground">
+              <div className="flex items-center gap-1.5 bg-[#C8AD77]/15 border border-[#C8AD77]/40 px-2.5 py-1 rounded-xl text-[11px] text-foreground">
                 <span className="text-muted-foreground">Query:</span>
-                <strong className="text-[#C5A059] truncate max-w-[100px] sm:max-w-[140px]">&ldquo;{searchQuery}&rdquo;</strong>
+                <strong className="text-[#C8AD77] truncate max-w-[100px] sm:max-w-[140px]">&ldquo;{searchQuery}&rdquo;</strong>
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="p-0.5 rounded-full hover:bg-[#C5A059] hover:text-[#0B0B0D] text-muted-foreground cursor-pointer transition-colors ml-0.5"
+                  className="p-0.5 rounded-full hover:bg-[#C8AD77] hover:text-[#103D3C] text-muted-foreground cursor-pointer transition-colors ml-0.5"
                   title="Clear search query"
                 >
                   <X className="w-3 h-3" />
@@ -246,8 +266,8 @@ export default function ShopPageContent() {
               </div>
             )}
 
-            <div className="flex items-center gap-1 bg-secondary border border-[#C5A059]/25 rounded-xl px-2.5 py-1 shrink-0">
-              <ArrowUpDown className="w-3 h-3 text-[#C5A059]" />
+            <div className="flex items-center gap-1 bg-secondary border border-[#C8AD77]/25 rounded-xl px-2.5 py-1 shrink-0">
+              <ArrowUpDown className="w-3 h-3 text-[#C8AD77]" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
@@ -295,11 +315,31 @@ export default function ShopPageContent() {
           >
             French Niche ({frenchNicheCount})
           </button>
+          <button
+            onClick={() => setSelectedCategory('designer')}
+            className={`px-3 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
+              selectedCategory === 'designer'
+                ? 'gold-button shadow'
+                : 'bg-foreground/[0.04] text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Designer ({designerCount})
+          </button>
+          <button
+            onClick={() => setSelectedCategory('extraits')}
+            className={`px-3 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
+              selectedCategory === 'extraits'
+                ? 'gold-button shadow'
+                : 'bg-foreground/[0.04] text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Beast Extraits ({extraitsCount})
+          </button>
 
           {hasActiveFilters && (
             <button
               onClick={clearAllFilters}
-              className="text-[10px] text-[#C5A059] font-bold underline whitespace-nowrap ml-auto cursor-pointer"
+              className="text-[10px] text-[#C8AD77] font-bold underline whitespace-nowrap ml-auto cursor-pointer"
             >
               Reset
             </button>
@@ -312,17 +352,17 @@ export default function ShopPageContent() {
         {/* ── DESKTOP FIXED LEFT SIDEBAR (STICKY WITH DATA-LENIS-PREVENT) ── */}
         <aside
           data-lenis-prevent
-          className="hidden lg:flex flex-col w-[270px] xl:w-[295px] shrink-0 sticky top-[148px] h-[calc(100vh-170px)] overflow-y-auto no-scrollbar rounded-3xl border border-[#C5A059]/25 bg-card p-5 space-y-5 shadow-lg select-none"
+          className="hidden lg:flex flex-col w-[270px] xl:w-[295px] shrink-0 sticky top-[148px] h-[calc(100vh-170px)] overflow-y-auto no-scrollbar rounded-3xl border border-[#C8AD77]/25 bg-card p-5 space-y-5 shadow-lg select-none"
         >
-          <div className="flex items-center justify-between pb-3 border-b border-[#C5A059]/15">
+          <div className="flex items-center justify-between pb-3 border-b border-[#C8AD77]/15">
             <div className="flex items-center gap-2">
-              <SlidersHorizontal className="w-4 h-4 text-[#C5A059]" />
+              <SlidersHorizontal className="w-4 h-4 text-[#C8AD77]" />
               <h3 className="font-display font-bold text-sm text-foreground">Filter Vault</h3>
             </div>
             {hasActiveFilters && (
               <button
                 onClick={clearAllFilters}
-                className="text-[10px] text-[#C5A059] hover:underline font-extrabold uppercase tracking-wider cursor-pointer"
+                className="text-[10px] text-[#C8AD77] hover:underline font-extrabold uppercase tracking-wider cursor-pointer"
               >
                 Clear All
               </button>
@@ -339,13 +379,15 @@ export default function ShopPageContent() {
                 { id: 'all', label: 'All Fragrances' },
                 { id: 'middle-eastern', label: 'Middle Eastern Oud' },
                 { id: 'french-niche', label: 'French Niche Icons' },
+                { id: 'designer', label: 'Designer Haute' },
+                { id: 'extraits', label: 'Beast-Mode Extraits' },
               ].map((cat) => (
                 <button
                   key={cat.id}
                   onClick={() => setSelectedCategory(cat.id as any)}
                   className={`w-full text-left px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer flex items-center justify-between text-xs ${
                     selectedCategory === cat.id
-                      ? 'bg-[#C5A059] text-[#0B0B0D] shadow'
+                      ? 'bg-[#C8AD77] text-[#103D3C] shadow'
                       : 'text-foreground/85 hover:bg-foreground/[0.04]'
                   }`}
                 >
@@ -357,12 +399,12 @@ export default function ShopPageContent() {
           </div>
 
           {/* 2. Max Price */}
-          <div className="space-y-2 pt-3 border-t border-[#C5A059]/15">
+          <div className="space-y-2 pt-3 border-t border-[#C8AD77]/15">
             <div className="flex items-center justify-between text-xs">
               <label className="text-[9px] uppercase tracking-wider font-black text-muted-foreground">
                 Max Price
               </label>
-              <span className="font-extrabold text-[#C5A059]">{formatINR(priceMax)}</span>
+              <span className="font-extrabold text-[#C8AD77]">{formatINR(priceMax)}</span>
             </div>
             <input
               type="range"
@@ -371,7 +413,7 @@ export default function ShopPageContent() {
               step={500}
               value={priceMax}
               onChange={(e) => setPriceMax(Number(e.target.value))}
-              className="w-full accent-[#C5A059] cursor-pointer h-1.5"
+              className="w-full accent-[#C8AD77] cursor-pointer h-1.5"
             />
             <div className="flex justify-between text-[9px] text-muted-foreground">
               <span>₹3,000</span>
@@ -380,7 +422,7 @@ export default function ShopPageContent() {
           </div>
 
           {/* 3. Maison / House */}
-          <div className="space-y-1.5 pt-3 border-t border-[#C5A059]/15">
+          <div className="space-y-1.5 pt-3 border-t border-[#C8AD77]/15">
             <label className="text-[9px] uppercase tracking-wider font-black text-muted-foreground block">
               Maison / House
             </label>
@@ -401,7 +443,7 @@ export default function ShopPageContent() {
                     <div
                       className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors shrink-0 ${
                         isSelected
-                          ? 'bg-[#C5A059] border-[#C5A059] text-[#0B0B0D]'
+                          ? 'bg-[#C8AD77] border-[#C8AD77] text-[#103D3C]'
                           : 'border-foreground/20'
                       }`}
                     >
@@ -415,7 +457,7 @@ export default function ShopPageContent() {
           </div>
 
           {/* 4. Notes */}
-          <div className="space-y-1.5 pt-3 border-t border-[#C5A059]/15">
+          <div className="space-y-1.5 pt-3 border-t border-[#C8AD77]/15">
             <label className="text-[9px] uppercase tracking-wider font-black text-muted-foreground block">
               Olfactory Notes
             </label>
@@ -428,8 +470,8 @@ export default function ShopPageContent() {
                     onClick={() => toggleNote(note)}
                     className={`text-[10px] px-2 py-0.5 rounded-md border font-semibold transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-[#C5A059] text-[#0B0B0D] border-[#C5A059] font-bold shadow'
-                        : 'bg-foreground/[0.03] text-foreground border-[#C5A059]/20 hover:border-[#C5A059]/40'
+                        ? 'bg-[#C8AD77] text-[#103D3C] border-[#C8AD77] font-bold shadow'
+                        : 'bg-foreground/[0.03] text-foreground border-[#C8AD77]/20 hover:border-[#C8AD77]/40'
                     }`}
                   >
                     {note}
@@ -440,7 +482,7 @@ export default function ShopPageContent() {
           </div>
 
           {/* 5. Season */}
-          <div className="space-y-1.5 pt-3 border-t border-[#C5A059]/15">
+          <div className="space-y-1.5 pt-3 border-t border-[#C8AD77]/15">
             <label className="text-[9px] uppercase tracking-wider font-black text-muted-foreground block">
               Season &amp; Climate
             </label>
@@ -461,7 +503,7 @@ export default function ShopPageContent() {
                     <div
                       className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors shrink-0 ${
                         isSelected
-                          ? 'bg-[#C5A059] border-[#C5A059] text-[#0B0B0D]'
+                          ? 'bg-[#C8AD77] border-[#C8AD77] text-[#103D3C]'
                           : 'border-foreground/20'
                       }`}
                     >
@@ -479,8 +521,8 @@ export default function ShopPageContent() {
         <section className="flex-1 min-w-0">
           {filteredProducts.length === 0 ? (
             /* Empty State */
-            <div className="p-10 text-center rounded-3xl bg-secondary border border-[#C5A059]/30 space-y-4 shadow-xl max-w-md mx-auto mt-8">
-              <Sparkles className="w-8 h-8 text-[#C5A059] mx-auto opacity-70" />
+            <div className="p-10 text-center rounded-3xl bg-secondary border border-[#C8AD77]/30 space-y-4 shadow-xl max-w-md mx-auto mt-8">
+              <Sparkles className="w-8 h-8 text-[#C8AD77] mx-auto opacity-70" />
               <h3 className="font-display text-lg font-bold text-foreground">
                 No Fragrances Match
               </h3>
@@ -491,7 +533,7 @@ export default function ShopPageContent() {
                 onClick={clearAllFilters}
                 className="gold-button px-4 py-2 rounded-full text-xs font-black uppercase tracking-wider cursor-pointer shadow inline-flex items-center gap-1.5"
               >
-                <RotateCcw className="w-3 h-3 text-[#0B0B0D]" />
+                <RotateCcw className="w-3 h-3 text-[#103D3C]" />
                 <span>Reset Filters</span>
               </button>
             </div>
@@ -510,7 +552,7 @@ export default function ShopPageContent() {
                   <Link
                     key={product.id}
                     href={`/product/${product.id}`}
-                    className="group relative bg-card dark:bg-gradient-to-b dark:from-[#16161D] dark:via-[#121217] dark:to-[#0E0E12] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 border border-[#C5A059]/20 hover:border-[#C5A059] hover:shadow-[0_15px_35px_rgba(166,126,44,0.12)] dark:hover:shadow-[0_20px_45px_rgba(0,0,0,0.85),0_0_30px_rgba(197,160,89,0.18)] transition-all duration-500 flex flex-col justify-between overflow-hidden shadow-sm"
+                    className="group relative bg-card dark:bg-gradient-to-b dark:from-[#16161D] dark:via-[#174947] dark:to-[#0E0E12] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 border border-[#C8AD77]/20 hover:border-[#C8AD77] hover:shadow-[0_15px_35px_rgba(166,126,44,0.12)] dark:hover:shadow-[0_20px_45px_rgba(0,0,0,0.85),0_0_30px_rgba(200, 173, 119,0.18)] transition-all duration-500 flex flex-col justify-between overflow-hidden shadow-sm"
                   >
                     <div>
                       {/* Top Badges & Rating */}
@@ -520,14 +562,14 @@ export default function ShopPageContent() {
                           <span className="truncate">{product.badge}</span>
                         </span>
 
-                        <div className="flex items-center gap-0.5 sm:gap-1 text-[9px] sm:text-[10px] text-foreground bg-foreground/[0.04] dark:bg-black/60 backdrop-blur-md px-1.5 py-0.5 rounded-full border border-[#C5A059]/20 shrink-0">
-                          <Star className="w-2.5 h-2.5 fill-[#C5A059] text-[#C5A059]" />
+                        <div className="flex items-center gap-0.5 sm:gap-1 text-[9px] sm:text-[10px] text-foreground bg-foreground/[0.04] dark:bg-black/60 backdrop-blur-md px-1.5 py-0.5 rounded-full border border-[#C8AD77]/20 shrink-0">
+                          <Star className="w-2.5 h-2.5 fill-[#C8AD77] text-[#C8AD77]" />
                           <span className="font-extrabold">{product.rating}</span>
                         </div>
                       </div>
 
                       {/* Bottle Showcase Podium */}
-                      <div className="my-2 sm:my-3 relative w-full h-32 sm:h-44 xl:h-48 rounded-xl sm:rounded-2xl bg-gradient-to-b from-[#FAF8F5] via-[#F3EDE3] to-[#E5DCD0] flex items-center justify-center p-2 overflow-hidden border border-[#C5A059]/30 shadow-inner group-hover:border-[#C5A059]/60 transition-all duration-500">
+                      <div className="my-2 sm:my-3 relative w-full h-32 sm:h-44 xl:h-48 rounded-xl sm:rounded-2xl bg-gradient-to-b from-[#FAF8F5] via-[#F3EDE3] to-[#E5DCD0] flex items-center justify-center p-2 overflow-hidden border border-[#C8AD77]/30 shadow-inner group-hover:border-[#C8AD77]/60 transition-all duration-500">
                         <Image
                           src={product.image}
                           alt={product.name}
@@ -542,7 +584,7 @@ export default function ShopPageContent() {
 
                       {/* House & Category Header */}
                       <div className="flex items-center justify-between gap-1 pt-0.5">
-                        <p className="text-[8px] sm:text-[9px] uppercase tracking-[0.18em] text-[#C5A059] font-extrabold truncate">
+                        <p className="text-[8px] sm:text-[9px] uppercase tracking-[0.18em] text-[#C8AD77] font-extrabold truncate">
                           {product.house}
                         </p>
                         <span className="text-[7px] sm:text-[8px] text-muted-foreground uppercase tracking-wider font-semibold truncate hidden xs:inline">
@@ -560,7 +602,7 @@ export default function ShopPageContent() {
                         {product.notes.slice(0, 2).map((note, nIdx) => (
                           <span
                             key={nIdx}
-                            className="text-[8px] sm:text-[9px] px-1.5 py-0.5 rounded bg-foreground/[0.04] border border-[#C5A059]/20 text-foreground dark:text-[#E8E2D5] font-medium truncate max-w-[110px]"
+                            className="text-[8px] sm:text-[9px] px-1.5 py-0.5 rounded bg-foreground/[0.04] border border-[#C8AD77]/20 text-foreground dark:text-[#E8E2D5] font-medium truncate max-w-[110px]"
                           >
                             {note}
                           </span>
@@ -569,14 +611,14 @@ export default function ShopPageContent() {
                     </div>
 
                     {/* Pricing & Add to Bag Footer */}
-                    <div className="pt-2 sm:pt-3 mt-2 sm:mt-3 border-t border-[#C5A059]/20 flex items-center justify-between gap-1.5">
+                    <div className="pt-2 sm:pt-3 mt-2 sm:mt-3 border-t border-[#C8AD77]/20 flex items-center justify-between gap-1.5">
                       <div className="min-w-0">
                         <div className="flex items-baseline gap-1">
                           <p className="font-display text-xs sm:text-base xl:text-lg font-extrabold text-foreground truncate">
                             {formatINR(product.price)}
                           </p>
                           {discountPercent > 0 && (
-                            <span className="text-[7px] sm:text-[8px] font-bold text-[#C5A059] bg-[#C5A059]/15 px-1 py-0.2 rounded shrink-0">
+                            <span className="text-[7px] sm:text-[8px] font-bold text-[#C8AD77] bg-[#C8AD77]/15 px-1 py-0.2 rounded shrink-0">
                               -{discountPercent}%
                             </span>
                           )}
@@ -604,7 +646,7 @@ export default function ShopPageContent() {
                           </>
                         ) : (
                           <>
-                            <ShoppingBag className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#0B0B0D]" />
+                            <ShoppingBag className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#103D3C]" />
                             <span>Add</span>
                           </>
                         )}
@@ -629,20 +671,20 @@ export default function ShopPageContent() {
       >
         <div
           data-lenis-prevent
-          className={`w-[85vw] max-w-sm h-full bg-card dark:bg-gradient-to-b dark:from-[#16161D] dark:via-[#121217] dark:to-[#0A0A0D] border-l border-[#C5A059]/40 p-5 flex flex-col justify-between overflow-y-auto shadow-2xl transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`w-[85vw] max-w-sm h-full bg-card dark:bg-gradient-to-b dark:from-[#16161D] dark:via-[#174947] dark:to-[#0A0A0D] border-l border-[#C8AD77]/40 p-5 flex flex-col justify-between overflow-y-auto shadow-2xl transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             mobileFiltersOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
           onClick={(e) => e.stopPropagation()}
         >
           <div className="space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-[#C5A059]/20">
+            <div className="flex items-center justify-between pb-3 border-b border-[#C8AD77]/20">
               <div className="flex items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4 text-[#C5A059]" />
+                <SlidersHorizontal className="w-4 h-4 text-[#C8AD77]" />
                 <h3 className="font-display font-bold text-base text-foreground">Vault Filters</h3>
               </div>
               <button
                 onClick={() => setMobileFiltersOpen(false)}
-                className="p-1.5 rounded-full bg-foreground/[0.06] text-foreground hover:text-[#C5A059] cursor-pointer"
+                className="p-1.5 rounded-full bg-foreground/[0.06] text-foreground hover:text-[#C8AD77] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -658,13 +700,15 @@ export default function ShopPageContent() {
                   { id: 'all', label: 'All Fragrances' },
                   { id: 'middle-eastern', label: 'Middle Eastern' },
                   { id: 'french-niche', label: 'French Niche' },
+                  { id: 'designer', label: 'Designer Haute' },
+                  { id: 'extraits', label: 'Beast-Mode Extraits' },
                 ].map((cat) => (
                   <button
                     key={cat.id}
                     onClick={() => setSelectedCategory(cat.id as any)}
                     className={`text-left px-3 py-1.5 rounded-xl font-bold transition-colors ${
                       selectedCategory === cat.id
-                        ? 'bg-[#C5A059] text-[#0B0B0D]'
+                        ? 'bg-[#C8AD77] text-[#103D3C]'
                         : 'text-foreground/85 bg-foreground/[0.03]'
                     }`}
                   >
@@ -675,10 +719,10 @@ export default function ShopPageContent() {
             </div>
 
             {/* Max Price */}
-            <div className="space-y-1.5 pt-3 border-t border-[#C5A059]/20">
+            <div className="space-y-1.5 pt-3 border-t border-[#C8AD77]/20">
               <div className="flex justify-between text-xs font-bold">
                 <span className="text-muted-foreground">Max Price:</span>
-                <span className="text-[#C5A059]">{formatINR(priceMax)}</span>
+                <span className="text-[#C8AD77]">{formatINR(priceMax)}</span>
               </div>
               <input
                 type="range"
@@ -687,12 +731,12 @@ export default function ShopPageContent() {
                 step={500}
                 value={priceMax}
                 onChange={(e) => setPriceMax(Number(e.target.value))}
-                className="w-full accent-[#C5A059] h-1.5"
+                className="w-full accent-[#C8AD77] h-1.5"
               />
             </div>
 
             {/* House */}
-            <div className="space-y-1.5 pt-3 border-t border-[#C5A059]/20">
+            <div className="space-y-1.5 pt-3 border-t border-[#C8AD77]/20">
               <label className="text-[9px] uppercase tracking-wider font-extrabold text-muted-foreground block">
                 Maison / House
               </label>
@@ -712,7 +756,7 @@ export default function ShopPageContent() {
                       />
                       <div
                         className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors ${
-                          isSelected ? 'bg-[#C5A059] border-[#C5A059] text-[#0B0B0D]' : 'border-foreground/20'
+                          isSelected ? 'bg-[#C8AD77] border-[#C8AD77] text-[#103D3C]' : 'border-foreground/20'
                         }`}
                       >
                         {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
@@ -726,7 +770,7 @@ export default function ShopPageContent() {
           </div>
 
           {/* Bottom Actions */}
-          <div className="pt-4 border-t border-[#C5A059]/20 flex gap-2">
+          <div className="pt-4 border-t border-[#C8AD77]/20 flex gap-2">
             <button
               onClick={clearAllFilters}
               className="flex-1 py-2.5 rounded-xl bg-foreground/[0.06] text-xs font-bold text-foreground cursor-pointer"

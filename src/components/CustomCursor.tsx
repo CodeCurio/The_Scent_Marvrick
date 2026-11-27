@@ -72,7 +72,7 @@ export default function CustomCursor() {
             style.borderColor = 'rgba(245, 232, 199, 0.85)'
             style.borderWidth = '1.5px'
             style.boxShadow =
-              'inset 0 0 20px rgba(197, 160, 89, 0.25), 0 0 35px rgba(197, 160, 89, 0.45)'
+              'inset 0 0 20px rgba(200, 173, 119, 0.25), 0 0 35px rgba(200, 173, 119, 0.45)'
             style.backdropFilter =
               'saturate(160%) contrast(110%) brightness(105%)'
             style.webkitBackdropFilter =
@@ -82,10 +82,10 @@ export default function CustomCursor() {
             // Interactive button hover circle
             style.width = '52px'
             style.height = '52px'
-            style.borderColor = 'rgba(197, 160, 89, 0.9)'
+            style.borderColor = 'rgba(200, 173, 119, 0.9)'
             style.borderWidth = '1.5px'
             style.boxShadow =
-              '0 0 22px rgba(197, 160, 89, 0.35)'
+              '0 0 22px rgba(200, 173, 119, 0.35)'
             style.backdropFilter = 'none'
             style.webkitBackdropFilter = 'none'
             if (dotRef.current) dotRef.current.style.opacity = '0.5'
@@ -93,10 +93,10 @@ export default function CustomCursor() {
             // Default resting circle
             style.width = '32px'
             style.height = '32px'
-            style.borderColor = 'rgba(197, 160, 89, 0.6)'
+            style.borderColor = 'rgba(200, 173, 119, 0.6)'
             style.borderWidth = '1px'
             style.boxShadow =
-              '0 0 15px rgba(197, 160, 89, 0.25)'
+              '0 0 15px rgba(200, 173, 119, 0.25)'
             style.backdropFilter = 'none'
             style.webkitBackdropFilter = 'none'
             if (dotRef.current) dotRef.current.style.opacity = '1'
@@ -146,15 +146,15 @@ export default function CustomCursor() {
       {/* 1. Precise Center Dot */}
       <div
         ref={dotRef}
-        className="absolute left-0 top-0 w-2 h-2 rounded-full bg-[#C5A059] shadow-[0_0_8px_#C5A059] pointer-events-none will-change-transform transition-opacity duration-200"
+        className="absolute left-0 top-0 w-2 h-2 rounded-full bg-[#C8AD77] shadow-[0_0_8px_#C8AD77] pointer-events-none will-change-transform transition-opacity duration-200"
       />
 
       {/* 2. Lerped Smooth Gold Ring / Saturation Lens */}
       <div
         ref={ringRef}
-        className="absolute left-0 top-0 w-8 h-8 rounded-full border border-[#C5A059]/60 pointer-events-none will-change-transform transition-[width,height,border-color,box-shadow] duration-300 ease-out"
+        className="absolute left-0 top-0 w-8 h-8 rounded-full border border-[#C8AD77]/60 pointer-events-none will-change-transform transition-[width,height,border-color,box-shadow] duration-300 ease-out"
         style={{
-          boxShadow: '0 0 15px rgba(197, 160, 89, 0.25)',
+          boxShadow: '0 0 15px rgba(200, 173, 119, 0.25)',
         }}
       />
     </div>

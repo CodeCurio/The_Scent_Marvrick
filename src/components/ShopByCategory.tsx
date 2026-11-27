@@ -46,7 +46,7 @@ const BASE_CATEGORIES: CategoryItem[] = [
     bgImage: '/images/middle-east-cat-img.jpg',
     primaryBottle: '/images/products/laathani.webp',
     secondaryBottle: '/images/products/nocturno.webp',
-    accentColor: '#C5A059',
+    accentColor: '#C8AD77',
   },
   {
     id: 'french-niche',
@@ -61,12 +61,12 @@ const BASE_CATEGORIES: CategoryItem[] = [
     bgImage: '/images/frence-niche-cat-img.jpg',
     primaryBottle: '/images/products/layton.webp',
     secondaryBottle: '/images/products/sauvage-elixir.webp',
-    accentColor: '#C5A059',
+    accentColor: '#C8AD77',
   },
   {
     id: 'beast-mode-extraits',
     categoryKey: 'extraits',
-    href: '/shop?q=elixir',
+    href: '/shop?category=extraits',
     title: 'Beast-Mode Extraits',
     shortTitle: 'Beast Extraits',
     badge: '30%+ Oil',
@@ -75,7 +75,22 @@ const BASE_CATEGORIES: CategoryItem[] = [
     notes: ['Pure Elixir', '24H Projection', 'Beast Mode'],
     bgImage: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?auto=format&fit=crop&w=800&q=85',
     primaryBottle: '/images/products/supremacy.webp',
-    accentColor: '#C5A059',
+    accentColor: '#C8AD77',
+  },
+  {
+    id: 'designer-haute',
+    categoryKey: 'designer',
+    href: '/shop?category=designer',
+    title: 'Designer Haute Parfumerie',
+    shortTitle: 'Designer Haute',
+    badge: 'Paris & Milan',
+    icon: Flame,
+    desc: 'Iconic crowd-pleasing masterpieces from Christian Dior, Giorgio Armani, and Paco Rabanne with legendary projection.',
+    notes: ['Ambroxan', 'Glazed Chestnut', 'Lavender'],
+    bgImage: 'https://images.unsplash.com/photo-1506368249639-73a05d6f6488?auto=format&fit=crop&w=800&q=85',
+    primaryBottle: '/images/products/stronger-with-you.webp',
+    secondaryBottle: '/images/products/sauvage-edt.webp',
+    accentColor: '#C8AD77',
   },
   {
     id: 'date-night-gourmand',
@@ -201,10 +216,10 @@ export default function ShopByCategory() {
   return (
     <section id="categories" className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-14 lg:py-22 scroll-mt-20">
       {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#C5A059]/15">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#C8AD77]/15">
         <div className="space-y-1.5 sm:space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full gold-badge text-[9px] sm:text-[10px] uppercase font-bold tracking-[0.25em]">
-            <Sparkles className="w-3 h-3 text-[#C5A059]" />
+            <Sparkles className="w-3 h-3 text-[#C8AD77]" />
             <span>Curated Houses</span>
           </div>
           <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight">
@@ -217,11 +232,11 @@ export default function ShopByCategory() {
 
         <Link
           href="/shop"
-          className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#C5A059] hover:text-foreground transition-colors py-1 group shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A059] rounded-lg"
+          className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#C8AD77] hover:text-foreground transition-colors py-1 group shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8AD77] rounded-lg"
           aria-label={`View all ${PRODUCTS.length} fragrance masterpieces in the vault`}
         >
           <span>View All {PRODUCTS.length} Masterpieces</span>
-          <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C5A059] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+          <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C8AD77] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
         </Link>
       </div>
 
@@ -230,7 +245,7 @@ export default function ShopByCategory() {
         {/* Category 1: Top Hero Banner with Bottle & Atmospheric Background */}
         <Link
           href={oudCat.href}
-          className="col-span-2 relative rounded-2xl p-4 border border-[#C5A059]/30 active:scale-[0.98] transition-all flex items-center justify-between overflow-hidden shadow-xl group h-[140px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A059]"
+          className="col-span-2 relative rounded-2xl p-4 border border-[#C8AD77]/30 active:scale-[0.98] transition-all flex items-center justify-between overflow-hidden shadow-xl group h-[140px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8AD77]"
           aria-label={`Explore ${oudCat.title} collection`}
         >
           {/* Atmospheric Background Photo */}
@@ -243,13 +258,13 @@ export default function ShopByCategory() {
             priority={false}
           />
           {/* Dark Glass Vignette */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/85 to-black/50" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0E3231] via-[#0E3231]/80 to-[#0E3231]/50" />
 
           {/* Left Text */}
           <div className="space-y-1 z-10 min-w-0 pr-3">
             <div className="flex items-center gap-1">
-              <Crown className="w-3 h-3 text-[#C5A059]" />
-              <span className="text-[9px] font-black uppercase tracking-wider text-[#C5A059]">
+              <Crown className="w-3 h-3 text-[#C8AD77]" />
+              <span className="text-[9px] font-black uppercase tracking-wider text-[#C8AD77]">
                 {oudCat.badge}
               </span>
             </div>
@@ -282,7 +297,7 @@ export default function ShopByCategory() {
             <Link
               key={cat.id}
               href={cat.href}
-              className="relative rounded-2xl p-3 border border-[#C5A059]/25 active:scale-[0.98] transition-all flex flex-col justify-between h-[135px] overflow-hidden shadow-lg group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A059]"
+              className="relative rounded-2xl p-3 border border-[#C8AD77]/25 active:scale-[0.98] transition-all flex flex-col justify-between h-[135px] overflow-hidden shadow-lg group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8AD77]"
               aria-label={`Explore ${cat.title} collection`}
             >
               {/* Background Photo */}
@@ -293,11 +308,11 @@ export default function ShopByCategory() {
                 className="object-cover transition-transform duration-700 group-hover:scale-110"
                 sizes="(max-width: 768px) 50vw, 250px"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/80 to-black/40" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0E3231] via-[#0E3231]/75 to-[#0E3231]/40" />
 
               {/* Top Row: Icon badge & Bottle */}
               <div className="relative z-10 flex items-start justify-between">
-                <div className="w-6 h-6 rounded-lg bg-black/70 backdrop-blur-md border border-[#C5A059]/30 flex items-center justify-center text-[#C5A059]">
+                <div className="w-6 h-6 rounded-lg bg-[#185553]/75 backdrop-blur-md border border-[#C8AD77]/30 flex items-center justify-center text-[#C8AD77]">
                   <Icon className="w-3 h-3" />
                 </div>
 
@@ -320,7 +335,7 @@ export default function ShopByCategory() {
                 <h4 className="font-display text-[11px] font-bold text-white leading-tight line-clamp-1">
                   {cat.shortTitle}
                 </h4>
-                <span className="text-[9px] text-[#C5A059] font-bold block truncate">
+                <span className="text-[9px] text-[#C8AD77] font-bold block truncate">
                   {cat.count}
                 </span>
               </div>
@@ -334,7 +349,7 @@ export default function ShopByCategory() {
         {/* HERO TILE 1: Middle Eastern Oud (7 cols) */}
         <Link
           href={oudCat.href}
-          className="lg:col-span-7 group relative rounded-3xl p-6 sm:p-8 border border-[#C5A059]/30 hover:border-[#C5A059] hover:shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_35px_rgba(197,160,89,0.22)] transition-all duration-500 flex flex-col justify-between overflow-hidden cursor-pointer min-h-[340px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A059]"
+          className="lg:col-span-7 group relative rounded-3xl p-6 sm:p-8 border border-[#C8AD77]/30 hover:border-[#C8AD77] hover:shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_35px_rgba(200, 173, 119,0.22)] transition-all duration-500 flex flex-col justify-between overflow-hidden cursor-pointer min-h-[340px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8AD77]"
           aria-label={`Explore ${oudCat.title} collection`}
         >
           {/* Background Atmospheric Photography */}
@@ -345,21 +360,21 @@ export default function ShopByCategory() {
             className="object-cover transition-transform duration-700 group-hover:scale-105"
             sizes="(max-width: 1200px) 60vw, 700px"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/90 to-black/40 group-hover:via-black/80 transition-colors" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0E3231] via-[#0E3231]/85 to-[#0E3231]/40 group-hover:via-[#0E3231]/75 transition-colors" />
 
           <div>
             <div className="flex items-center justify-between gap-3 relative z-10">
               <span className="gold-badge text-[10px] uppercase font-extrabold tracking-wider px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
-                <Crown className="w-3 h-3 text-[#C5A059]" />
+                <Crown className="w-3 h-3 text-[#C8AD77]" />
                 <span>{oudCat.badge}</span>
               </span>
-              <span className="text-[11px] font-bold text-white bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/10">
+              <span className="text-[11px] font-bold text-white bg-[#185553]/65 backdrop-blur-md px-3 py-1 rounded-full border border-white/10">
                 {oudCat.count}
               </span>
             </div>
 
             <div className="mt-5 max-w-md relative z-10">
-              <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-white group-hover:text-[#F5E8C7] transition-colors leading-tight">
+              <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-white group-hover:text-[#DFCDA4] transition-colors leading-tight">
                 {oudCat.title}
               </h3>
               <p className="text-xs sm:text-sm text-[#D4CBBF] mt-2 leading-relaxed font-normal">
@@ -374,7 +389,7 @@ export default function ShopByCategory() {
               {oudCat.notes.map((note, i) => (
                 <span
                   key={i}
-                  className="text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-md bg-white/10 border border-[#C5A059]/30 text-[#FAF6ED] font-medium backdrop-blur-sm"
+                  className="text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-md bg-white/10 border border-[#C8AD77]/30 text-[#F7F2E7] font-medium backdrop-blur-sm"
                 >
                   {note}
                 </span>
@@ -412,7 +427,7 @@ export default function ShopByCategory() {
         {/* HERO TILE 2: French Niche (5 cols) */}
         <Link
           href={frenchCat.href}
-          className="lg:col-span-5 group relative rounded-3xl p-6 sm:p-8 border border-[#C5A059]/30 hover:border-[#C5A059] hover:shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_35px_rgba(197,160,89,0.22)] transition-all duration-500 flex flex-col justify-between overflow-hidden cursor-pointer min-h-[340px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A059]"
+          className="lg:col-span-5 group relative rounded-3xl p-6 sm:p-8 border border-[#C8AD77]/30 hover:border-[#C8AD77] hover:shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_35px_rgba(200, 173, 119,0.22)] transition-all duration-500 flex flex-col justify-between overflow-hidden cursor-pointer min-h-[340px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8AD77]"
           aria-label={`Explore ${frenchCat.title} collection`}
         >
           {/* Background Atmospheric Photography */}
@@ -423,21 +438,21 @@ export default function ShopByCategory() {
             className="object-cover transition-transform duration-700 group-hover:scale-105"
             sizes="(max-width: 1200px) 40vw, 500px"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/90 to-black/40 group-hover:via-black/80 transition-colors" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0E3231] via-[#0E3231]/85 to-[#0E3231]/40 group-hover:via-[#0E3231]/75 transition-colors" />
 
           <div>
             <div className="flex items-center justify-between gap-3 relative z-10">
               <span className="gold-badge text-[10px] uppercase font-extrabold tracking-wider px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
-                <Sparkles className="w-3 h-3 text-[#C5A059]" />
+                <Sparkles className="w-3 h-3 text-[#C8AD77]" />
                 <span>{frenchCat.badge}</span>
               </span>
-              <span className="text-[11px] font-bold text-white bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/10">
+              <span className="text-[11px] font-bold text-white bg-[#185553]/65 backdrop-blur-md px-3 py-1 rounded-full border border-white/10">
                 {frenchCat.count}
               </span>
             </div>
 
             <div className="mt-5 max-w-sm relative z-10">
-              <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-white group-hover:text-[#F5E8C7] transition-colors leading-tight">
+              <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-white group-hover:text-[#DFCDA4] transition-colors leading-tight">
                 {frenchCat.title}
               </h3>
               <p className="text-xs sm:text-sm text-[#D4CBBF] mt-2 leading-relaxed font-normal">
@@ -451,7 +466,7 @@ export default function ShopByCategory() {
               {frenchCat.notes.map((note, i) => (
                 <span
                   key={i}
-                  className="text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-md bg-white/10 border border-[#C5A059]/30 text-[#FAF6ED] font-medium backdrop-blur-sm"
+                  className="text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-md bg-white/10 border border-[#C8AD77]/30 text-[#F7F2E7] font-medium backdrop-blur-sm"
                 >
                   {note}
                 </span>
@@ -492,7 +507,7 @@ export default function ShopByCategory() {
             <Link
               key={cat.id}
               href={cat.href}
-              className="lg:col-span-4 group relative rounded-3xl p-6 border border-[#C5A059]/20 hover:border-[#C5A059]/70 hover:shadow-[0_20px_45px_rgba(0,0,0,0.8),0_0_25px_rgba(197,160,89,0.15)] transition-all duration-500 flex flex-col justify-between overflow-hidden cursor-pointer min-h-[260px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A059]"
+              className="lg:col-span-4 group relative rounded-3xl p-6 border border-[#C8AD77]/20 hover:border-[#C8AD77]/70 hover:shadow-[0_20px_45px_rgba(0,0,0,0.8),0_0_25px_rgba(200, 173, 119,0.15)] transition-all duration-500 flex flex-col justify-between overflow-hidden cursor-pointer min-h-[260px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8AD77]"
               aria-label={`Explore ${cat.title} collection`}
             >
               {/* Background Photo */}
@@ -503,18 +518,18 @@ export default function ShopByCategory() {
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
                 sizes="(max-width: 1200px) 33vw, 400px"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/85 to-black/40 group-hover:via-black/75 transition-colors" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0E3231] via-[#0E3231]/80 to-[#0E3231]/40 group-hover:via-[#0E3231]/80/75 transition-colors" />
 
               <div>
                 <div className="flex items-center justify-between gap-2 z-10 relative">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider gold-badge px-3 py-1 rounded-full flex items-center gap-1.5">
-                    <Icon className="w-3 h-3 text-[#C5A059]" />
+                    <Icon className="w-3 h-3 text-[#C8AD77]" />
                     <span>{cat.badge}</span>
                   </span>
                   <span className="text-[10px] font-bold text-[#D4CBBF]">{cat.count}</span>
                 </div>
 
-                <h3 className="font-display text-xl font-bold text-white group-hover:text-[#F5E8C7] transition-colors leading-snug mt-4 z-10 relative">
+                <h3 className="font-display text-xl font-bold text-white group-hover:text-[#DFCDA4] transition-colors leading-snug mt-4 z-10 relative">
                   {cat.title}
                 </h3>
                 <p className="text-xs text-[#D4CBBF] mt-1.5 leading-relaxed font-normal z-10 relative line-clamp-2">
@@ -523,9 +538,9 @@ export default function ShopByCategory() {
               </div>
 
               <div className="pt-4 mt-4 border-t border-white/10 flex items-center justify-between z-10 relative">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#C5A059] flex items-center gap-1">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#C8AD77] flex items-center gap-1">
                   <span>Explore</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#C5A059] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#C8AD77] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </span>
 
                 {/* Floating Bottle */}

@@ -56,13 +56,13 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${montserrat.variable} ${playfair.variable} dark antialiased`}
+      className={`${montserrat.variable} ${playfair.variable} antialiased`}
     >
       <body
         suppressHydrationWarning
         className="min-h-screen bg-background text-foreground flex flex-col font-sans-brand selection:bg-primary/30 selection:text-primary-foreground"
       >
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <AnnouncementBar />
           <CustomCursor />
           <SmoothScroll />

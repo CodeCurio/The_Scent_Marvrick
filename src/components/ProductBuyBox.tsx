@@ -77,7 +77,7 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-xs uppercase font-extrabold tracking-[0.25em] text-[#C5A059]">
+            <span className="text-xs uppercase font-extrabold tracking-[0.25em] text-[#C8AD77]">
               {product.house}
             </span>
             <span className="text-white/20">·</span>
@@ -89,7 +89,7 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
           <button
             onClick={handleShare}
             aria-label="Share Fragrance"
-            className="p-2 rounded-xl bg-foreground/[0.04] hover:bg-foreground/[0.08] text-foreground hover:text-[#C5A059] border border-foreground/10 transition-all cursor-pointer"
+            className="p-2 rounded-xl bg-foreground/[0.04] hover:bg-foreground/[0.08] text-foreground hover:text-[#C8AD77] border border-foreground/10 transition-all cursor-pointer"
           >
             <Share2 className="w-4 h-4" />
           </button>
@@ -105,7 +105,7 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
       </div>
 
       {/* Price & Savings */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-secondary border border-[#C5A059]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 rounded-2xl bg-secondary border border-[#C8AD77]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-baseline gap-3">
             <span className="font-display text-3xl sm:text-4xl font-extrabold text-foreground">
@@ -117,7 +117,7 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
               </span>
             )}
             {discountPercent && (
-              <span className="text-xs font-black text-[#0B0B0D] bg-[#C5A059] px-2.5 py-0.5 rounded-md">
+              <span className="text-xs font-black text-[#103D3C] bg-[#C8AD77] px-2.5 py-0.5 rounded-md">
                 SAVE {discountPercent}%
               </span>
             )}
@@ -145,7 +145,7 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
       <div className="space-y-3 pt-2">
         <div className="flex items-center gap-3">
           {/* Quantity Counter */}
-          <div className="flex items-center bg-secondary rounded-2xl border border-[#C5A059]/25 p-1">
+          <div className="flex items-center bg-secondary rounded-2xl border border-[#C8AD77]/25 p-1">
             <button
               onClick={() => setQty(Math.max(1, qty - 1))}
               disabled={qty <= 1}
@@ -182,7 +182,7 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
               </>
             ) : (
               <>
-                <ShoppingBag className="w-4 h-4 text-[#0B0B0D]" />
+                <ShoppingBag className="w-4 h-4 text-[#103D3C]" />
                 <span>Add to Shopping Bag</span>
               </>
             )}
@@ -201,7 +201,7 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
 
       {/* Copy notification toast */}
       {copied && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#C5A059] text-[#0B0B0D] font-bold text-xs px-4 py-2 rounded-full shadow-2xl">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#C8AD77] text-[#103D3C] font-bold text-xs px-4 py-2 rounded-full shadow-2xl">
           Product link copied to clipboard!
         </div>
       )}

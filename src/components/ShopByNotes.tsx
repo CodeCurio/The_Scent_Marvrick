@@ -60,10 +60,10 @@ export default function ShopByNotes() {
   return (
     <section id="notes" className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 scroll-mt-20 select-none">
       {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#C5A059]/15">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#C8AD77]/15">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full gold-badge text-[9px] sm:text-[10px] uppercase font-bold tracking-[0.25em]">
-            <Droplets className="w-3 h-3 text-[#C5A059]" />
+            <Droplets className="w-3 h-3 text-[#C8AD77]" />
             <span>Raw Alchemy</span>
           </div>
           <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight">
@@ -79,14 +79,14 @@ export default function ShopByNotes() {
           <button
             onClick={() => handleScroll('left')}
             aria-label="Scroll Notes Left"
-            className="p-2 sm:p-2.5 rounded-xl bg-secondary text-foreground hover:text-[#C5A059] border border-[#C5A059]/30 hover:border-[#C5A059] transition-all cursor-pointer shadow-md hover:scale-105 active:scale-95"
+            className="p-2 sm:p-2.5 rounded-xl bg-secondary text-foreground hover:text-[#C8AD77] border border-[#C8AD77]/30 hover:border-[#C8AD77] transition-all cursor-pointer shadow-md hover:scale-105 active:scale-95"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <button
             onClick={() => handleScroll('right')}
             aria-label="Scroll Notes Right"
-            className="p-2 sm:p-2.5 rounded-xl bg-secondary text-foreground hover:text-[#C5A059] border border-[#C5A059]/30 hover:border-[#C5A059] transition-all cursor-pointer shadow-md hover:scale-105 active:scale-95"
+            className="p-2 sm:p-2.5 rounded-xl bg-secondary text-foreground hover:text-[#C8AD77] border border-[#C8AD77]/30 hover:border-[#C8AD77] transition-all cursor-pointer shadow-md hover:scale-105 active:scale-95"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -106,7 +106,7 @@ export default function ShopByNotes() {
           <Link
             key={note.id}
             href="/#catalog"
-            className="group relative w-[140px] xs:w-[155px] sm:w-[210px] md:w-[250px] h-[210px] xs:h-[230px] sm:h-[300px] md:h-[340px] shrink-0 snap-start rounded-2xl sm:rounded-3xl overflow-hidden border border-[#C5A059]/25 hover:border-[#C5A059] shadow-lg hover:shadow-[0_15px_40px_rgba(0,0,0,0.85),0_0_25px_rgba(197,160,89,0.2)] transition-all duration-300 flex flex-col justify-between p-3 sm:p-5 cursor-pointer"
+            className="group relative w-[140px] xs:w-[155px] sm:w-[210px] md:w-[250px] h-[210px] xs:h-[230px] sm:h-[300px] md:h-[340px] shrink-0 snap-start rounded-2xl sm:rounded-3xl overflow-hidden border border-[#C8AD77]/25 hover:border-[#C8AD77] shadow-lg hover:shadow-[0_15px_40px_rgba(0,0,0,0.85),0_0_25px_rgba(200, 173, 119,0.2)] transition-all duration-300 flex flex-col justify-between p-3 sm:p-5 cursor-pointer"
           >
             {/* Background Photography */}
             <Image
@@ -118,7 +118,7 @@ export default function ShopByNotes() {
             />
 
             {/* Dark Vignette Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#09090C] via-[#09090C]/65 to-black/30 group-hover:via-[#09090C]/50 transition-colors duration-300" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#103D3C] via-[#103D3C]/65 to-[#0E3231]/30 group-hover:via-[#103D3C]/50 transition-colors duration-300" />
 
             {/* Top Family Pill & Arrow */}
             <div className="relative z-10 flex items-center justify-between gap-1">
@@ -126,14 +126,14 @@ export default function ShopByNotes() {
                 {note.family}
               </span>
 
-              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white group-hover:bg-[#C5A059] group-hover:text-[#0B0B0D] flex items-center justify-center transition-all shrink-0">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#185553]/65 backdrop-blur-md border border-white/20 text-white group-hover:bg-[#C8AD77] group-hover:text-[#103D3C] flex items-center justify-center transition-all shrink-0">
                 <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
               </div>
             </div>
 
             {/* Bottom Content */}
             <div className="relative z-10 space-y-1 sm:space-y-1.5">
-              <h3 className="font-display text-xs xs:text-sm sm:text-lg md:text-xl font-bold text-white group-hover:text-[#F5E8C7] transition-colors leading-tight line-clamp-1">
+              <h3 className="font-display text-xs xs:text-sm sm:text-lg md:text-xl font-bold text-white group-hover:text-[#DFCDA4] transition-colors leading-tight line-clamp-1">
                 {note.name}
               </h3>
 
@@ -143,7 +143,7 @@ export default function ShopByNotes() {
 
               {/* Perfumes Tag */}
               <div className="pt-0.5 sm:pt-1">
-                <span className="text-[8px] sm:text-[9px] text-[#C5A059] font-bold uppercase tracking-wider block truncate">
+                <span className="text-[8px] sm:text-[9px] text-[#C8AD77] font-bold uppercase tracking-wider block truncate">
                   {note.perfumes}
                 </span>
               </div>

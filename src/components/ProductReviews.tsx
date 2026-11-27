@@ -52,10 +52,10 @@ export default function ProductReviews({
   const allReviews = reviews.length > 0 ? [...reviews, ...DEFAULT_REVIEWS] : DEFAULT_REVIEWS
 
   return (
-    <div className="rounded-3xl p-6 sm:p-8 bg-card border border-[#C5A059]/25 shadow-xl space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#C5A059]/20 pb-6">
+    <div className="rounded-3xl p-6 sm:p-8 bg-card border border-[#C8AD77]/25 shadow-xl space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#C8AD77]/20 pb-6">
         <div>
-          <div className="flex items-center gap-1.5 text-[10px] uppercase font-extrabold tracking-[0.25em] text-[#C5A059]">
+          <div className="flex items-center gap-1.5 text-[10px] uppercase font-extrabold tracking-[0.25em] text-[#C8AD77]">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Community Wear-Tests</span>
           </div>
@@ -66,19 +66,19 @@ export default function ProductReviews({
 
         <button
           onClick={() => setShowModal(true)}
-          className="self-start sm:self-auto px-4 py-2 rounded-xl bg-foreground/[0.05] hover:bg-[#C5A059] text-foreground hover:text-[#0B0B0D] border border-[#C5A059]/30 text-xs font-bold transition-all cursor-pointer shadow-md"
+          className="self-start sm:self-auto px-4 py-2 rounded-xl bg-foreground/[0.05] hover:bg-[#C8AD77] text-foreground hover:text-[#103D3C] border border-[#C8AD77]/30 text-xs font-bold transition-all cursor-pointer shadow-md"
         >
           Write a Review
         </button>
       </div>
 
       {/* Rating Snapshot */}
-      <div className="flex flex-col sm:flex-row items-center gap-6 p-6 rounded-2xl bg-secondary border border-[#C5A059]/20">
+      <div className="flex flex-col sm:flex-row items-center gap-6 p-6 rounded-2xl bg-secondary border border-[#C8AD77]/20">
         <div className="text-center sm:text-left space-y-1 shrink-0">
           <div className="font-display text-4xl sm:text-5xl font-extrabold text-foreground">
             {rating.toFixed(1)}
           </div>
-          <div className="flex items-center justify-center sm:justify-start gap-1 text-[#C5A059]">
+          <div className="flex items-center justify-center sm:justify-start gap-1 text-[#C8AD77]">
             {[...Array(5)].map((_, i) => (
               <Star key={i} className="w-4 h-4 fill-current" />
             ))}
@@ -88,7 +88,7 @@ export default function ProductReviews({
           </p>
         </div>
 
-        <div className="h-px sm:h-16 w-full sm:w-px bg-[#C5A059]/20" />
+        <div className="h-px sm:h-16 w-full sm:w-px bg-[#C8AD77]/20" />
 
         <div className="flex-1 space-y-2 w-full text-xs">
           {[
@@ -102,7 +102,7 @@ export default function ProductReviews({
               <span className="w-12 text-[11px] font-semibold">{bar.star} Stars</span>
               <div className="flex-1 h-2 rounded-full bg-foreground/[0.08] overflow-hidden">
                 <div
-                  className="h-full bg-[#C5A059] rounded-full"
+                  className="h-full bg-[#C8AD77] rounded-full"
                   style={{ width: `${bar.pct}%` }}
                 />
               </div>
@@ -119,11 +119,11 @@ export default function ProductReviews({
         {allReviews.map((rev) => (
           <div
             key={rev.id}
-            className="p-5 rounded-2xl bg-secondary border border-[#C5A059]/20 space-y-3"
+            className="p-5 rounded-2xl bg-secondary border border-[#C8AD77]/20 space-y-3"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#C5A059] to-[#F5E8C7] text-[#0B0B0D] font-extrabold flex items-center justify-center text-xs shadow">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#C8AD77] to-[#DFCDA4] text-[#103D3C] font-extrabold flex items-center justify-center text-xs shadow">
                   {rev.author.charAt(0)}
                 </div>
                 <div>
@@ -143,7 +143,7 @@ export default function ProductReviews({
                 </div>
               </div>
 
-              <div className="flex text-[#C5A059]">
+              <div className="flex text-[#C8AD77]">
                 {[...Array(rev.rating)].map((_, i) => (
                   <Star key={i} className="w-3 h-3 fill-current" />
                 ))}
@@ -164,7 +164,7 @@ export default function ProductReviews({
           onClick={() => setShowModal(false)}
         >
           <div
-            className="bg-secondary p-6 sm:p-8 rounded-3xl border border-[#C5A059]/40 max-w-md w-full space-y-5 shadow-2xl"
+            className="bg-secondary p-6 sm:p-8 rounded-3xl border border-[#C8AD77]/40 max-w-md w-full space-y-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="font-display text-xl font-bold text-foreground">
@@ -198,7 +198,7 @@ export default function ProductReviews({
                     required
                     type="text"
                     placeholder="e.g. Vikram Singhal"
-                    className="w-full px-4 py-2.5 rounded-xl bg-foreground/[0.04] border border-foreground/10 text-xs text-foreground focus:border-[#C5A059] outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-foreground/[0.04] border border-foreground/10 text-xs text-foreground focus:border-[#C8AD77] outline-none"
                   />
                 </div>
 
@@ -210,7 +210,7 @@ export default function ProductReviews({
                     required
                     type="text"
                     placeholder="e.g. Mumbai / Delhi"
-                    className="w-full px-4 py-2.5 rounded-xl bg-foreground/[0.04] border border-foreground/10 text-xs text-foreground focus:border-[#C5A059] outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-foreground/[0.04] border border-foreground/10 text-xs text-foreground focus:border-[#C8AD77] outline-none"
                   />
                 </div>
 
@@ -222,7 +222,7 @@ export default function ProductReviews({
                     required
                     rows={3}
                     placeholder="How many hours did it project? How was the sillage in Indian heat?"
-                    className="w-full px-4 py-2.5 rounded-xl bg-foreground/[0.04] border border-foreground/10 text-xs text-foreground focus:border-[#C5A059] outline-none resize-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-foreground/[0.04] border border-foreground/10 text-xs text-foreground focus:border-[#C8AD77] outline-none resize-none"
                   />
                 </div>
 

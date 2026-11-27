@@ -1,80 +1,58 @@
 'use client'
 
-import React from 'react'
+import React, { useState, useRef } from 'react'
 import Link from 'next/link'
-import { Sparkles, ArrowRight, Compass } from 'lucide-react'
+import { Sparkles, ArrowRight, Compass, ShieldCheck, Volume2, VolumeX, Award } from 'lucide-react'
 
 export default function HeroSection() {
+  const [isMuted, setIsMuted] = useState(true)
+  const videoRef = useRef<HTMLVideoElement>(null)
+
+  const toggleMute = () => {
+    if (videoRef.current) {
+      videoRef.current.muted = !videoRef.current.muted
+      setIsMuted(videoRef.current.muted)
+    }
+  }
+
   return (
-    <section className="relative w-full overflow-hidden px-4 sm:px-8 lg:px-14 bg-background py-8 sm:py-10 lg:py-0 lg:h-[calc(100vh-4.5rem)] lg:min-h-[580px] lg:max-h-[860px] flex items-center shadow-xl">
-      {/* 1. Desktop Background Video Layer (Full-bleed on both Light & Dark Mode) */}
-      <div className="hidden lg:block absolute inset-0 w-full h-full overflow-hidden z-0 pointer-events-none">
-        <div className="absolute inset-y-0 right-0 w-[68%] xl:w-[62%] h-full">
-          <video
-            src="/videos/hero.mp4"
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="metadata"
-            className="w-full h-full object-cover object-center filter brightness-105 contrast-105"
-          />
-          {/* Left-to-Right Seamless Blend */}
-          <div className="absolute inset-y-0 left-0 w-48 lg:w-80 bg-gradient-to-r from-background via-background/80 to-transparent z-10" />
-        </div>
+    <section className="relative w-full overflow-hidden px-4 sm:px-6 lg:px-12 bg-gradient-to-b from-[#FAF8F5] via-[#F7F3EB] to-[#FAF8F5] dark:from-[#0A2625] dark:via-[#0E3231] dark:to-[#0A2625] py-8 sm:py-12 lg:py-16 transition-colors duration-300">
+      {/* ── AMBIENT LUXURY LIGHTING ACCENTS ── */}
+      <div className="absolute top-10 left-1/4 w-[450px] h-[450px] rounded-full bg-[#C8AD77]/12 dark:bg-[#C8AD77]/8 blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-10 right-1/4 w-[450px] h-[450px] rounded-full bg-[#1D8280]/10 dark:bg-[#1D8280]/15 blur-[120px] pointer-events-none" />
 
-        {/* Deep Fade for Left Content Column */}
-        <div className="absolute inset-y-0 left-0 w-[52%] bg-gradient-to-r from-background via-background to-transparent z-10" />
-
-        {/* Global Edge Blends */}
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background via-background/60 to-transparent z-10" />
-        <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-background/80 to-transparent z-10" />
-      </div>
-
-      {/* 2. Main Content Layout */}
-      <div className="relative z-20 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center h-full">
-        {/* Left Column (Mobile: Full Width with Video Stage | Desktop: Left 6 Columns) */}
-        <div className="lg:col-span-6 xl:col-span-6 flex flex-col justify-center items-start text-left space-y-4 sm:space-y-5 max-w-xl">
-          {/* Collection Launch Pill */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[10px] sm:text-[11px] uppercase tracking-[0.25em] font-extrabold gold-badge">
-            <Sparkles className="w-3.5 h-3.5 text-primary" />
+      {/* ── MAIN CONTENT CONTAINER ── */}
+      <div className="relative z-10 max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        
+        {/* ── LEFT COLUMN: EDITORIAL CONTENT & HEADLINE (7 Cols) ── */}
+        <div className="lg:col-span-6 xl:col-span-7 flex flex-col justify-center items-start text-left space-y-5 sm:space-y-6">
+          
+          {/* 1. Launch Badge */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[10px] sm:text-[11px] uppercase tracking-[0.25em] font-extrabold bg-[#103D3C] text-[#C8AD77] border border-[#C8AD77]/60 shadow-md">
+            <Sparkles className="w-3.5 h-3.5 text-[#C8AD77]" />
             <span>Dual Collection Launch · 2026 Edition</span>
           </div>
 
-          {/* MOBILE ONLY: Dedicated Crystal-Clear Perfume Video Showcase */}
-          <div className="lg:hidden w-full relative rounded-2xl overflow-hidden border border-[#C5A059]/40 shadow-xl aspect-[16/10] my-2 bg-card">
-            <video
-              src="/videos/hero.mp4"
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="metadata"
-              className="w-full h-full object-cover object-center filter brightness-105 contrast-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
-          </div>
-
-          {/* Luxury Responsive Headline */}
-          <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.85rem] xl:text-[3.1rem] font-extrabold tracking-tight leading-[1.14] text-foreground">
+          {/* 2. Headline - Explicit Light Mode Contrast */}
+          <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.2rem] xl:text-[3.6rem] font-extrabold tracking-tight leading-[1.12] text-[#102B2A] dark:text-[#F7F2E7]">
             Next-Gen Luxury: <br />
-            <span className="font-display italic font-normal text-3xl sm:text-5xl lg:text-[3.4rem] xl:text-[3.7rem] gold-text">
+            <span className="font-display italic font-normal text-4xl sm:text-6xl lg:text-[3.8rem] xl:text-[4.2rem] text-[#A88846] dark:text-[#DFCDA4] drop-shadow-sm">
               Middle Eastern Oud
             </span>{' '}
-            <span className="text-foreground">meets French Elegance.</span>
+            <span className="text-[#102B2A] dark:text-[#F7F2E7]">meets French Elegance.</span>
           </h1>
 
-          {/* Subtitle */}
-          <p className="text-xs sm:text-sm text-muted-foreground max-w-md font-medium leading-relaxed">
+          {/* 3. Subtitle */}
+          <p className="text-xs sm:text-base text-[#4A5D5A] dark:text-[#CAD8D5] max-w-xl font-medium leading-relaxed">
             100% full-size luxury bottles. No decants, no testers — just complete,
-            sealed collectible fragrance masterpieces shipped express across India.
+            sealed collectible fragrance masterpieces shipped temperature-controlled across India.
           </p>
 
-          {/* Action CTAs */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1 w-full sm:w-auto">
+          {/* 4. Action CTAs */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1 w-full sm:w-auto">
             <Link
               href="#catalog"
-              className="px-6 py-3.5 sm:py-3.5 rounded-full gold-button flex items-center justify-center gap-2 text-xs font-extrabold tracking-wider uppercase group cursor-pointer shadow-lg text-center"
+              className="px-7 py-4 rounded-full bg-gradient-to-r from-[#DFCDA4] via-[#C8AD77] to-[#A88846] text-[#103D3C] flex items-center justify-center gap-2 text-xs font-black tracking-wider uppercase group cursor-pointer shadow-lg shadow-[#C8AD77]/25 hover:shadow-xl hover:scale-105 transition-all text-center"
             >
               <span>Explore Collection</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -82,55 +60,114 @@ export default function HeroSection() {
 
             <Link
               href="#seasons"
-              className="px-5 py-3.5 sm:py-3.5 rounded-full bg-card hover:bg-secondary border border-[#C5A059]/40 hover:border-[#C5A059] text-foreground flex items-center justify-center gap-2 text-xs font-bold tracking-wider uppercase transition-all group text-center shadow-sm"
+              className="px-6 py-4 rounded-full bg-white dark:bg-[#185553] hover:bg-[#F3EFE6] dark:hover:bg-[#1D6360] border-2 border-[#103D3C] dark:border-[#C8AD77] text-[#103D3C] dark:text-[#F7F2E7] flex items-center justify-center gap-2 text-xs font-extrabold tracking-wider uppercase transition-all group text-center shadow-sm"
             >
-              <Compass className="w-4 h-4 text-primary group-hover:rotate-45 transition-transform" />
+              <Compass className="w-4 h-4 text-[#A88846] dark:text-[#C8AD77] group-hover:rotate-45 transition-transform" />
               <span>Find Signature Scent</span>
             </Link>
           </div>
 
-          {/* Trust Stats Matrix */}
-          <div className="pt-4 border-t border-[#C5A059]/20 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 w-full max-w-md">
-            <div className="bg-card sm:bg-transparent p-2.5 sm:p-0 rounded-xl sm:rounded-none border border-[#C5A059]/20 sm:border-0 shadow-sm sm:shadow-none">
-              <p className="font-display text-sm sm:text-lg font-extrabold text-foreground leading-none">
+          {/* 5. Trust Stats Matrix (4 High-Contrast Cards) */}
+          <div className="pt-4 border-t border-[#E5DFD3] dark:border-[#C8AD77]/20 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 w-full max-w-xl">
+            <div className="bg-white/90 dark:bg-[#185553]/70 backdrop-blur-md p-3 sm:p-3.5 rounded-2xl border border-[#E5DFD3] dark:border-[#C8AD77]/25 shadow-xs">
+              <p className="font-display text-base sm:text-xl font-extrabold text-[#102B2A] dark:text-[#F7F2E7] leading-none">
                 100%
               </p>
-              <p className="text-[9px] uppercase tracking-wider text-muted-foreground mt-1 font-bold">
+              <p className="text-[9px] uppercase tracking-wider text-[#617572] dark:text-[#CAD8D5] mt-1.5 font-bold">
                 Full-Size Sealed
               </p>
             </div>
 
-            <div className="bg-card sm:bg-transparent p-2.5 sm:p-0 rounded-xl sm:rounded-none border border-[#C5A059]/20 sm:border-0 shadow-sm sm:shadow-none">
-              <p className="font-display text-sm sm:text-lg font-extrabold text-primary leading-none">
+            <div className="bg-white/90 dark:bg-[#185553]/70 backdrop-blur-md p-3 sm:p-3.5 rounded-2xl border border-[#E5DFD3] dark:border-[#C8AD77]/25 shadow-xs">
+              <p className="font-display text-base sm:text-xl font-extrabold text-[#A88846] dark:text-[#C8AD77] leading-none">
                 4.9 ★
               </p>
-              <p className="text-[9px] uppercase tracking-wider text-muted-foreground mt-1 font-bold">
+              <p className="text-[9px] uppercase tracking-wider text-[#617572] dark:text-[#CAD8D5] mt-1.5 font-bold">
                 2,140+ Reviews
               </p>
             </div>
 
-            <div className="bg-card sm:bg-transparent p-2.5 sm:p-0 rounded-xl sm:rounded-none border border-[#C5A059]/20 sm:border-0 shadow-sm sm:shadow-none">
-              <p className="font-display text-sm sm:text-lg font-extrabold text-foreground leading-none">
+            <div className="bg-white/90 dark:bg-[#185553]/70 backdrop-blur-md p-3 sm:p-3.5 rounded-2xl border border-[#E5DFD3] dark:border-[#C8AD77]/25 shadow-xs">
+              <p className="font-display text-base sm:text-xl font-extrabold text-[#102B2A] dark:text-[#F7F2E7] leading-none">
                 24-48h
               </p>
-              <p className="text-[9px] uppercase tracking-wider text-muted-foreground mt-1 font-bold">
+              <p className="text-[9px] uppercase tracking-wider text-[#617572] dark:text-[#CAD8D5] mt-1.5 font-bold">
                 Express Air
               </p>
             </div>
 
-            <div className="bg-card sm:bg-transparent p-2.5 sm:p-0 rounded-xl sm:rounded-none border border-[#C5A059]/20 sm:border-0 shadow-sm sm:shadow-none">
-              <p className="font-display text-sm sm:text-lg font-extrabold text-primary leading-none">
-                Direct Maisons
+            <div className="bg-white/90 dark:bg-[#185553]/70 backdrop-blur-md p-3 sm:p-3.5 rounded-2xl border border-[#E5DFD3] dark:border-[#C8AD77]/25 shadow-xs">
+              <p className="font-display text-base sm:text-xl font-extrabold text-[#A88846] dark:text-[#C8AD77] leading-none">
+                Direct
               </p>
-              <p className="text-[9px] uppercase tracking-wider text-muted-foreground mt-1 font-bold">
+              <p className="text-[9px] uppercase tracking-wider text-[#617572] dark:text-[#CAD8D5] mt-1.5 font-bold">
                 Dubai &amp; Paris
               </p>
             </div>
           </div>
         </div>
 
-        {/* Right Column: Open Space for Clean Unobstructed Full-Bleed Perfume Bottle Showcase in both modes */}
-        <div className="hidden lg:block lg:col-span-6 xl:col-span-6 pointer-events-none" />
+        {/* ── RIGHT COLUMN: CINEMATIC SHOWCASE STAGE (5 Cols) ── */}
+        <div className="lg:col-span-6 xl:col-span-5 w-full flex justify-center lg:justify-end">
+          <div className="relative w-full max-w-lg lg:max-w-none aspect-[16/11] sm:aspect-[4/3] lg:aspect-[10/11] rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden border-2 border-[#C8AD77]/60 shadow-[0_25px_60px_rgba(16,61,60,0.18)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.85)] bg-[#0E3231] group">
+            
+            {/* The Cinematic Perfume Video */}
+            <video
+              ref={videoRef}
+              src="/videos/hero.mp4"
+              autoPlay
+              loop
+              muted={isMuted}
+              playsInline
+              preload="metadata"
+              className="w-full h-full object-cover object-center filter brightness-105 contrast-105 group-hover:scale-102 transition-transform duration-700 ease-out"
+            />
+
+            {/* Subtle Gradient Vignette */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
+
+            {/* Floating Top Badge: Authentic Scent Sourcing */}
+            <div className="absolute top-4 left-4 z-20">
+              <div className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-black/70 backdrop-blur-md text-[#F0E2C8] border border-[#C8AD77]/50 shadow-md flex items-center gap-1.5">
+                <Award className="w-3.5 h-3.5 text-[#C8AD77]" />
+                <span>100% Sealed Collectible</span>
+              </div>
+            </div>
+
+            {/* Floating Top Right: Sound Toggle Button */}
+            <div className="absolute top-4 right-4 z-20">
+              <button
+                onClick={toggleMute}
+                className="w-8 h-8 rounded-full bg-black/70 backdrop-blur-md border border-[#C8AD77]/50 text-[#C8AD77] hover:text-white flex items-center justify-center cursor-pointer transition-all shadow-md hover:scale-110"
+                title={isMuted ? 'Enable Sound' : 'Mute Sound'}
+                aria-label="Toggle Hero Video Audio"
+              >
+                {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              </button>
+            </div>
+
+            {/* Floating Bottom Card: Live Batch Status */}
+            <div className="absolute bottom-4 inset-x-4 z-20">
+              <div className="p-3 rounded-2xl bg-black/75 backdrop-blur-md border border-[#C8AD77]/40 text-white flex items-center justify-between">
+                <div>
+                  <span className="text-[9px] uppercase font-bold tracking-widest text-[#C8AD77] flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    Vault Status: In Stock
+                  </span>
+                  <p className="text-xs font-bold text-[#F7F2E7] mt-0.5">
+                    Rayhaan Nocturno · Ahmed Laathani · Afnan 9 PM
+                  </p>
+                </div>
+                <Link
+                  href="/shop"
+                  className="px-3 py-1.5 rounded-xl gold-button text-[10px] font-black uppercase tracking-wider shrink-0 cursor-pointer shadow-sm hover:scale-105 transition-transform"
+                >
+                  View
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   )

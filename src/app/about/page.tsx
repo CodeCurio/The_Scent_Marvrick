@@ -25,7 +25,7 @@ export default function AboutPage() {
   const [isAuthOpen, setIsAuthOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans-brand selection:bg-[#C5A059]/30 selection:text-foreground">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans-brand selection:bg-[#C8AD77]/30 selection:text-foreground">
       {/* Navigation Header */}
       <Navbar onOpenAuth={() => setIsAuthOpen(true)} />
 
@@ -38,7 +38,7 @@ export default function AboutPage() {
             {/* Left Content (Left-Aligned, Punchy & Editorial) */}
             <div className="lg:col-span-7 space-y-6 text-left">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full gold-badge text-[11px] uppercase font-bold tracking-[0.3em]">
-                <Crown className="w-3.5 h-3.5 text-[#C5A059]" />
+                <Crown className="w-3.5 h-3.5 text-[#C8AD77]" />
                 <span>The Maverick Manifesto</span>
               </div>
 
@@ -59,7 +59,7 @@ export default function AboutPage() {
                   <span className="font-display text-2xl sm:text-3xl font-extrabold text-foreground block">
                     100%
                   </span>
-                  <span className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[#C5A059] font-bold">
+                  <span className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[#C8AD77] font-bold">
                     Sealed Full-Size
                   </span>
                 </div>
@@ -67,7 +67,7 @@ export default function AboutPage() {
                   <span className="font-display text-2xl sm:text-3xl font-extrabold text-foreground block">
                     24H+
                   </span>
-                  <span className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[#C5A059] font-bold">
+                  <span className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[#C8AD77] font-bold">
                     Beast Sillage
                   </span>
                 </div>
@@ -75,7 +75,7 @@ export default function AboutPage() {
                   <span className="font-display text-2xl sm:text-3xl font-extrabold text-foreground block">
                     0%
                   </span>
-                  <span className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[#C5A059] font-bold">
+                  <span className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[#C8AD77] font-bold">
                     Gatekeeping
                   </span>
                 </div>
@@ -84,10 +84,10 @@ export default function AboutPage() {
               <div className="pt-2">
                 <Link
                   href="/#catalog"
-                  className="gold-button inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-xs font-extrabold uppercase tracking-wider shadow-lg shadow-[#C5A059]/25 hover:scale-105 transition-transform"
+                  className="gold-button inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-xs font-extrabold uppercase tracking-wider shadow-lg shadow-[#C8AD77]/25 hover:scale-105 transition-transform"
                 >
                   <span>Explore The Vault Masterpieces</span>
-                  <ArrowRight className="w-4 h-4 text-[#0B0B0D]" />
+                  <ArrowRight className="w-4 h-4 text-[#103D3C]" />
                 </Link>
               </div>
             </div>
@@ -102,12 +102,12 @@ export default function AboutPage() {
                   className="object-cover group-hover:scale-105 transition-transform duration-700"
                   priority
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-transparent to-transparent opacity-80" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#103D3C] via-transparent to-transparent opacity-80" />
                 
                 {/* Floating Badge in Photo */}
-                <div className="absolute bottom-6 left-6 right-6 p-4 rounded-2xl bg-background/85 backdrop-blur-md border border-[#C5A059]/40 flex items-center justify-between">
+                <div className="absolute bottom-6 left-6 right-6 p-4 rounded-2xl bg-background/85 backdrop-blur-md border border-[#C8AD77]/40 flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-[#C5A059] tracking-widest block">
+                    <span className="text-[10px] uppercase font-bold text-[#C8AD77] tracking-widest block">
                       Direct Import
                     </span>
                     <h4 className="font-display text-sm font-bold text-foreground">
@@ -131,7 +131,7 @@ export default function AboutPage() {
             {/* Left Story Column */}
             <div className="lg:col-span-6 space-y-4 text-left">
               <div className="flex items-center gap-3">
-                <span className="text-[11px] uppercase tracking-[0.3em] font-extrabold text-[#C5A059] bg-[#C5A059]/10 px-3 py-1 rounded-md border border-[#C5A059]/30">
+                <span className="text-[11px] uppercase tracking-[0.3em] font-extrabold text-[#C8AD77] bg-[#C8AD77]/10 px-3 py-1 rounded-md border border-[#C8AD77]/30">
                   Chapter 01
                 </span>
                 <span className="text-xs text-[#7A746B] uppercase font-bold tracking-wider">
@@ -152,21 +152,21 @@ export default function AboutPage() {
               </p>
 
               <div className="p-4 rounded-2xl bg-foreground/[0.03] border border-white/[0.08] text-xs text-foreground font-medium leading-relaxed">
-                💡 <strong className="text-[#C5A059]">The Truth:</strong> Most commercial designer fragrances contain only 8–12% perfume oils, diluting within 90 minutes. We refuse to stock anything below true Eau de Parfum and high-potency Extrait concentrations.
+                💡 <strong className="text-[#C8AD77]">The Truth:</strong> Most commercial designer fragrances contain only 8–12% perfume oils, diluting within 90 minutes. We refuse to stock anything below true Eau de Parfum and high-potency Extrait concentrations.
               </div>
             </div>
 
             {/* Right Visual Image */}
             <div className="lg:col-span-6">
-              <div className="relative h-[360px] sm:h-[440px] w-full rounded-3xl overflow-hidden border border-[#C5A059]/30 shadow-2xl group">
+              <div className="relative h-[360px] sm:h-[440px] w-full rounded-3xl overflow-hidden border border-[#C8AD77]/30 shadow-2xl group">
                 <Image
                   src="https://images.unsplash.com/photo-1547887537-6158d64c35b3?auto=format&fit=crop&w=1000&q=85"
                   alt="Amber Perfumery Flame & Flacon"
                   fill
                   className="object-cover group-hover:scale-105 transition-transform duration-700"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-transparent to-transparent opacity-60" />
-                <div className="absolute bottom-4 left-4 text-xs font-bold text-foreground bg-black/70 backdrop-blur-md px-4 py-1.5 rounded-full border border-[#C5A059]/30">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#103D3C] via-transparent to-transparent opacity-60" />
+                <div className="absolute bottom-4 left-4 text-xs font-bold text-foreground bg-black/70 backdrop-blur-md px-4 py-1.5 rounded-full border border-[#C8AD77]/30">
                   ⚡ Heavy Amber & Resin Formulations
                 </div>
               </div>
@@ -181,15 +181,15 @@ export default function AboutPage() {
             
             {/* Left Visual Image */}
             <div className="lg:col-span-6 order-2 lg:order-1">
-              <div className="relative h-[360px] sm:h-[440px] w-full rounded-3xl overflow-hidden border border-[#C5A059]/30 shadow-2xl group">
+              <div className="relative h-[360px] sm:h-[440px] w-full rounded-3xl overflow-hidden border border-[#C8AD77]/30 shadow-2xl group">
                 <Image
                   src="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=1000&q=85"
                   alt="Arabian Oud and Resin Alchemy"
                   fill
                   className="object-cover group-hover:scale-105 transition-transform duration-700"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-transparent to-transparent opacity-60" />
-                <div className="absolute bottom-4 left-4 text-xs font-bold text-foreground bg-black/70 backdrop-blur-md px-4 py-1.5 rounded-full border border-[#C5A059]/30">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#103D3C] via-transparent to-transparent opacity-60" />
+                <div className="absolute bottom-4 left-4 text-xs font-bold text-foreground bg-black/70 backdrop-blur-md px-4 py-1.5 rounded-full border border-[#C8AD77]/30">
                   🌿 Aged Cambodian Oud & Persian Saffron
                 </div>
               </div>
@@ -198,7 +198,7 @@ export default function AboutPage() {
             {/* Right Story Column */}
             <div className="lg:col-span-6 space-y-4 text-left order-1 lg:order-2">
               <div className="flex items-center gap-3">
-                <span className="text-[11px] uppercase tracking-[0.3em] font-extrabold text-[#C5A059] bg-[#C5A059]/10 px-3 py-1 rounded-md border border-[#C5A059]/30">
+                <span className="text-[11px] uppercase tracking-[0.3em] font-extrabold text-[#C8AD77] bg-[#C8AD77]/10 px-3 py-1 rounded-md border border-[#C8AD77]/30">
                   Chapter 02
                 </span>
                 <span className="text-xs text-[#7A746B] uppercase font-bold tracking-wider">
@@ -218,8 +218,8 @@ export default function AboutPage() {
                 When fused with the precision and crystalline beauty of French niche houses (Grasse lavender, Bourbon vanilla, and Italian citrus), a whole new genre of beast-mode luxury was born.
               </p>
 
-              <div className="p-4 rounded-2xl bg-gradient-to-r from-[#17161E] to-[#121217] border border-[#C5A059]/30 text-xs text-foreground font-semibold leading-relaxed">
-                👑 <strong className="text-[#C5A059]">The Result:</strong> Scents that don&apos;t just linger on your collar, but fill entire rooms and leave unforgettable impressions long after you leave.
+              <div className="p-4 rounded-2xl bg-gradient-to-r from-[#17161E] to-[#174947] border border-[#C8AD77]/30 text-xs text-foreground font-semibold leading-relaxed">
+                👑 <strong className="text-[#C8AD77]">The Result:</strong> Scents that don&apos;t just linger on your collar, but fill entire rooms and leave unforgettable impressions long after you leave.
               </div>
             </div>
 
@@ -233,7 +233,7 @@ export default function AboutPage() {
             {/* Left Story Column */}
             <div className="lg:col-span-6 space-y-4 text-left">
               <div className="flex items-center gap-3">
-                <span className="text-[11px] uppercase tracking-[0.3em] font-extrabold text-[#C5A059] bg-[#C5A059]/10 px-3 py-1 rounded-md border border-[#C5A059]/30">
+                <span className="text-[11px] uppercase tracking-[0.3em] font-extrabold text-[#C8AD77] bg-[#C8AD77]/10 px-3 py-1 rounded-md border border-[#C8AD77]/30">
                   Chapter 03
                 </span>
                 <span className="text-xs text-[#7A746B] uppercase font-bold tracking-wider">
@@ -251,7 +251,7 @@ export default function AboutPage() {
 
               <div className="space-y-3 pt-2">
                 <div className="flex items-start gap-3">
-                  <div className="w-5 h-5 rounded-full bg-[#C5A059]/20 text-[#C5A059] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-5 h-5 rounded-full bg-[#C8AD77]/20 text-[#C8AD77] flex items-center justify-center shrink-0 mt-0.5">
                     <Check className="w-3.5 h-3.5" />
                   </div>
                   <p className="text-xs text-[#D4CBBF]">
@@ -260,7 +260,7 @@ export default function AboutPage() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-5 h-5 rounded-full bg-[#C5A059]/20 text-[#C5A059] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-5 h-5 rounded-full bg-[#C8AD77]/20 text-[#C8AD77] flex items-center justify-center shrink-0 mt-0.5">
                     <Check className="w-3.5 h-3.5" />
                   </div>
                   <p className="text-xs text-[#D4CBBF]">
@@ -269,7 +269,7 @@ export default function AboutPage() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-5 h-5 rounded-full bg-[#C5A059]/20 text-[#C5A059] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-5 h-5 rounded-full bg-[#C8AD77]/20 text-[#C8AD77] flex items-center justify-center shrink-0 mt-0.5">
                     <Check className="w-3.5 h-3.5" />
                   </div>
                   <p className="text-xs text-[#D4CBBF]">
@@ -281,15 +281,15 @@ export default function AboutPage() {
 
             {/* Right Visual Image */}
             <div className="lg:col-span-6">
-              <div className="relative h-[360px] sm:h-[440px] w-full rounded-3xl overflow-hidden border border-[#C5A059]/30 shadow-2xl group">
+              <div className="relative h-[360px] sm:h-[440px] w-full rounded-3xl overflow-hidden border border-[#C8AD77]/30 shadow-2xl group">
                 <Image
                   src="https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=1000&q=85"
                   alt="Luxury Perfume Flacon in Dark Studio"
                   fill
                   className="object-cover group-hover:scale-105 transition-transform duration-700"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-transparent to-transparent opacity-60" />
-                <div className="absolute bottom-4 left-4 text-xs font-bold text-foreground bg-black/70 backdrop-blur-md px-4 py-1.5 rounded-full border border-[#C5A059]/30">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#103D3C] via-transparent to-transparent opacity-60" />
+                <div className="absolute bottom-4 left-4 text-xs font-bold text-foreground bg-black/70 backdrop-blur-md px-4 py-1.5 rounded-full border border-[#C8AD77]/30">
                   💎 100% Sealed Factory Bottles Only
                 </div>
               </div>
@@ -302,7 +302,7 @@ export default function AboutPage() {
         <section className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 border-t border-white/[0.06]">
           <div className="text-left max-w-2xl mb-12 space-y-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full gold-badge text-[10px] uppercase font-bold tracking-widest">
-              <Zap className="w-3 h-3 text-[#C5A059]" /> Non-Negotiable Standards
+              <Zap className="w-3 h-3 text-[#C8AD77]" /> Non-Negotiable Standards
             </div>
             <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-foreground">
               How We Break The Industry Rules
@@ -312,9 +312,9 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
             
             {/* Card 1 */}
-            <div className="group rounded-3xl bg-secondary border border-[#C5A059]/20 hover:border-[#C5A059] p-7 transition-all duration-500 flex flex-col justify-between shadow-xl relative overflow-hidden">
+            <div className="group rounded-3xl bg-secondary border border-[#C8AD77]/20 hover:border-[#C8AD77] p-7 transition-all duration-500 flex flex-col justify-between shadow-xl relative overflow-hidden">
               <div className="space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/15 border border-primary/35 flex items-center justify-center text-[#C5A059] group-hover:scale-110 transition-transform">
+                <div className="w-12 h-12 rounded-2xl bg-[#C8AD77]/15 border border-primary/35 flex items-center justify-center text-[#C8AD77] group-hover:scale-110 transition-transform">
                   <Flame className="w-6 h-6" />
                 </div>
                 <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
@@ -324,15 +324,15 @@ export default function AboutPage() {
                   High oil concentration formulations (Extrait de Parfum & EDP) engineered to withstand 40°C Indian heat, monsoon humidity, and active evenings.
                 </p>
               </div>
-              <div className="pt-6 mt-6 border-t border-white/[0.06] text-[11px] font-bold text-[#C5A059] uppercase tracking-wider">
+              <div className="pt-6 mt-6 border-t border-white/[0.06] text-[11px] font-bold text-[#C8AD77] uppercase tracking-wider">
                 14H+ Active Longevity
               </div>
             </div>
 
             {/* Card 2 */}
-            <div className="group rounded-3xl bg-secondary border border-[#C5A059]/20 hover:border-[#C5A059] p-7 transition-all duration-500 flex flex-col justify-between shadow-xl relative overflow-hidden">
+            <div className="group rounded-3xl bg-secondary border border-[#C8AD77]/20 hover:border-[#C8AD77] p-7 transition-all duration-500 flex flex-col justify-between shadow-xl relative overflow-hidden">
               <div className="space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/15 border border-primary/35 flex items-center justify-center text-[#C5A059] group-hover:scale-110 transition-transform">
+                <div className="w-12 h-12 rounded-2xl bg-[#C8AD77]/15 border border-primary/35 flex items-center justify-center text-[#C8AD77] group-hover:scale-110 transition-transform">
                   <ShieldCheck className="w-6 h-6" />
                 </div>
                 <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
@@ -342,15 +342,15 @@ export default function AboutPage() {
                   Never buy 5ml plastic decants that oxidize and spoil. Every single piece is a factory-sealed, heavy-glass collector bottle direct from Dubai and Paris.
                 </p>
               </div>
-              <div className="pt-6 mt-6 border-t border-white/[0.06] text-[11px] font-bold text-[#C5A059] uppercase tracking-wider">
+              <div className="pt-6 mt-6 border-t border-white/[0.06] text-[11px] font-bold text-[#C8AD77] uppercase tracking-wider">
                 Authentic Maison Seal
               </div>
             </div>
 
             {/* Card 3 */}
-            <div className="group rounded-3xl bg-secondary border border-[#C5A059]/20 hover:border-[#C5A059] p-7 transition-all duration-500 flex flex-col justify-between shadow-xl relative overflow-hidden">
+            <div className="group rounded-3xl bg-secondary border border-[#C8AD77]/20 hover:border-[#C8AD77] p-7 transition-all duration-500 flex flex-col justify-between shadow-xl relative overflow-hidden">
               <div className="space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/15 border border-primary/35 flex items-center justify-center text-[#C5A059] group-hover:scale-110 transition-transform">
+                <div className="w-12 h-12 rounded-2xl bg-[#C8AD77]/15 border border-primary/35 flex items-center justify-center text-[#C8AD77] group-hover:scale-110 transition-transform">
                   <Crown className="w-6 h-6" />
                 </div>
                 <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
@@ -360,7 +360,7 @@ export default function AboutPage() {
                   Curated exclusively for individuals who demand to be remembered. Seductive, dark, magnetic profiles that turn heads across any room you enter.
                 </p>
               </div>
-              <div className="pt-6 mt-6 border-t border-white/[0.06] text-[11px] font-bold text-[#C5A059] uppercase tracking-wider">
+              <div className="pt-6 mt-6 border-t border-white/[0.06] text-[11px] font-bold text-[#C8AD77] uppercase tracking-wider">
                 Unforgettable Scent Trail
               </div>
             </div>
@@ -370,10 +370,10 @@ export default function AboutPage() {
 
         {/* ── 6. CONCIERGE & FINAL ACTION CTA ── */}
         <section className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
-          <div className="rounded-3xl p-8 sm:p-14 bg-gradient-to-r from-[#181822] via-[#141419] to-[#181822] border border-[#C5A059]/40 shadow-2xl flex flex-col lg:flex-row items-center justify-between gap-8 text-left">
+          <div className="rounded-3xl p-8 sm:p-14 bg-gradient-to-r from-[#181822] via-[#174947] to-[#181822] border border-[#C8AD77]/40 shadow-2xl flex flex-col lg:flex-row items-center justify-between gap-8 text-left">
             <div className="space-y-3 max-w-2xl">
               <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full gold-badge text-[10px] uppercase font-bold tracking-widest">
-                <Sparkles className="w-3 h-3 text-[#C5A059]" /> VIP Concierge
+                <Sparkles className="w-3 h-3 text-[#C8AD77]" /> VIP Concierge
               </div>
               <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground">
                 Ready to Claim Your Signature Weapon?
@@ -394,9 +394,9 @@ export default function AboutPage() {
 
               <Link
                 href="/contact"
-                className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-[#C5A059]/30 hover:border-[#C5A059] text-xs font-bold text-foreground flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-[#C8AD77]/30 hover:border-[#C8AD77] text-xs font-bold text-foreground flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
-                <Phone className="w-4 h-4 text-[#C5A059]" />
+                <Phone className="w-4 h-4 text-[#C8AD77]" />
                 <span>Contact Concierge</span>
               </Link>
             </div>

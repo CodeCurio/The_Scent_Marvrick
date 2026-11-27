@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import Image from 'next/image'
 import {
   X,
@@ -19,11 +19,25 @@ import {
   MapPin,
   CreditCard,
   Banknote,
+  Tag,
+  Gift,
+  Percent,
+  FileText,
 } from 'lucide-react'
 import { useCart } from '@/context/CartContext'
 import { useAuth } from '@/context/AuthContext'
 import { formatINR } from '@/data/fragrances'
-import { createStoredOrder, getStoredSettings, DEFAULT_STORE_SETTINGS } from '@/lib/services/storeService'
+import {
+  createStoredOrder,
+  getStoredSettings,
+  DEFAULT_STORE_SETTINGS,
+  getStoredCoupons,
+  saveStoredCustomer,
+  addStoredLedgerEntry,
+  isPorterEligible,
+  Coupon,
+  Order,
+} from '@/lib/services/storeService'
 
 export default function CartDrawer() {
   const { user } = useAuth()
@@ -84,6 +98,73 @@ export default function CartDrawer() {
     })
   }, [])
 
+  // Coupon and Merchandising State
+  const [couponCode, setCouponCode] = useState('')
+  const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null)
+  const [couponError, setCouponError] = useState('')
+  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false)
+
+  // Luxury Gift Slip State (P0 Invoices and Gift Paperwork)
+  const [isGiftOrder, setIsGiftOrder] = useState(false)
+  const [giftRecipient, setGiftRecipient] = useState('')
+  const [giftMessage, setGiftMessage] = useState('')
+
+  // Special Order Delivery Note (Client PDF Screenshot 2)
+  const [customerNote, setCustomerNote] = useState('')
+  const [showNoteInput, setShowNoteInput] = useState(false)
+
+  // Calculate discount amount based on active coupon
+  const discountAmount = useMemo(() => {
+    if (!appliedCoupon) return 0
+    if (appliedCoupon.type === 'percentage') {
+      const raw = Math.round((subtotal * appliedCoupon.value) / 100)
+      return appliedCoupon.maxDiscount ? Math.min(raw, appliedCoupon.maxDiscount) : raw
+    }
+    return Math.min(subtotal, appliedCoupon.value)
+  }, [appliedCoupon, subtotal])
+
+  const payableTotal = Math.max(0, subtotal - discountAmount)
+
+  const handleApplyCoupon = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!couponCode.trim()) return
+    setIsApplyingCoupon(true)
+    setCouponError('')
+    try {
+      const coupons = await getStoredCoupons()
+      const code = couponCode.trim().toUpperCase()
+      const found = coupons.find((c) => c.code.toUpperCase() === code)
+      if (!found) {
+        setCouponError(`Promo code "${code}" is not recognized.`)
+        return
+      }
+      if (!found.active) {
+        setCouponError(`Promo code "${code}" is currently disabled.`)
+        return
+      }
+      if (new Date(found.endDate) < new Date()) {
+        setCouponError(`Promo code "${code}" expired on ${found.endDate}.`)
+        return
+      }
+      if (found.minSpend && subtotal < found.minSpend) {
+        setCouponError(`Minimum bag value for "${code}" is ${formatINR(found.minSpend)}.`)
+        return
+      }
+      setAppliedCoupon(found)
+      setCouponError('')
+    } catch {
+      setCouponError('Unable to validate promo code. Please try again.')
+    } finally {
+      setIsApplyingCoupon(false)
+    }
+  }
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null)
+    setCouponCode('')
+    setCouponError('')
+  }
+
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (cart.length === 0) return
@@ -110,7 +191,11 @@ export default function CartDrawer() {
     const finalCity = `${formData.city.trim()}, ${formData.state.trim() || 'India'} - ${formData.pincode.trim()}`
     const fullAddress = `${formData.address.trim()}, ${finalCity}`
 
-    const newOrder = {
+    const porterDelivery = isPorterEligible(formData.pincode.trim())
+    const gstTax = Math.round((payableTotal * 0.18) / 1.18)
+    const invoiceNum = `INV-${now.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`
+
+    const newOrder: Order = {
       id: orderId,
       customerName: formData.name.trim(),
       email: formData.email.trim() || (user?.email ?? 'client@scentmaverick.in'),
@@ -121,14 +206,109 @@ export default function CartDrawer() {
         quantity: item.quantity,
         price: item.product.price,
       })),
-      totalAmount: subtotal,
+      totalAmount: payableTotal,
       status: 'Processing' as const,
       date: dateFormatted,
       paymentMethod: formData.paymentMethod,
+      customerNote: customerNote.trim() || undefined,
+      shippingAddress: {
+        fullName: formData.name.trim(),
+        street: formData.address.trim(),
+        city: formData.city.trim(),
+        state: formData.state.trim() || 'Maharashtra',
+        postcode: formData.pincode.trim(),
+        country: 'India',
+        phone: formData.phone.trim(),
+      },
+      detailedItems: cart.map((item) => ({
+        variantId: `var-${item.product.id}`,
+        sku: `TSM-${item.product.id.toUpperCase().slice(0, 8)}-100ML`,
+        productName: item.product.name,
+        size: '100ML',
+        quantity: item.quantity,
+        unitPrice: item.product.price,
+        totalPrice: item.product.price * item.quantity,
+        hsnCode: '330300',
+        taxRate: 18,
+        taxAmount: Math.round(((item.product.price * item.quantity) * 0.18) / 1.18),
+      })),
+      financials: {
+        subtotal: subtotal,
+        discountAmount: discountAmount,
+        couponCode: appliedCoupon?.code,
+        cgst: Math.round(gstTax / 2),
+        sgst: Math.round(gstTax / 2),
+        igst: 0,
+        totalTax: gstTax,
+        shippingFee: 0,
+        totalAmount: payableTotal,
+      },
+      fulfillment: {
+        status: 'Processing',
+        courier: porterDelivery ? 'Porter Local' : 'Shiprocket Bluedart',
+        isDangerousGoodsApproved: true,
+        packageWeightGrams: cart.reduce((acc, it) => acc + it.quantity * 450, 0),
+      },
+      invoice: {
+        invoiceNumber: invoiceNum,
+        invoiceDate: dateFormatted,
+        sellerName: 'Luxsiva Scentura LLP',
+        sellerGSTIN: '27AAHCL8829M1Z8',
+        sellerAddress: 'Unit 402, Trade Square, Senapati Bapat Marg, Lower Parel, Mumbai, Maharashtra 400013',
+        isGift: isGiftOrder,
+        giftMessage: isGiftOrder ? giftMessage.trim() : undefined,
+        giftRecipient: isGiftOrder ? giftRecipient.trim() : undefined,
+      },
+      timeline: [
+        {
+          timestamp: dateFormatted,
+          actor: 'Storefront Checkout',
+          event: 'Order Placed & Vault Inventory Reserved',
+          note: isGiftOrder ? 'Gift order flagged - prepare price-free gift slip' : 'Scheduled for temperature-controlled air packaging',
+        },
+      ],
     }
 
     try {
       await createStoredOrder(newOrder)
+
+      // Sync customer record
+      await saveStoredCustomer({
+        id: `cust-${Date.now()}`,
+        name: formData.name.trim(),
+        email: formData.email.trim() || 'client@scentmaverick.in',
+        phone: formData.phone.trim(),
+        city: formData.city.trim(),
+        addresses: [
+          {
+            street: formData.address.trim(),
+            city: formData.city.trim(),
+            state: formData.state.trim() || 'Maharashtra',
+            postcode: formData.pincode.trim(),
+          },
+        ],
+        orderCount: 1,
+        totalSpend: payableTotal,
+        netSpend: payableTotal,
+        tier: payableTotal >= 15000 ? 'VIP Sovereign' : payableTotal >= 7000 ? 'Collector' : 'Client',
+        joinedDate: dateFormatted,
+        notes: isGiftOrder ? 'Client requested gift packaging' : 'Standard express air fulfillment',
+      })
+
+      // Sync stock ledger entry for each item
+      for (const item of cart) {
+        await addStoredLedgerEntry({
+          id: `ldg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          variantSku: `TSM-${item.product.id.toUpperCase().slice(0, 8)}-100ML`,
+          productName: item.product.name,
+          changeQty: -item.quantity,
+          resultingBalance: Math.max(0, 10 - item.quantity),
+          reason: 'PURCHASE',
+          orderId: orderId,
+          timestamp: dateFormatted,
+          actor: 'Checkout System',
+        })
+      }
     } catch (err) {
       console.error('Error creating stored order:', err)
     }
@@ -138,7 +318,7 @@ export default function CartDrawer() {
       name: formData.name.trim(),
       phone: formData.phone.trim(),
       city: finalCity,
-      total: subtotal,
+      total: payableTotal,
       paymentMethod: formData.paymentMethod,
     })
 
@@ -179,12 +359,12 @@ export default function CartDrawer() {
 
       {/* Slide-over Panel */}
       <aside
-        className={`absolute top-0 right-0 flex h-full w-full max-w-md flex-col p-5 sm:p-7 transition-transform duration-300 ease-out border-l border-[#C5A059]/30 bg-background shadow-2xl ${
+        className={`absolute top-0 right-0 flex h-full w-full max-w-md flex-col p-5 sm:p-7 transition-transform duration-300 ease-out border-l border-[#C8AD77]/30 bg-background shadow-2xl ${
           isCartOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#C5A059]/20 pb-4">
+        <div className="flex items-center justify-between border-b border-[#C8AD77]/20 pb-4">
           <div className="flex items-center gap-2.5">
             {step === 'shipping' && !orderComplete && (
               <button
@@ -193,10 +373,10 @@ export default function CartDrawer() {
                 className="p-1 rounded-full text-muted-foreground hover:text-foreground cursor-pointer"
                 title="Back to Bag"
               >
-                <ArrowLeft className="w-4 h-4 text-[#C5A059]" />
+                <ArrowLeft className="w-4 h-4 text-[#C8AD77]" />
               </button>
             )}
-            <ShoppingBag className="w-5 h-5 text-[#C5A059]" />
+            <ShoppingBag className="w-5 h-5 text-[#C8AD77]" />
             <h2 className="font-display text-base sm:text-lg font-extrabold tracking-[0.15em] uppercase text-foreground">
               {orderComplete
                 ? 'Order Placed'
@@ -208,7 +388,7 @@ export default function CartDrawer() {
           <button
             onClick={handleClose}
             aria-label="Close cart"
-            className="p-1.5 rounded-full bg-foreground/[0.06] text-foreground hover:text-[#C5A059] hover:scale-105 transition-all cursor-pointer border border-[#C5A059]/30"
+            className="p-1.5 rounded-full bg-foreground/[0.06] text-foreground hover:text-[#C8AD77] hover:scale-105 transition-all cursor-pointer border border-[#C8AD77]/30"
           >
             <X className="w-4 h-4" />
           </button>
@@ -218,7 +398,7 @@ export default function CartDrawer() {
           /* Order Confirmation Screen */
           <div className="flex-1 flex flex-col justify-between py-6 overflow-y-auto pr-1">
             <div className="flex flex-col items-center justify-center text-center space-y-4">
-              <div className="w-16 h-16 rounded-full bg-[#C5A059]/20 border border-[#C5A059] flex items-center justify-center text-[#C5A059] shadow-lg shadow-[#C5A059]/20 animate-bounce">
+              <div className="w-16 h-16 rounded-full bg-[#C8AD77]/20 border border-[#C8AD77] flex items-center justify-center text-[#C8AD77] shadow-lg shadow-[#C8AD77]/20 animate-bounce">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <h3 className="font-display text-2xl font-bold text-foreground">
@@ -229,14 +409,14 @@ export default function CartDrawer() {
               </p>
 
               {/* Order Reference Box */}
-              <div className="w-full p-4 rounded-2xl bg-secondary border border-[#C5A059]/35 text-left space-y-2 mt-2">
-                <div className="flex items-center justify-between pb-2 border-b border-[#C5A059]/20">
+              <div className="w-full p-4 rounded-2xl bg-secondary border border-[#C8AD77]/35 text-left space-y-2 mt-2">
+                <div className="flex items-center justify-between pb-2 border-b border-[#C8AD77]/20">
                   <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
                     Order Reference
                   </span>
                   <button
                     onClick={handleCopyOrderId}
-                    className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#C5A059] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#C8AD77] hover:underline cursor-pointer"
                   >
                     {copiedOrderId ? (
                       <>
@@ -250,7 +430,7 @@ export default function CartDrawer() {
                   </button>
                 </div>
 
-                <p className="font-mono text-base font-extrabold text-[#C5A059] tracking-wider">
+                <p className="font-mono text-base font-extrabold text-[#C8AD77] tracking-wider">
                   {lastOrderDetails.id}
                 </p>
 
@@ -265,7 +445,7 @@ export default function CartDrawer() {
                   </p>
                   <p>
                     <span className="text-muted-foreground">Amount:</span>{' '}
-                    <strong className="text-[#C5A059]">{formatINR(lastOrderDetails.total)}</strong>{' '}
+                    <strong className="text-[#C8AD77]">{formatINR(lastOrderDetails.total)}</strong>{' '}
                     <span className="text-[10px] text-muted-foreground">({lastOrderDetails.paymentMethod})</span>
                   </p>
                 </div>
@@ -287,7 +467,7 @@ export default function CartDrawer() {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[#C5A059]/20">
+            <div className="pt-4 border-t border-[#C8AD77]/20">
               <button
                 onClick={handleClose}
                 className="w-full gold-button py-3.5 rounded-full text-xs font-extrabold uppercase tracking-wider cursor-pointer shadow-lg"
@@ -300,8 +480,8 @@ export default function CartDrawer() {
           /* Step 2: Customer Shipping & Payment Form */
           <form onSubmit={handleCheckoutSubmit} className="flex-1 flex flex-col justify-between overflow-y-auto pr-1 pt-3">
             <div className="space-y-4">
-              <div className="p-3 rounded-xl bg-foreground/[0.03] border border-[#C5A059]/20 flex items-center gap-2.5 text-xs text-foreground">
-                <MapPin className="w-4 h-4 text-[#C5A059] shrink-0" />
+              <div className="p-3 rounded-xl bg-foreground/[0.03] border border-[#C8AD77]/20 flex items-center gap-2.5 text-xs text-foreground">
+                <MapPin className="w-4 h-4 text-[#C8AD77] shrink-0" />
                 <span>
                   Enter your address for <strong className="text-foreground">Express Air Dispatch</strong> across India.
                 </span>
@@ -310,7 +490,7 @@ export default function CartDrawer() {
               <div className="space-y-3">
                 {/* Full Name */}
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold tracking-wider text-[#C5A059] block">
+                  <label className="text-[10px] uppercase font-bold tracking-wider text-[#C8AD77] block">
                     Full Name *
                   </label>
                   <input
@@ -319,14 +499,14 @@ export default function CartDrawer() {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="e.g. Vikram Malhotra"
-                    className="w-full bg-secondary border border-foreground/10 focus:border-[#C5A059] rounded-xl px-3.5 py-2.5 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors"
+                    className="w-full bg-secondary border border-foreground/10 focus:border-[#C8AD77] rounded-xl px-3.5 py-2.5 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors"
                   />
                 </div>
 
                 {/* Phone & Email Grid */}
                 <div className="grid grid-cols-2 gap-2.5">
                   <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold tracking-wider text-[#C5A059] block">
+                    <label className="text-[10px] uppercase font-bold tracking-wider text-[#C8AD77] block">
                       Phone (WhatsApp) *
                     </label>
                     <input
@@ -335,12 +515,12 @@ export default function CartDrawer() {
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       placeholder="+91 98765 43210"
-                      className="w-full bg-secondary border border-foreground/10 focus:border-[#C5A059] rounded-xl px-3.5 py-2.5 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors"
+                      className="w-full bg-secondary border border-foreground/10 focus:border-[#C8AD77] rounded-xl px-3.5 py-2.5 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold tracking-wider text-[#C5A059] block">
+                    <label className="text-[10px] uppercase font-bold tracking-wider text-[#C8AD77] block">
                       Email Address *
                     </label>
                     <input
@@ -349,14 +529,14 @@ export default function CartDrawer() {
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       placeholder="vikram@example.com"
-                      className="w-full bg-secondary border border-foreground/10 focus:border-[#C5A059] rounded-xl px-3.5 py-2.5 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors"
+                      className="w-full bg-secondary border border-foreground/10 focus:border-[#C8AD77] rounded-xl px-3.5 py-2.5 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
 
                 {/* Street Address */}
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold tracking-wider text-[#C5A059] block">
+                  <label className="text-[10px] uppercase font-bold tracking-wider text-[#C8AD77] block">
                     Street Address & House / Apt / Landmark *
                   </label>
                   <textarea
@@ -365,14 +545,14 @@ export default function CartDrawer() {
                     value={formData.address}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                     placeholder="e.g. Penthouse 4B, Beverly Towers, Near Golf Course Road"
-                    className="w-full bg-secondary border border-foreground/10 focus:border-[#C5A059] rounded-xl px-3.5 py-2 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors resize-none"
+                    className="w-full bg-secondary border border-foreground/10 focus:border-[#C8AD77] rounded-xl px-3.5 py-2 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors resize-none"
                   />
                 </div>
 
                 {/* City, State & PIN Code */}
                 <div className="grid grid-cols-3 gap-2">
                   <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold tracking-wider text-[#C5A059] block">
+                    <label className="text-[10px] uppercase font-bold tracking-wider text-[#C8AD77] block">
                       City *
                     </label>
                     <input
@@ -381,12 +561,12 @@ export default function CartDrawer() {
                       value={formData.city}
                       onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                       placeholder="Mumbai"
-                      className="w-full bg-secondary border border-foreground/10 focus:border-[#C5A059] rounded-xl px-3 py-2.5 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors"
+                      className="w-full bg-secondary border border-foreground/10 focus:border-[#C8AD77] rounded-xl px-3 py-2.5 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold tracking-wider text-[#C5A059] block">
+                    <label className="text-[10px] uppercase font-bold tracking-wider text-[#C8AD77] block">
                       State *
                     </label>
                     <input
@@ -395,12 +575,12 @@ export default function CartDrawer() {
                       value={formData.state}
                       onChange={(e) => setFormData({ ...formData, state: e.target.value })}
                       placeholder="Maharashtra"
-                      className="w-full bg-secondary border border-foreground/10 focus:border-[#C5A059] rounded-xl px-3 py-2.5 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors"
+                      className="w-full bg-secondary border border-foreground/10 focus:border-[#C8AD77] rounded-xl px-3 py-2.5 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold tracking-wider text-[#C5A059] block">
+                    <label className="text-[10px] uppercase font-bold tracking-wider text-[#C8AD77] block">
                       PIN Code *
                     </label>
                     <input
@@ -409,14 +589,66 @@ export default function CartDrawer() {
                       value={formData.pincode}
                       onChange={(e) => setFormData({ ...formData, pincode: e.target.value })}
                       placeholder="400001"
-                      className="w-full bg-secondary border border-foreground/10 focus:border-[#C5A059] rounded-xl px-3 py-2.5 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors"
+                      className="w-full bg-secondary border border-foreground/10 focus:border-[#C8AD77] rounded-xl px-3 py-2.5 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
 
+                {/* Luxury Gift Order Option (P0 Client Specification) */}
+                <div className="p-3.5 rounded-2xl bg-secondary/80 border border-[#C8AD77]/25 space-y-2.5">
+                  <label className="flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={isGiftOrder}
+                      onChange={(e) => setIsGiftOrder(e.target.checked)}
+                      className="sr-only"
+                    />
+                    <div
+                      className={`w-4 h-4 rounded-md border flex items-center justify-center transition-colors ${
+                        isGiftOrder ? 'bg-[#C8AD77] border-[#C8AD77] text-[#103D3C]' : 'border-foreground/30'
+                      }`}
+                    >
+                      {isGiftOrder && <Check className="w-3 h-3 stroke-[3]" />}
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                      <Gift className="w-3.5 h-3.5 text-[#C8AD77]" />
+                      <span>This is a Luxury Gift (Send price-free gift slip)</span>
+                    </div>
+                  </label>
+
+                  {isGiftOrder && (
+                    <div className="space-y-2.5 pt-2 border-t border-[#C8AD77]/20">
+                      <div className="space-y-1">
+                        <label className="text-[10px] uppercase font-bold tracking-wider text-[#C8AD77] block">
+                          Recipient Name (For Gift Slip)
+                        </label>
+                        <input
+                          type="text"
+                          value={giftRecipient}
+                          onChange={(e) => setGiftRecipient(e.target.value)}
+                          placeholder="e.g. Advait Singhania"
+                          className="w-full bg-secondary border border-foreground/10 focus:border-[#C8AD77] rounded-xl px-3 py-2 text-xs text-foreground placeholder-muted-foreground focus:outline-none"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] uppercase font-bold tracking-wider text-[#C8AD77] block">
+                          Personal Gift Note
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={giftMessage}
+                          onChange={(e) => setGiftMessage(e.target.value)}
+                          placeholder="e.g. Wishing you timeless elegance on your special day."
+                          className="w-full bg-secondary border border-foreground/10 focus:border-[#C8AD77] rounded-xl px-3 py-1.5 text-xs text-foreground placeholder-muted-foreground focus:outline-none resize-none"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 {/* Payment Preference Selector */}
                 <div className="space-y-2 pt-2">
-                  <label className="text-[10px] uppercase font-bold tracking-wider text-[#C5A059] block">
+                  <label className="text-[10px] uppercase font-bold tracking-wider text-[#C8AD77] block">
                     Payment Preference
                   </label>
                   <div className="grid grid-cols-1 gap-2">
@@ -429,12 +661,12 @@ export default function CartDrawer() {
                       }
                       className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
                         formData.paymentMethod.startsWith('Prepaid')
-                          ? 'bg-[#C5A059]/15 border-[#C5A059]'
+                          ? 'bg-[#C8AD77]/15 border-[#C8AD77]'
                           : 'bg-secondary border-foreground/10 hover:border-foreground/20'
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
-                        <CreditCard className="w-4 h-4 text-[#C5A059]" />
+                        <CreditCard className="w-4 h-4 text-[#C8AD77]" />
                         <div>
                           <p className="text-xs font-bold text-foreground">
                             Prepaid UPI / QR / Card (Instant Dispatch)
@@ -447,12 +679,12 @@ export default function CartDrawer() {
                       <div
                         className={`w-4 h-4 rounded-full border flex items-center justify-center ${
                           formData.paymentMethod.startsWith('Prepaid')
-                            ? 'border-[#C5A059] bg-[#C5A059]'
+                            ? 'border-[#C8AD77] bg-[#C8AD77]'
                             : 'border-foreground/30'
                         }`}
                       >
                         {formData.paymentMethod.startsWith('Prepaid') && (
-                          <div className="w-1.5 h-1.5 rounded-full bg-[#0B0B0D]" />
+                          <div className="w-1.5 h-1.5 rounded-full bg-[#103D3C]" />
                         )}
                       </div>
                     </label>
@@ -466,12 +698,12 @@ export default function CartDrawer() {
                       }
                       className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
                         formData.paymentMethod.startsWith('Cash')
-                          ? 'bg-[#C5A059]/15 border-[#C5A059]'
+                          ? 'bg-[#C8AD77]/15 border-[#C8AD77]'
                           : 'bg-secondary border-foreground/10 hover:border-foreground/20'
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
-                        <Banknote className="w-4 h-4 text-[#C5A059]" />
+                        <Banknote className="w-4 h-4 text-[#C8AD77]" />
                         <div>
                           <p className="text-xs font-bold text-foreground">
                             Cash on Delivery (COD)
@@ -484,12 +716,12 @@ export default function CartDrawer() {
                       <div
                         className={`w-4 h-4 rounded-full border flex items-center justify-center ${
                           formData.paymentMethod.startsWith('Cash')
-                            ? 'border-[#C5A059] bg-[#C5A059]'
+                            ? 'border-[#C8AD77] bg-[#C8AD77]'
                             : 'border-foreground/30'
                         }`}
                       >
                         {formData.paymentMethod.startsWith('Cash') && (
-                          <div className="w-1.5 h-1.5 rounded-full bg-[#0B0B0D]" />
+                          <div className="w-1.5 h-1.5 rounded-full bg-[#103D3C]" />
                         )}
                       </div>
                     </label>
@@ -499,12 +731,29 @@ export default function CartDrawer() {
             </div>
 
             {/* Bottom Submit Button */}
-            <div className="border-t border-[#C5A059]/20 pt-4 mt-5 space-y-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">Total Payable Amount</span>
-                <span className="font-display text-lg font-extrabold text-[#C5A059]">
-                  {formatINR(subtotal)}
-                </span>
+            <div className="border-t border-[#C8AD77]/20 pt-4 mt-5 space-y-3">
+              <div className="space-y-1.5 text-xs">
+                {discountAmount > 0 && (
+                  <>
+                    <div className="flex items-center justify-between text-muted-foreground">
+                      <span>Subtotal</span>
+                      <span>{formatINR(subtotal)}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-[#C8AD77] font-bold">
+                      <span className="flex items-center gap-1">
+                        <Tag className="w-3 h-3" />
+                        <span>Promo ({appliedCoupon?.code})</span>
+                      </span>
+                      <span>-{formatINR(discountAmount)}</span>
+                    </div>
+                  </>
+                )}
+                <div className="flex items-center justify-between pt-1">
+                  <span className="text-muted-foreground font-medium">Total Payable Amount</span>
+                  <span className="font-display text-lg font-extrabold text-[#C8AD77]">
+                    {formatINR(payableTotal)}
+                  </span>
+                </div>
               </div>
 
               <div className="flex gap-2.5">
@@ -532,7 +781,7 @@ export default function CartDrawer() {
               </div>
 
               <div className="flex items-center justify-center gap-2 text-[10px] text-muted-foreground">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#C5A059]" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#C8AD77]" />
                 <span>100% Sealed Original Bottles · Direct Air Transit</span>
               </div>
             </div>
@@ -541,8 +790,8 @@ export default function CartDrawer() {
           /* Step 1: Standard Bag View */
           <>
             {/* Free Delivery Bar */}
-            <div className="mt-4 p-3 rounded-xl bg-foreground/[0.03] border border-[#C5A059]/20 flex items-center gap-2.5 text-xs text-foreground">
-              <Truck className="w-4 h-4 text-[#C5A059] shrink-0" />
+            <div className="mt-4 p-3 rounded-xl bg-foreground/[0.03] border border-[#C8AD77]/20 flex items-center gap-2.5 text-xs text-foreground">
+              <Truck className="w-4 h-4 text-[#C8AD77] shrink-0" />
               <span>
                 <strong className="text-foreground">Free Express Air Shipping</strong>{' '}
                 applied to all full-size bottles
@@ -553,7 +802,7 @@ export default function CartDrawer() {
             <div className="mt-5 flex-1 space-y-3.5 overflow-y-auto pr-1">
               {cart.length === 0 ? (
                 <div className="py-20 text-center flex flex-col items-center justify-center space-y-3">
-                  <div className="w-12 h-12 rounded-full bg-foreground/[0.04] flex items-center justify-center text-muted-foreground border border-[#C5A059]/25">
+                  <div className="w-12 h-12 rounded-full bg-foreground/[0.04] flex items-center justify-center text-muted-foreground border border-[#C8AD77]/25">
                     <ShoppingBag className="w-6 h-6" />
                   </div>
                   <p className="text-sm text-foreground font-bold">
@@ -567,7 +816,7 @@ export default function CartDrawer() {
                 cart.map((item) => (
                   <div
                     key={item.product.id}
-                    className="p-3.5 rounded-2xl bg-card border border-[#C5A059]/20 flex items-center gap-3.5 hover:border-[#C5A059]/50 transition-colors shadow-sm"
+                    className="p-3.5 rounded-2xl bg-card border border-[#C8AD77]/20 flex items-center gap-3.5 hover:border-[#C8AD77]/50 transition-colors shadow-sm"
                   >
                     {/* Thumbnail */}
                     <div className="relative h-16 w-16 shrink-0 rounded-xl bg-[#F5EEDB] p-1 overflow-hidden">
@@ -581,7 +830,7 @@ export default function CartDrawer() {
 
                     {/* Info */}
                     <div className="flex-1 min-w-0">
-                      <span className="text-[10px] uppercase tracking-wider text-[#C5A059] font-bold block">
+                      <span className="text-[10px] uppercase tracking-wider text-[#C8AD77] font-bold block">
                         {item.product.house}
                       </span>
                       <h4 className="text-xs font-bold text-foreground truncate">
@@ -593,12 +842,12 @@ export default function CartDrawer() {
 
                       {/* Quantity Controls */}
                       <div className="flex items-center gap-2 mt-2">
-                        <div className="flex items-center rounded-lg bg-foreground/[0.04] border border-[#C5A059]/25 p-0.5">
+                        <div className="flex items-center rounded-lg bg-foreground/[0.04] border border-[#C8AD77]/25 p-0.5">
                           <button
                             onClick={() =>
                               updateQuantity(item.product.id, item.quantity - 1)
                             }
-                            className="p-1 hover:text-[#C5A059] text-muted-foreground cursor-pointer"
+                            className="p-1 hover:text-[#C8AD77] text-muted-foreground cursor-pointer"
                             aria-label="Decrease quantity"
                           >
                             <Minus className="w-3 h-3" />
@@ -610,7 +859,7 @@ export default function CartDrawer() {
                             onClick={() =>
                               updateQuantity(item.product.id, item.quantity + 1)
                             }
-                            className="p-1 hover:text-[#C5A059] text-muted-foreground cursor-pointer"
+                            className="p-1 hover:text-[#C8AD77] text-muted-foreground cursor-pointer"
                             aria-label="Increase quantity"
                           >
                             <Plus className="w-3 h-3" />
@@ -633,17 +882,112 @@ export default function CartDrawer() {
 
             {/* Cart Footer / Proceed to Shipping */}
             {cart.length > 0 && (
-              <div className="border-t border-[#C5A059]/20 pt-5 space-y-3.5">
+              <div className="border-t border-[#C8AD77]/20 pt-4 space-y-3">
+                {/* Coupon / Promo Code Input (Acceptance Test #9) */}
+                <div>
+                  {appliedCoupon ? (
+                    <div className="p-2.5 rounded-xl bg-[#C8AD77]/15 border border-[#C8AD77]/40 flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-2">
+                        <Tag className="w-3.5 h-3.5 text-[#C8AD77]" />
+                        <span className="font-mono font-extrabold text-[#C8AD77]">{appliedCoupon.code}</span>
+                        <span className="text-[11px] text-muted-foreground">
+                          (-{appliedCoupon.type === 'percentage' ? `${appliedCoupon.value}%` : formatINR(appliedCoupon.value)})
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleRemoveCoupon}
+                        className="text-[10px] text-red-400 hover:text-red-300 font-bold uppercase cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleApplyCoupon} className="space-y-1.5">
+                      <div className="flex gap-2">
+                        <div className="relative flex-1">
+                          <Tag className="w-3.5 h-3.5 text-[#C8AD77] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            type="text"
+                            value={couponCode}
+                            onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                            placeholder="Promo code (e.g. MAVERICK10)"
+                            className="w-full bg-secondary border border-foreground/10 focus:border-[#C8AD77] rounded-xl pl-8 pr-3 py-2 text-xs font-mono uppercase text-foreground placeholder-muted-foreground focus:outline-none"
+                          />
+                        </div>
+                        <button
+                          type="submit"
+                          disabled={isApplyingCoupon || !couponCode.trim()}
+                          className="px-3.5 py-2 rounded-xl gold-button text-xs font-bold uppercase tracking-wider disabled:opacity-50 cursor-pointer"
+                        >
+                          {isApplyingCoupon ? '...' : 'Apply'}
+                        </button>
+                      </div>
+                      {couponError && (
+                        <p className="text-[11px] text-red-400 font-medium pl-1">{couponError}</p>
+                      )}
+                    </form>
+                  )}
+                </div>
+
+                {/* Order Special Note Section (Client PDF Screenshot 2) */}
+                <div className="border border-[#C8AD77]/25 rounded-xl bg-foreground/[0.02] p-2.5">
+                  <div
+                    onClick={() => setShowNoteInput(!showNoteInput)}
+                    className="flex items-center justify-between text-xs cursor-pointer select-none"
+                  >
+                    <div className="flex items-center gap-1.5 text-foreground font-bold">
+                      <FileText className="w-3.5 h-3.5 text-[#C8AD77]" />
+                      <span>Order Note / Delivery Instructions</span>
+                      {customerNote.trim() && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#C8AD77]" />
+                      )}
+                    </div>
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#C8AD77] hover:underline">
+                      {showNoteInput ? 'Done' : customerNote.trim() ? 'Edit' : '+ Add Note'}
+                    </span>
+                  </div>
+
+                  {(showNoteInput || customerNote.trim()) && (
+                    <div className="pt-2">
+                      <textarea
+                        rows={2}
+                        value={customerNote}
+                        onChange={(e) => setCustomerNote(e.target.value)}
+                        placeholder="Add special instructions, gate code, or delivery time preference..."
+                        className="w-full bg-secondary border border-foreground/10 focus:border-[#C8AD77] rounded-xl px-3 py-1.5 text-xs text-foreground placeholder-muted-foreground focus:outline-none resize-none"
+                      />
+                    </div>
+                  )}
+                </div>
+
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">Subtotal</span>
-                  <span className="font-display text-lg font-extrabold text-foreground">
+                  <span className="font-display text-sm font-extrabold text-foreground">
                     {formatINR(subtotal)}
                   </span>
                 </div>
 
+                {discountAmount > 0 && (
+                  <div className="flex items-center justify-between text-xs text-[#C8AD77] font-bold">
+                    <span className="flex items-center gap-1">
+                      <Percent className="w-3 h-3" />
+                      <span>Promo Discount ({appliedCoupon?.code})</span>
+                    </span>
+                    <span>-{formatINR(discountAmount)}</span>
+                  </div>
+                )}
+
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>Express Air Shipping</span>
-                  <span className="text-[#C5A059] font-bold uppercase">Free</span>
+                  <span className="text-[#C8AD77] font-bold uppercase">Free</span>
+                </div>
+
+                <div className="flex items-center justify-between text-xs pt-1 border-t border-foreground/[0.06]">
+                  <span className="text-foreground font-bold">Estimated Payable</span>
+                  <span className="font-display text-lg font-extrabold text-[#C8AD77]">
+                    {formatINR(payableTotal)}
+                  </span>
                 </div>
 
                 <button
@@ -655,7 +999,7 @@ export default function CartDrawer() {
                 </button>
 
                 <div className="flex items-center justify-center gap-2 text-[10px] text-muted-foreground">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#C5A059]" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#C8AD77]" />
                   <span>256-Bit SSL Encrypted · Direct Air Transit</span>
                 </div>
               </div>
