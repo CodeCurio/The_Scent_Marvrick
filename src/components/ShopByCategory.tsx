@@ -253,6 +253,7 @@ export default function ShopByCategory() {
             src={oudCat.bgImage}
             alt={oudCat.title}
             fill
+            unoptimized={!oudCat.bgImage.startsWith('/') || oudCat.bgImage.startsWith('//')}
             className="object-cover transition-transform duration-700 group-hover:scale-110"
             sizes="(max-width: 768px) 100vw, 500px"
             priority={false}
@@ -305,6 +306,7 @@ export default function ShopByCategory() {
                 src={cat.bgImage}
                 alt={cat.title}
                 fill
+                unoptimized={!cat.bgImage.startsWith('/') || cat.bgImage.startsWith('//')}
                 className="object-cover transition-transform duration-700 group-hover:scale-110"
                 sizes="(max-width: 768px) 50vw, 250px"
               />
@@ -357,6 +359,7 @@ export default function ShopByCategory() {
             src={oudCat.bgImage}
             alt={oudCat.title}
             fill
+            unoptimized={!oudCat.bgImage.startsWith('/') || oudCat.bgImage.startsWith('//')}
             className="object-cover transition-transform duration-700 group-hover:scale-105"
             sizes="(max-width: 1200px) 60vw, 700px"
           />
@@ -364,7 +367,7 @@ export default function ShopByCategory() {
 
           <div>
             <div className="flex items-center justify-between gap-3 relative z-10">
-              <span className="gold-badge text-[10px] uppercase font-extrabold tracking-wider px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
+              <span className="text-[10px] uppercase font-extrabold tracking-wider px-3 py-1 rounded-full bg-[#103D3C]/85 border border-[#C8AD77]/50 text-[#F0E2C8] flex items-center gap-1.5 shadow-sm">
                 <Crown className="w-3 h-3 text-[#C8AD77]" />
                 <span>{oudCat.badge}</span>
               </span>
@@ -435,6 +438,7 @@ export default function ShopByCategory() {
             src={frenchCat.bgImage}
             alt={frenchCat.title}
             fill
+            unoptimized={!frenchCat.bgImage.startsWith('/') || frenchCat.bgImage.startsWith('//')}
             className="object-cover transition-transform duration-700 group-hover:scale-105"
             sizes="(max-width: 1200px) 40vw, 500px"
           />
@@ -442,7 +446,7 @@ export default function ShopByCategory() {
 
           <div>
             <div className="flex items-center justify-between gap-3 relative z-10">
-              <span className="gold-badge text-[10px] uppercase font-extrabold tracking-wider px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
+              <span className="text-[10px] uppercase font-extrabold tracking-wider px-3 py-1 rounded-full bg-[#103D3C]/85 border border-[#C8AD77]/50 text-[#F0E2C8] flex items-center gap-1.5 shadow-sm">
                 <Sparkles className="w-3 h-3 text-[#C8AD77]" />
                 <span>{frenchCat.badge}</span>
               </span>
@@ -515,6 +519,7 @@ export default function ShopByCategory() {
                 src={cat.bgImage}
                 alt={cat.title}
                 fill
+                unoptimized={!cat.bgImage.startsWith('/') || cat.bgImage.startsWith('//')}
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
                 sizes="(max-width: 1200px) 33vw, 400px"
               />
@@ -522,7 +527,7 @@ export default function ShopByCategory() {
 
               <div>
                 <div className="flex items-center justify-between gap-2 z-10 relative">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider gold-badge px-3 py-1 rounded-full flex items-center gap-1.5">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider bg-[#103D3C]/85 border border-[#C8AD77]/50 text-[#F0E2C8] px-3 py-1 rounded-full flex items-center gap-1.5">
                     <Icon className="w-3 h-3 text-[#C8AD77]" />
                     <span>{cat.badge}</span>
                   </span>

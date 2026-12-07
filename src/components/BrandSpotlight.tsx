@@ -1,85 +1,30 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Sparkles, Crown } from 'lucide-react'
-
-interface BrandItem {
-  name: string
-  origin: string
-  specialty: string
-  link: string
-  tier: 'Middle Eastern' | 'French' | 'Niche'
-}
-
-const BRANDS: BrandItem[] = [
-  {
-    name: 'Ahmed Al Maghribi',
-    origin: 'Sharjah · UAE',
-    specialty: 'Rare Aged Cambodian Agarwood & Taif Rose',
-    link: '/shop?q=ahmed',
-    tier: 'Middle Eastern',
-  },
-  {
-    name: 'Afnan Perfumes',
-    origin: 'Dubai · UAE',
-    specialty: 'High-Concentration Date Night Elixirs (9 PM)',
-    link: '/shop?q=afnan',
-    tier: 'Middle Eastern',
-  },
-  {
-    name: 'Rayhaan',
-    origin: 'Dubai · UAE',
-    specialty: 'Nuclear Beast-Mode Nocturnal Blends',
-    link: '/shop?q=rayhaan',
-    tier: 'Middle Eastern',
-  },
-  {
-    name: 'Armaf',
-    origin: 'Dubai · UAE',
-    specialty: 'World-Renowned Sillage & Projection Giants',
-    link: '/shop?q=armaf',
-    tier: 'Middle Eastern',
-  },
-  {
-    name: 'Lattafa Perfumes',
-    origin: 'Dubai · UAE',
-    specialty: 'Arabian Royal Amber & Velvet Woods',
-    link: '/shop?q=lattafa',
-    tier: 'Middle Eastern',
-  },
-  {
-    name: 'Rasasi',
-    origin: 'Dubai · UAE',
-    specialty: 'Pioneers of Oriental Pure Attars & Extraits',
-    link: '/shop?q=rasasi',
-    tier: 'Middle Eastern',
-  },
-  {
-    name: 'Parfums de Marly',
-    origin: 'Paris · France',
-    specialty: 'Haute Parfumerie (Layton, Pegasus)',
-    link: '/shop?q=layton',
-    tier: 'French',
-  },
-  {
-    name: 'Christian Dior',
-    origin: 'Paris · France',
-    specialty: 'Iconic Designer Haute (Sauvage Elixir)',
-    link: '/shop?q=dior',
-    tier: 'French',
-  },
-]
+import { ArrowRight, Crown } from 'lucide-react'
+import { BrandPartner, INITIAL_BRAND_PARTNERS, getStoredBrands } from '@/lib/services/storeService'
 
 export default function BrandSpotlight() {
   const [activeTab, setActiveTab] = useState<'all' | 'middle-eastern' | 'french' | 'niche'>('middle-eastern')
+  const [brands, setBrands] = useState<BrandPartner[]>(INITIAL_BRAND_PARTNERS)
 
-  const filteredBrands = BRANDS.filter((b) => {
-    if (activeTab === 'all') return true
-    if (activeTab === 'middle-eastern') return b.tier === 'Middle Eastern'
-    if (activeTab === 'french') return b.tier === 'French'
-    return b.tier === 'Niche' || b.tier === 'Middle Eastern'
-  })
+  useEffect(() => {
+    const load = () => getStoredBrands().then(setBrands)
+    load()
+    window.addEventListener('tsm-cms-updated', load)
+    return () => window.removeEventListener('tsm-cms-updated', load)
+  }, [])
+
+  const filteredBrands = brands
+    .filter((b) => b.active)
+    .filter((b) => {
+      if (activeTab === 'all') return true
+      if (activeTab === 'middle-eastern') return b.tier === 'Middle Eastern'
+      if (activeTab === 'french') return b.tier === 'French'
+      return b.tier === 'Niche' || b.tier === 'Middle Eastern'
+    })
+    .sort((a, b) => Number(!!b.featured) - Number(!!a.featured))
 
   return (
     <section className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
@@ -149,18 +94,38 @@ export default function BrandSpotlight() {
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 mt-8">
         {filteredBrands.map((brand) => (
           <Link
-            key={brand.name}
+            key={brand.id || brand.name}
             href={brand.link}
-            className="group p-5 rounded-2xl bg-card border border-[#E5DFD3] dark:border-[#C8AD77]/25 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#C8AD77] flex flex-col justify-between min-h-[140px]"
+            className={`group p-5 rounded-2xl bg-card border shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#C8AD77] flex flex-col justify-between min-h-[150px] ${
+              brand.featured
+                ? 'border-[#C8AD77]/65 ring-1 ring-[#C8AD77]/25'
+                : 'border-[#E5DFD3] dark:border-[#C8AD77]/25'
+            }`}
           >
-            <div className="space-y-1">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-[#C8AD77] block">
-                {brand.origin}
-              </span>
+            <div className="space-y-1.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  {brand.logoUrl && (
+                    <img
+                      src={brand.logoUrl}
+                      alt={brand.name}
+                      className="w-8 h-8 rounded-lg object-contain border border-[#C8AD77]/25 bg-white p-0.5 shrink-0"
+                    />
+                  )}
+                  <span className="text-[10px] uppercase font-bold tracking-wider text-[#C8AD77] block truncate">
+                    {brand.origin}
+                  </span>
+                </div>
+                {brand.featured && (
+                  <span className="px-2 py-0.5 rounded-full bg-[#C8AD77]/20 text-[#9A7435] dark:text-[#DFC48F] text-[9px] font-black uppercase shrink-0">
+                    Featured
+                  </span>
+                )}
+              </div>
               <h3 className="font-display text-base sm:text-lg font-bold text-foreground group-hover:text-[#C8AD77] transition-colors leading-snug">
                 {brand.name}
               </h3>
-              <p className="text-[11px] text-muted-foreground line-clamp-2 pt-1 font-normal">
+              <p className="text-[11px] text-muted-foreground line-clamp-2 pt-0.5 font-normal">
                 {brand.specialty}
               </p>
             </div>

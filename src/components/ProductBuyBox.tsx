@@ -80,7 +80,7 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
             <span className="text-xs uppercase font-extrabold tracking-[0.25em] text-[#C8AD77]">
               {product.house}
             </span>
-            <span className="text-white/20">·</span>
+            <span className="text-foreground/25">·</span>
             <span className="text-xs text-muted-foreground font-medium">
               {product.category === 'middle-eastern' ? 'Middle Eastern Haute' : 'French Niche'}
             </span>
@@ -192,9 +192,9 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
         {/* WhatsApp Direct Order Button */}
         <button
           onClick={handleWhatsAppOrder}
-          className="w-full py-3.5 px-6 rounded-2xl bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-400 border border-emerald-500/40 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg hover:scale-[1.01]"
+          className="w-full py-3.5 px-6 rounded-2xl bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-700 dark:text-emerald-400 border border-emerald-600/35 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg hover:scale-[1.01]"
         >
-          <MessageCircle className="w-4 h-4 text-emerald-400" />
+          <MessageCircle className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
           <span>Instant Order via WhatsApp Concierge</span>
         </button>
       </div>

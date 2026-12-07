@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { Clock, Wind, Star, Zap, ShieldCheck, Flame, Sun, Snowflake } from 'lucide-react'
+import { Clock, Wind, Star, Zap, ShieldCheck, Flame } from 'lucide-react'
 
 interface ScentPerformanceRadarProps {
   longevity: string
@@ -11,6 +11,7 @@ interface ScentPerformanceRadarProps {
   origin: string
   rating: number
   reviewsCount: number
+  complimentScore?: string
 }
 
 export default function ScentPerformanceRadar({
@@ -21,6 +22,7 @@ export default function ScentPerformanceRadar({
   origin,
   rating,
   reviewsCount,
+  complimentScore,
 }: ScentPerformanceRadarProps) {
   return (
     <div className="rounded-3xl p-6 sm:p-8 bg-card border border-[#C8AD77]/25 shadow-xl space-y-6">
@@ -73,7 +75,7 @@ export default function ScentPerformanceRadar({
           </div>
           <p className="text-sm font-extrabold text-foreground">{sillage}</p>
           <div className="w-full h-1.5 rounded-full bg-foreground/[0.08] overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-[#C8AD77] to-[#DFCDA4] w-[90%] rounded-full shadow-[0_0_8px_rgba(200, 173, 119,0.5)]" />
+            <div className="h-full bg-gradient-to-r from-[#C8AD77] to-[#DFCDA4] w-[90%] rounded-full shadow-[0_0_8px_rgba(200,173,119,0.5)]" />
           </div>
         </div>
 
@@ -92,19 +94,25 @@ export default function ScentPerformanceRadar({
           <p className="text-[11px] text-muted-foreground">Directly distilled in {origin}</p>
         </div>
 
-        {/* 4. Ideal Occasion */}
+        {/* 4. Ideal Occasion & Compliment Score */}
         <div className="p-4 rounded-2xl bg-secondary border border-[#C8AD77]/20 space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-[#C8AD77] text-xs font-bold">
               <ShieldCheck className="w-4 h-4" />
-              <span>Ideal Occasion Match</span>
+              <span>Ideal Occasion &amp; Compliments</span>
             </div>
-            <span className="text-[10px] font-black text-[#C8AD77] bg-[#C8AD77]/10 px-2 py-0.5 rounded border border-[#C8AD77]/20">
-              Signature
-            </span>
+            {complimentScore && (
+              <span className="text-[10px] font-black text-[#C8AD77] bg-[#C8AD77]/10 px-2 py-0.5 rounded border border-[#C8AD77]/20">
+                {complimentScore}
+              </span>
+            )}
           </div>
           <p className="text-sm font-extrabold text-foreground">{occasion}</p>
-          <p className="text-[11px] text-muted-foreground">Tailored for compliments and presence</p>
+          <p className="text-[11px] text-muted-foreground">
+            {complimentScore
+              ? `Rated ${complimentScore} for compliments & presence`
+              : 'Tailored for compliments and presence'}
+          </p>
         </div>
       </div>
     </div>

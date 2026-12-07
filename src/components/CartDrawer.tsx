@@ -32,8 +32,10 @@ import {
   getStoredSettings,
   DEFAULT_STORE_SETTINGS,
   getStoredCoupons,
+  saveStoredCoupon,
+  getStoredCustomers,
   saveStoredCustomer,
-  addStoredLedgerEntry,
+  reserveAndCommitCartStock,
   isPorterEligible,
   Coupon,
   Order,
@@ -142,6 +144,10 @@ export default function CartDrawer() {
         setCouponError(`Promo code "${code}" is currently disabled.`)
         return
       }
+      if (found.totalUsageLimit && found.usedCount >= found.totalUsageLimit) {
+        setCouponError(`Promo code "${code}" has reached its maximum usage limit.`)
+        return
+      }
       if (new Date(found.endDate) < new Date()) {
         setCouponError(`Promo code "${code}" expired on ${found.endDate}.`)
         return
@@ -149,6 +155,20 @@ export default function CartDrawer() {
       if (found.minSpend && subtotal < found.minSpend) {
         setCouponError(`Minimum bag value for "${code}" is ${formatINR(found.minSpend)}.`)
         return
+      }
+      if (found.eligibleCategories && !found.eligibleCategories.includes('all')) {
+        const hasEligibleCat = cart.some((it) => found.eligibleCategories?.includes(it.product.category))
+        if (!hasEligibleCat) {
+          setCouponError(`"${code}" applies only to ${found.eligibleCategories.join(', ')} fragrances.`)
+          return
+        }
+      }
+      if (found.eligibleProductIds && found.eligibleProductIds.length > 0) {
+        const hasEligibleProd = cart.some((it) => found.eligibleProductIds?.includes(it.product.id))
+        if (!hasEligibleProd) {
+          setCouponError(`"${code}" is restricted to selected fragrances only.`)
+          return
+        }
       }
       setAppliedCoupon(found)
       setCouponError('')
@@ -209,6 +229,7 @@ export default function CartDrawer() {
       totalAmount: payableTotal,
       status: 'Processing' as const,
       date: dateFormatted,
+      createdAt: now.toISOString(),
       paymentMethod: formData.paymentMethod,
       customerNote: customerNote.trim() || undefined,
       shippingAddress: {
@@ -270,45 +291,84 @@ export default function CartDrawer() {
     }
 
     try {
-      await createStoredOrder(newOrder)
-
-      // Sync customer record
-      await saveStoredCustomer({
-        id: `cust-${Date.now()}`,
-        name: formData.name.trim(),
-        email: formData.email.trim() || 'client@scentmaverick.in',
-        phone: formData.phone.trim(),
-        city: formData.city.trim(),
-        addresses: [
-          {
-            street: formData.address.trim(),
-            city: formData.city.trim(),
-            state: formData.state.trim() || 'Maharashtra',
-            postcode: formData.pincode.trim(),
-          },
-        ],
-        orderCount: 1,
-        totalSpend: payableTotal,
-        netSpend: payableTotal,
-        tier: payableTotal >= 15000 ? 'VIP Sovereign' : payableTotal >= 7000 ? 'Collector' : 'Client',
-        joinedDate: dateFormatted,
-        notes: isGiftOrder ? 'Client requested gift packaging' : 'Standard express air fulfillment',
+      // Atomic stock check, reservation lock & decrement before order commitment
+      const lockItems = cart.map((item) => {
+        const matchedVariant = item.product.variants?.[0]
+        return {
+          productId: item.product.id,
+          productName: item.product.name,
+          variantSku:
+            matchedVariant?.sku ||
+            `TSM-${item.product.id.toUpperCase().slice(0, 8)}-100ML`,
+          quantity: item.quantity,
+        }
       })
 
-      // Sync stock ledger entry for each item
-      for (const item of cart) {
-        await addStoredLedgerEntry({
-          id: `ldg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          variantSku: `TSM-${item.product.id.toUpperCase().slice(0, 8)}-100ML`,
-          productName: item.product.name,
-          changeQty: -item.quantity,
-          resultingBalance: Math.max(0, 10 - item.quantity),
-          reason: 'PURCHASE',
-          orderId: orderId,
-          timestamp: dateFormatted,
-          actor: 'Checkout System',
+      const stockLock = await reserveAndCommitCartStock(lockItems, orderId)
+      if (!stockLock.ok) {
+        setIsCheckingOut(false)
+        alert(stockLock.error || 'Selected bottle just went out of stock. Please update your bag.')
+        return
+      }
+
+      await createStoredOrder(newOrder)
+
+      // Increment usedCount in Supabase if a promo code was redeemed
+      if (appliedCoupon) {
+        await saveStoredCoupon({
+          ...appliedCoupon,
+          usedCount: (appliedCoupon.usedCount || 0) + 1,
         })
       }
+
+      // Sync customer record cleanly (increment stats if returning client)
+      const customerEmail = formData.email.trim() || 'client@scentmaverick.in'
+      const existingCustomers = await getStoredCustomers()
+      const prevCust = existingCustomers.find(
+        (c) => c.email.toLowerCase() === customerEmail.toLowerCase()
+      )
+      const nextTotalSpend = (prevCust?.totalSpend || 0) + payableTotal
+      const nextNetSpend = (prevCust?.netSpend || 0) + payableTotal
+      const newAddress = {
+        street: formData.address.trim(),
+        city: formData.city.trim(),
+        state: formData.state.trim() || 'Maharashtra',
+        postcode: formData.pincode.trim(),
+      }
+      const existingAddrs = prevCust?.addresses || []
+      const hasSameAddr = existingAddrs.some(
+        (a) => a.postcode === newAddress.postcode && a.street === newAddress.street
+      )
+
+      await saveStoredCustomer({
+        id: prevCust?.id || `cust-${Date.now()}`,
+        name: formData.name.trim(),
+        email: customerEmail,
+        phone: formData.phone.trim(),
+        city: formData.city.trim(),
+        addresses: hasSameAddr ? existingAddrs : [newAddress, ...existingAddrs],
+        orderCount: (prevCust?.orderCount || 0) + 1,
+        totalSpend: nextTotalSpend,
+        netSpend: nextNetSpend,
+        tier:
+          nextNetSpend >= 25000
+            ? 'VIP Sovereign'
+            : nextNetSpend >= 8000
+              ? 'Collector'
+              : 'Client',
+        status: prevCust?.status || 'Active',
+        joinedDate:
+          prevCust?.joinedDate ||
+          now.toLocaleDateString('en-IN', {
+            month: 'short',
+            year: 'numeric',
+            timeZone: 'Asia/Kolkata',
+          }),
+        createdAt: prevCust?.createdAt || now.toISOString(),
+        notes: isGiftOrder
+          ? 'Client requested gift packaging'
+          : prevCust?.notes || 'Standard express air fulfillment',
+      })
     } catch (err) {
       console.error('Error creating stored order:', err)
     }

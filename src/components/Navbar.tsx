@@ -18,8 +18,17 @@ import {
 } from 'lucide-react'
 import { useCart } from '@/context/CartContext'
 import { useAuth } from '@/context/AuthContext'
-import { PRODUCTS, formatINR } from '@/data/fragrances'
+import { PRODUCTS, Product, formatINR } from '@/data/fragrances'
 import { useTheme } from 'next-themes'
+import {
+  getStoredSettings,
+  DEFAULT_STORE_SETTINGS,
+  StoreSettings,
+  getStoredBrands,
+  INITIAL_BRAND_PARTNERS,
+  BrandPartner,
+  getStoredProducts,
+} from '@/lib/services/storeService'
 
 interface NavbarProps {
   onOpenAuth?: () => void
@@ -75,6 +84,9 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
+  const [storeSettings, setStoreSettings] = useState<StoreSettings>(DEFAULT_STORE_SETTINGS)
+  const [headerBrands, setHeaderBrands] = useState<BrandPartner[]>(INITIAL_BRAND_PARTNERS.filter((b) => b.showInHeader && b.active))
+  const [productsList, setProductsList] = useState<Product[]>(PRODUCTS)
 
   const isAdmin = user?.email === 'thescentmaverick@gmail.com' || user?.email?.includes('admin')
 
@@ -85,11 +97,35 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
 
   useEffect(() => {
     setMounted(true)
+    const loadCms = () => {
+      getStoredSettings().then(setStoreSettings)
+      getStoredBrands().then((list) => setHeaderBrands(list.filter((b) => b.showInHeader && b.active)))
+    }
+    const loadProducts = () => {
+      getStoredProducts().then(setProductsList)
+    }
+    loadCms()
+    loadProducts()
+
+    const handleSettingsUpdate = (e: CustomEvent<StoreSettings>) => {
+      if (e.detail) setStoreSettings(e.detail)
+    }
+
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 30)
     }
     window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+    window.addEventListener('tsm-settings-updated' as any, handleSettingsUpdate)
+    window.addEventListener('tsm-cms-updated', loadCms)
+    window.addEventListener('tsm-products-updated', loadProducts)
+    window.addEventListener('storage', loadProducts)
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('tsm-settings-updated' as any, handleSettingsUpdate)
+      window.removeEventListener('tsm-cms-updated', loadCms)
+      window.removeEventListener('tsm-products-updated', loadProducts)
+      window.removeEventListener('storage', loadProducts)
+    }
   }, [])
 
   // Auto focus search input when opened
@@ -139,14 +175,14 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
   const previewResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
     if (!q) return []
-    return PRODUCTS.filter(
+    return productsList.filter(
       (p) =>
         p.name.toLowerCase().includes(q) ||
         p.house.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q) ||
         p.notes?.some((n) => n.toLowerCase().includes(q))
     ).slice(0, 4)
-  }, [searchQuery])
+  }, [searchQuery, productsList])
 
   const handleDropdownEnter = (menu: 'brands' | 'me' | 'french' | 'niche') => {
     if (dropdownTimeoutRef.current) clearTimeout(dropdownTimeoutRef.current)
@@ -174,9 +210,13 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
         {/* ── 1. PROMINENT, PRESTIGIOUS BRAND LOGO LOCKUP ── */}
         <div className="max-w-7xl mx-auto px-4 flex flex-col items-center justify-center pb-2.5 sm:pb-3.5">
           <Link href="/" className="group flex flex-col items-center cursor-pointer select-none">
-            {/* Authentic Brand Logo Image with light/dark adaptation matching Screenshot 3 */}
+            {/* Authentic Brand Logo Image with light/dark adaptation matching CMS */}
             <img
-              src={isDark ? '/images/logo-dark.png' : '/images/logo.png'}
+              src={
+                isDark
+                  ? storeSettings.logoDarkUrl || '/images/logo-dark.png'
+                  : storeSettings.logoLightUrl || '/images/logo.png'
+              }
               alt="The Scent Maverick"
               className="h-14 sm:h-16 lg:h-20 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.02] drop-shadow-[0_4px_16px_rgba(200,173,119,0.18)]"
             />
@@ -210,22 +250,37 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                     <p className="text-[9px] uppercase font-black text-[#C8AD77] tracking-widest pb-2 border-b border-[#2D615C]">
                       Curated Fragrance Houses
                     </p>
-                    <div className="grid grid-cols-2 gap-2 mt-2.5">
-                      {BRANDS_LIST.map((b) => (
-                        <Link
-                          key={b.name}
-                          href={b.link}
-                          onClick={() => setActiveDropdown(null)}
-                          className="p-2 rounded-xl bg-white/[0.03] hover:bg-[#C8AD77]/15 border border-transparent hover:border-[#C8AD77]/30 transition-all text-left group"
-                        >
-                          <span className="text-xs font-bold text-foreground group-hover:text-[#F0E2C8] block truncate">
-                            {b.name}
-                          </span>
-                          <span className="text-[9px] text-[#CAD8D5]/70 block truncate">
-                            {b.origin}
-                          </span>
-                        </Link>
-                      ))}
+                    <div className="grid grid-cols-2 gap-2 mt-2.5 max-h-80 overflow-y-auto">
+                      {(headerBrands.length > 0 ? headerBrands : BRANDS_LIST).map((b) => {
+                        const logoSrc =
+                          'logoUrl' in b && typeof b.logoUrl === 'string' && b.logoUrl.trim()
+                            ? b.logoUrl
+                            : null
+                        return (
+                          <Link
+                            key={b.name}
+                            href={b.link}
+                            onClick={() => setActiveDropdown(null)}
+                            className="p-2 rounded-xl bg-white/[0.03] hover:bg-[#C8AD77]/15 border border-transparent hover:border-[#C8AD77]/30 transition-all text-left group flex items-center gap-2"
+                          >
+                            {logoSrc && (
+                              <img
+                                src={logoSrc}
+                                alt={b.name}
+                                className="w-6 h-6 rounded-md object-contain bg-white/90 p-0.5 shrink-0"
+                              />
+                            )}
+                            <div className="min-w-0">
+                              <span className="text-xs font-bold text-[#F7F2E7] group-hover:text-[#F0E2C8] block truncate">
+                                {b.name}
+                              </span>
+                              <span className="text-[9px] text-[#CAD8D5]/70 block truncate">
+                                {b.origin}
+                              </span>
+                            </div>
+                          </Link>
+                        )
+                      })}
                     </div>
                   </div>
                 )}
@@ -255,7 +310,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                         onClick={() => setActiveDropdown(null)}
                         className="p-2 rounded-xl bg-white/[0.03] hover:bg-[#C8AD77]/15 block transition-all group"
                       >
-                        <span className="text-xs font-bold text-foreground group-hover:text-[#F0E2C8] block">
+                        <span className="text-xs font-bold text-[#F7F2E7] group-hover:text-[#F0E2C8] block">
                           {c.title}
                         </span>
                         <span className="text-[10px] text-[#CAD8D5]/70 block">
@@ -291,7 +346,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                         onClick={() => setActiveDropdown(null)}
                         className="p-2 rounded-xl bg-white/[0.03] hover:bg-[#C8AD77]/15 block transition-all group"
                       >
-                        <span className="text-xs font-bold text-foreground group-hover:text-[#F0E2C8] block">
+                        <span className="text-xs font-bold text-[#F7F2E7] group-hover:text-[#F0E2C8] block">
                           {c.title}
                         </span>
                         <span className="text-[10px] text-[#CAD8D5]/70 block">
@@ -327,7 +382,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                         onClick={() => setActiveDropdown(null)}
                         className="p-2 rounded-xl bg-white/[0.03] hover:bg-[#C8AD77]/15 block transition-all group"
                       >
-                        <span className="text-xs font-bold text-foreground group-hover:text-[#F0E2C8] block">
+                        <span className="text-xs font-bold text-[#F7F2E7] group-hover:text-[#F0E2C8] block">
                           {c.title}
                         </span>
                         <span className="text-[10px] text-[#CAD8D5]/70 block">
@@ -344,7 +399,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
             <div className="lg:hidden flex items-center">
               <button
                 onClick={() => setMobileMenuOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] text-xs font-bold text-foreground hover:text-[#C8AD77] border border-[#C8AD77]/30 cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] text-xs font-bold text-[#F7F2E7] hover:text-[#C8AD77] border border-[#C8AD77]/30 cursor-pointer"
                 aria-label="Open Mobile Menu"
               >
                 <Menu className="w-3.5 h-3.5 text-[#C8AD77]" />
@@ -377,7 +432,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search perfumes, oud, notes..."
-                        className="w-full bg-white/[0.05] border border-[#2D615C] rounded-xl px-3 py-1.5 text-xs text-foreground placeholder-[#CAD8D5]/60 focus:outline-none focus:border-[#C8AD77]"
+                        className="w-full bg-white/[0.08] border border-[#2D615C] rounded-xl px-3 py-1.5 text-xs text-[#F7F2E7] placeholder-[#CAD8D5]/75 focus:outline-none focus:border-[#C8AD77] caret-[#C8AD77]"
                       />
                       <button
                         type="submit"
@@ -398,7 +453,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                               setIsSearchOpen(false)
                               setSearchQuery('')
                             }}
-                            className="flex items-center justify-between p-1.5 rounded-lg hover:bg-white/[0.06] text-xs font-bold text-foreground"
+                            className="flex items-center justify-between p-1.5 rounded-lg hover:bg-white/[0.08] text-xs font-bold text-[#F7F2E7]"
                           >
                             <span className="truncate">{p.name}</span>
                             <span className="text-[10px] text-[#C8AD77] font-semibold">{formatINR(p.price)}</span>
@@ -484,7 +539,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                 {user && userMenuOpen && (
                   <div className="absolute top-full right-0 mt-3 w-52 p-3 rounded-2xl bg-[#0E3332] border border-[#C8AD77]/40 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 space-y-2">
                     <div className="pb-2 border-b border-[#2D615C]">
-                      <p className="text-xs font-bold text-foreground truncate">
+                      <p className="text-xs font-bold text-[#F7F2E7] truncate">
                         {user.user_metadata?.full_name || 'VIP Member'}
                       </p>
                       <p className="text-[10px] text-[#CAD8D5]/70 truncate">{user.email}</p>
@@ -543,7 +598,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
             </span>
             <button
               onClick={() => setMobileMenuOpen(false)}
-              className="p-2 rounded-full bg-white/[0.08] text-foreground hover:text-[#C8AD77] cursor-pointer"
+              className="p-2 rounded-full bg-white/[0.08] text-[#F7F2E7] hover:text-[#C8AD77] cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -558,28 +613,28 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                 <Link
                   href="/shop?category=middle-eastern"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-foreground hover:text-[#C8AD77]"
+                  className="block text-[#F7F2E7] hover:text-[#C8AD77]"
                 >
                   Middle Eastern Extraits
                 </Link>
                 <Link
                   href="/shop?category=french-niche"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-foreground hover:text-[#C8AD77]"
+                  className="block text-[#F7F2E7] hover:text-[#C8AD77]"
                 >
                   French Niche & Parisian Drops
                 </Link>
                 <Link
                   href="/shop?q=elixir"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-foreground hover:text-[#C8AD77]"
+                  className="block text-[#F7F2E7] hover:text-[#C8AD77]"
                 >
                   Beast-Mode Extraits
                 </Link>
                 <Link
                   href="/shop"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-foreground hover:text-[#C8AD77]"
+                  className="block text-[#F7F2E7] hover:text-[#C8AD77]"
                 >
                   View All Masterpieces ({PRODUCTS.length})
                 </Link>
@@ -608,14 +663,14 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
               <Link
                 href="/about"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block text-sm font-bold text-foreground"
+                className="block text-sm font-bold text-[#F7F2E7]"
               >
                 The Maverick Manifesto (About)
               </Link>
               <Link
                 href="/contact"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block text-sm font-bold text-foreground"
+                className="block text-sm font-bold text-[#F7F2E7]"
               >
                 Concierge Contact
               </Link>

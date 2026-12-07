@@ -1,12 +1,46 @@
 'use client'
 
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
-import { Sparkles, ArrowRight, Compass, ShieldCheck, Volume2, VolumeX, Award } from 'lucide-react'
+import Image from 'next/image'
+import { Sparkles, ArrowRight, Compass, Volume2, VolumeX, Award } from 'lucide-react'
+import { PRODUCTS, Product, formatINR } from '@/data/fragrances'
+import {
+  HeroBannerConfig,
+  INITIAL_HERO_CONFIG,
+  BrandPartner,
+  INITIAL_BRAND_PARTNERS,
+  getStoredHeroConfig,
+  getStoredBrands,
+  getStoredProducts,
+} from '@/lib/services/storeService'
 
 export default function HeroSection() {
   const [isMuted, setIsMuted] = useState(true)
+  const [heroCfg, setHeroCfg] = useState<HeroBannerConfig>(INITIAL_HERO_CONFIG)
+  const [heroBrands, setHeroBrands] = useState<BrandPartner[]>(INITIAL_BRAND_PARTNERS.filter((b) => b.showInHero && b.active))
+  const [productsList, setProductsList] = useState<Product[]>(PRODUCTS)
   const videoRef = useRef<HTMLVideoElement>(null)
+
+  useEffect(() => {
+    const loadCms = () => {
+      getStoredHeroConfig().then(setHeroCfg)
+      getStoredBrands().then((list) => setHeroBrands(list.filter((b) => b.showInHero && b.active)))
+      getStoredProducts().then(setProductsList)
+    }
+    loadCms()
+    window.addEventListener('tsm-cms-updated', loadCms)
+    window.addEventListener('tsm-products-updated', loadCms)
+    return () => {
+      window.removeEventListener('tsm-cms-updated', loadCms)
+      window.removeEventListener('tsm-products-updated', loadCms)
+    }
+  }, [])
+
+  const spotlightProduct =
+    (heroCfg.featuredProductId
+      ? productsList.find((p) => p.id === heroCfg.featuredProductId)
+      : null) || null
 
   const toggleMute = () => {
     if (videoRef.current) {
@@ -30,40 +64,57 @@ export default function HeroSection() {
           {/* 1. Launch Badge */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[10px] sm:text-[11px] uppercase tracking-[0.25em] font-extrabold bg-[#103D3C] text-[#C8AD77] border border-[#C8AD77]/60 shadow-md">
             <Sparkles className="w-3.5 h-3.5 text-[#C8AD77]" />
-            <span>Dual Collection Launch · 2026 Edition</span>
+            <span>{heroCfg.badgeText}</span>
           </div>
 
           {/* 2. Headline - Explicit Light Mode Contrast */}
           <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.2rem] xl:text-[3.6rem] font-extrabold tracking-tight leading-[1.12] text-[#102B2A] dark:text-[#F7F2E7]">
-            Next-Gen Luxury: <br />
+            {heroCfg.headlinePrefix} <br />
             <span className="font-display italic font-normal text-4xl sm:text-6xl lg:text-[3.8rem] xl:text-[4.2rem] text-[#A88846] dark:text-[#DFCDA4] drop-shadow-sm">
-              Middle Eastern Oud
+              {heroCfg.headlineHighlight}
             </span>{' '}
-            <span className="text-[#102B2A] dark:text-[#F7F2E7]">meets French Elegance.</span>
+            <span className="text-[#102B2A] dark:text-[#F7F2E7]">{heroCfg.headlineSuffix}</span>
           </h1>
 
           {/* 3. Subtitle */}
           <p className="text-xs sm:text-base text-[#4A5D5A] dark:text-[#CAD8D5] max-w-xl font-medium leading-relaxed">
-            100% full-size luxury bottles. No decants, no testers — just complete,
-            sealed collectible fragrance masterpieces shipped temperature-controlled across India.
+            {heroCfg.subtitle}
           </p>
+
+          {/* Hero Pinned Brands Strip */}
+          {heroBrands.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-[#617572] dark:text-[#CAD8D5]">
+                Featured Houses:
+              </span>
+              {heroBrands.map((b) => (
+                <Link
+                  key={b.id}
+                  href={b.link}
+                  className="px-2.5 py-1 rounded-full bg-white/80 dark:bg-[#185553]/80 border border-[#C8AD77]/40 text-[10px] font-bold text-[#102B2A] dark:text-[#F7F2E7] hover:border-[#C8AD77] transition-colors"
+                >
+                  {b.name}
+                </Link>
+              ))}
+            </div>
+          )}
 
           {/* 4. Action CTAs */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1 w-full sm:w-auto">
             <Link
-              href="#catalog"
+              href={heroCfg.primaryCtaLink || '#catalog'}
               className="px-7 py-4 rounded-full bg-gradient-to-r from-[#DFCDA4] via-[#C8AD77] to-[#A88846] text-[#103D3C] flex items-center justify-center gap-2 text-xs font-black tracking-wider uppercase group cursor-pointer shadow-lg shadow-[#C8AD77]/25 hover:shadow-xl hover:scale-105 transition-all text-center"
             >
-              <span>Explore Collection</span>
+              <span>{heroCfg.primaryCtaText}</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
 
             <Link
-              href="#seasons"
+              href={heroCfg.secondaryCtaLink || '#seasons'}
               className="px-6 py-4 rounded-full bg-white dark:bg-[#185553] hover:bg-[#F3EFE6] dark:hover:bg-[#1D6360] border-2 border-[#103D3C] dark:border-[#C8AD77] text-[#103D3C] dark:text-[#F7F2E7] flex items-center justify-center gap-2 text-xs font-extrabold tracking-wider uppercase transition-all group text-center shadow-sm"
             >
               <Compass className="w-4 h-4 text-[#A88846] dark:text-[#C8AD77] group-hover:rotate-45 transition-transform" />
-              <span>Find Signature Scent</span>
+              <span>{heroCfg.secondaryCtaText}</span>
             </Link>
           </div>
 
@@ -114,7 +165,8 @@ export default function HeroSection() {
             {/* The Cinematic Perfume Video */}
             <video
               ref={videoRef}
-              src="/videos/hero.mp4"
+              src={heroCfg.videoUrl || '/videos/hero.mp4'}
+              poster={heroCfg.desktopPosterUrl}
               autoPlay
               loop
               muted={isMuted}
@@ -146,25 +198,57 @@ export default function HeroSection() {
               </button>
             </div>
 
-            {/* Floating Bottom Card: Live Batch Status */}
+            {/* Floating Bottom Card: Featured Product Spotlight or Live Batch Status */}
             <div className="absolute bottom-4 inset-x-4 z-20">
-              <div className="p-3 rounded-2xl bg-black/75 backdrop-blur-md border border-[#C8AD77]/40 text-white flex items-center justify-between">
-                <div>
-                  <span className="text-[9px] uppercase font-bold tracking-widest text-[#C8AD77] flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    Vault Status: In Stock
-                  </span>
-                  <p className="text-xs font-bold text-[#F7F2E7] mt-0.5">
-                    Rayhaan Nocturno · Ahmed Laathani · Afnan 9 PM
-                  </p>
+              {spotlightProduct ? (
+                <div className="p-3 rounded-2xl bg-black/80 backdrop-blur-md border border-[#C8AD77]/50 text-white flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-white/10 border border-[#C8AD77]/35 shrink-0">
+                      <Image
+                        src={spotlightProduct.image}
+                        alt={spotlightProduct.name}
+                        fill
+                        unoptimized={!spotlightProduct.image.startsWith('/') || spotlightProduct.image.startsWith('//')}
+                        className="object-contain p-1"
+                        sizes="48px"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[9px] uppercase font-bold tracking-widest text-[#C8AD77] flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        {heroCfg.spotlightLabel || 'Featured Product Spotlight'}
+                      </span>
+                      <p className="text-xs font-bold text-[#F7F2E7] mt-0.5 truncate">
+                        {spotlightProduct.name} · {formatINR(spotlightProduct.price)}
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    href={`/product/${spotlightProduct.id}`}
+                    className="px-3.5 py-2 rounded-xl gold-button text-[10px] font-black uppercase tracking-wider shrink-0 cursor-pointer shadow-sm hover:scale-105 transition-transform"
+                  >
+                    Explore
+                  </Link>
                 </div>
-                <Link
-                  href="/shop"
-                  className="px-3 py-1.5 rounded-xl gold-button text-[10px] font-black uppercase tracking-wider shrink-0 cursor-pointer shadow-sm hover:scale-105 transition-transform"
-                >
-                  View
-                </Link>
-              </div>
+              ) : (
+                <div className="p-3 rounded-2xl bg-black/75 backdrop-blur-md border border-[#C8AD77]/40 text-white flex items-center justify-between">
+                  <div>
+                    <span className="text-[9px] uppercase font-bold tracking-widest text-[#C8AD77] flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      Vault Status: In Stock
+                    </span>
+                    <p className="text-xs font-bold text-[#F7F2E7] mt-0.5">
+                      {heroCfg.featuredBrandsText}
+                    </p>
+                  </div>
+                  <Link
+                    href="/shop"
+                    className="px-3 py-1.5 rounded-xl gold-button text-[10px] font-black uppercase tracking-wider shrink-0 cursor-pointer shadow-sm hover:scale-105 transition-transform"
+                  >
+                    View
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         </div>

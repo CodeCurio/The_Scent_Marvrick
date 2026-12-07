@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
@@ -17,6 +17,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { PRODUCTS, Product, formatINR } from '@/data/fragrances'
+import { getStoredProducts } from '@/lib/services/storeService'
 import { useCart } from '@/context/CartContext'
 
 interface VibeProfile {
@@ -94,21 +95,38 @@ const VIBE_PROFILES: VibeProfile[] = [
 ]
 
 export default function SeasonPicker() {
+  const [productsList, setProductsList] = useState<Product[]>(PRODUCTS)
   const [activeTab, setActiveTab] = useState<'winter' | 'summer' | 'autumn' | 'spring'>('winter')
   const [selectedProductId, setSelectedProductId] = useState<string>('nocturno-elixir')
   const [addedId, setAddedId] = useState<string | null>(null)
   const { addToCart } = useCart()
 
+  useEffect(() => {
+    let active = true
+    const sync = async () => {
+      const stored = await getStoredProducts()
+      if (active) setProductsList(stored)
+    }
+    sync()
+    window.addEventListener('tsm-products-updated', sync)
+    window.addEventListener('storage', sync)
+    return () => {
+      active = false
+      window.removeEventListener('tsm-products-updated', sync)
+      window.removeEventListener('storage', sync)
+    }
+  }, [])
+
   const activeVibe = VIBE_PROFILES.find((v) => v.id === activeTab) || VIBE_PROFILES[0]
 
-  // Main active product
+  // Main active product hydrated from live database/store
   const activeProduct =
-    PRODUCTS.find((p) => p.id === selectedProductId) ||
-    PRODUCTS.find((p) => p.id === activeVibe.featuredProductId) ||
-    PRODUCTS[0]
+    productsList.find((p) => p.id === selectedProductId) ||
+    productsList.find((p) => p.id === activeVibe.featuredProductId) ||
+    productsList[0]
 
   // Alternative recommendations
-  const alternativeProducts = PRODUCTS.filter((p) =>
+  const alternativeProducts = productsList.filter((p) =>
     activeVibe.alternativeProductIds.includes(p.id)
   )
 
@@ -196,6 +214,7 @@ export default function SeasonPicker() {
                   src={activeProduct.image}
                   alt={activeProduct.name}
                   fill
+                  unoptimized={!activeProduct.image.startsWith('/') || activeProduct.image.startsWith('//')}
                   className="object-contain p-2 drop-shadow-[0_15px_30px_rgba(0,0,0,0.4)] dark:drop-shadow-[0_15px_30px_rgba(7,24,23,0.9)] transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
@@ -248,7 +267,7 @@ export default function SeasonPicker() {
               </div>
             </div>
 
-            {/* Performance Spec Radar Grid */}
+            {/* Performance Spec Radar Grid (Live Backend Product Metrics) */}
             <div className="grid grid-cols-1 xs:grid-cols-3 gap-2 sm:gap-3 pt-1">
               <div className="p-2.5 sm:p-3 rounded-xl bg-foreground/[0.03] border border-[#C8AD77]/20 space-y-0.5">
                 <div className="flex items-center gap-1 text-[#C8AD77] text-[10px] font-bold">
@@ -256,7 +275,7 @@ export default function SeasonPicker() {
                   <span>Longevity</span>
                 </div>
                 <p className="text-[11px] sm:text-xs font-extrabold text-foreground">
-                  {activeVibe.longevityRating}
+                  {activeProduct.longevity || activeVibe.longevityRating}
                 </p>
               </div>
 
@@ -266,7 +285,7 @@ export default function SeasonPicker() {
                   <span>Projection</span>
                 </div>
                 <p className="text-[11px] sm:text-xs font-extrabold text-foreground">
-                  {activeVibe.sillageRating}
+                  {activeProduct.sillage || activeVibe.sillageRating}
                 </p>
               </div>
 
@@ -276,7 +295,7 @@ export default function SeasonPicker() {
                   <span>Compliment</span>
                 </div>
                 <p className="text-[11px] sm:text-xs font-extrabold text-foreground">
-                  {activeVibe.complimentFactor}
+                  {activeProduct.complimentScore || activeVibe.complimentFactor}
                 </p>
               </div>
             </div>

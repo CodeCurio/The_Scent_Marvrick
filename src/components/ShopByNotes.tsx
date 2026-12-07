@@ -113,6 +113,7 @@ export default function ShopByNotes() {
               src={note.image}
               alt={note.name}
               fill
+              unoptimized={!note.image.startsWith('/') || note.image.startsWith('//')}
               className="object-cover transition-transform duration-700 group-hover:scale-110"
               sizes="(max-width: 640px) 160px, 250px"
             />
@@ -122,7 +123,7 @@ export default function ShopByNotes() {
 
             {/* Top Family Pill & Arrow */}
             <div className="relative z-10 flex items-center justify-between gap-1">
-              <span className="text-[8px] sm:text-[10px] font-extrabold uppercase tracking-wider gold-badge px-2 sm:px-2.5 py-0.5 rounded-full backdrop-blur-md truncate">
+              <span className="text-[8px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-[#103D3C]/85 border border-[#C8AD77]/50 text-[#F0E2C8] px-2 sm:px-2.5 py-0.5 rounded-full backdrop-blur-md truncate">
                 {note.family}
               </span>
 

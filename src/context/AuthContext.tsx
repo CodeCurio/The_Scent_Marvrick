@@ -14,6 +14,7 @@ interface AuthContextType {
   signUpWithEmail: (email: string, password: string, fullName?: string) => Promise<{ error: Error | null; data?: any }>
   signOut: () => Promise<void>
   resetPasswordForEmail: (email: string) => Promise<{ error: Error | null; data?: any }>
+  updatePassword: (newPassword: string) => Promise<{ error: Error | null; data?: any }>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -139,6 +140,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
+  const updatePassword = async (newPassword: string) => {
+    try {
+      const supabase = createClient()
+      const { data, error } = await supabase.auth.updateUser({
+        password: newPassword,
+      })
+      if (error) throw error
+      return { error: null, data }
+    } catch (err: any) {
+      return { error: err as Error }
+    }
+  }
+
   const signOut = async () => {
     try {
       const supabase = createClient()
@@ -163,6 +177,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         signUpWithEmail,
         signOut,
         resetPasswordForEmail,
+        updatePassword,
       }}
     >
       {children}

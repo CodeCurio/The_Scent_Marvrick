@@ -304,17 +304,17 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
 
             {/* Bottom 3 Society Privileges */}
             <div className="relative z-10 pt-4 border-t border-[#C8AD77]/20 grid grid-cols-3 gap-2 text-center">
-              <div className="p-2 rounded-xl bg-foreground/[0.02] border border-white/[0.04]">
+              <div className="p-2 rounded-xl bg-foreground/[0.02] border border-[#E5DFD3] dark:border-white/[0.04]">
                 <Award className="w-3.5 h-3.5 text-[#C8AD77] mx-auto mb-1" />
                 <span className="text-[9px] font-extrabold uppercase text-foreground block">100% Sealed</span>
                 <span className="text-[8px] text-muted-foreground">Original Bottles</span>
               </div>
-              <div className="p-2 rounded-xl bg-foreground/[0.02] border border-white/[0.04]">
+              <div className="p-2 rounded-xl bg-foreground/[0.02] border border-[#E5DFD3] dark:border-white/[0.04]">
                 <Clock className="w-3.5 h-3.5 text-[#C8AD77] mx-auto mb-1" />
                 <span className="text-[9px] font-extrabold uppercase text-foreground block">Early Drops</span>
                 <span className="text-[8px] text-muted-foreground">VIP Priority</span>
               </div>
-              <div className="p-2 rounded-xl bg-foreground/[0.02] border border-white/[0.04]">
+              <div className="p-2 rounded-xl bg-foreground/[0.02] border border-[#E5DFD3] dark:border-white/[0.04]">
                 <Compass className="w-3.5 h-3.5 text-[#C8AD77] mx-auto mb-1" />
                 <span className="text-[9px] font-extrabold uppercase text-foreground block">Olfactive Desk</span>
                 <span className="text-[8px] text-muted-foreground">1-on-1 Advice</span>

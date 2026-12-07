@@ -74,7 +74,7 @@ export default function Footer() {
             <div className="absolute top-0 right-0 w-64 h-64 bg-[#C8AD77]/10 blur-3xl pointer-events-none" />
 
             <div className="text-center lg:text-left space-y-1 sm:space-y-1.5 z-10">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full gold-badge text-[9px] uppercase font-black tracking-widest">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#103D3C]/90 text-[#F0E2C8] border border-[#C8AD77]/50 text-[9px] uppercase font-black tracking-widest">
                 <Sparkles className="w-3 h-3 text-[#C8AD77]" />
                 <span>The Maverick Inner Circle</span>
               </div>
@@ -131,7 +131,7 @@ export default function Footer() {
         <div className="lg:col-span-4 space-y-5">
           <Link href="/" className="inline-block group cursor-pointer">
             <img
-              src="/images/logo-dark.png"
+              src={settings.logoDarkUrl || '/images/logo-dark.png'}
               alt="The Scent Maverick"
               className="h-10 sm:h-12 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
             />
@@ -315,19 +315,25 @@ export default function Footer() {
           </p>
         </div>
 
-        {/* Security & Verification Tags & Admin Portal */}
-        <div className="flex flex-wrap items-center justify-center gap-3 text-[10px] font-bold uppercase tracking-wider text-[#CAD8D5]">
+        {/* Security & Verification Tags, Policy Pages & Admin Portal */}
+        <div className="flex flex-wrap items-center justify-center gap-2.5 text-[10px] font-bold uppercase tracking-wider text-[#CAD8D5]">
+          <Link href="/policies/privacy" className="hover:text-[#C8AD77] transition-colors px-1.5">
+            Privacy
+          </Link>
+          <Link href="/policies/terms" className="hover:text-[#C8AD77] transition-colors px-1.5">
+            Terms
+          </Link>
+          <Link href="/policies/returns" className="hover:text-[#C8AD77] transition-colors px-1.5">
+            Returns
+          </Link>
+          <Link href="/policies/shipping" className="hover:text-[#C8AD77] transition-colors px-1.5">
+            Shipping
+          </Link>
           <span className="px-2.5 py-1 rounded-md bg-[#174947] border border-[#38605A]">
             Instant UPI
           </span>
           <span className="px-2.5 py-1 rounded-md bg-[#174947] border border-[#38605A]">
-            RuPay & Visa
-          </span>
-          <span className="px-2.5 py-1 rounded-md bg-[#174947] border border-[#38605A]">
             256-Bit SSL
-          </span>
-          <span className="px-2.5 py-1 rounded-md bg-[#174947] border border-[#38605A]">
-            100% Sealed
           </span>
           <Link
             href="/admin"

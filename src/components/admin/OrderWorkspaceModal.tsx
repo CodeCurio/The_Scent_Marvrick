@@ -1,24 +1,22 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useRef } from 'react'
 import {
   X,
   Printer,
-  Truck,
-  CreditCard,
   FileText,
   Gift,
   RotateCcw,
   CheckCircle2,
   AlertCircle,
   Copy,
-  ExternalLink,
   ShieldCheck,
   Clock,
-  Send,
   Download,
+  Tag,
+  ClipboardList,
 } from 'lucide-react'
-import { Order, OrderItemDetail, RefundRecord, isPorterEligible, updateStoredOrder } from '@/lib/services/storeService'
+import { Order, PaymentDetails, RefundRecord, isPorterEligible, updateStoredOrder } from '@/lib/services/storeService'
 import { formatINR } from '@/data/fragrances'
 
 interface OrderWorkspaceModalProps {
@@ -32,10 +30,18 @@ export default function OrderWorkspaceModal({
   onClose,
   onOrderUpdated,
 }: OrderWorkspaceModalProps) {
-  const [activeTab, setActiveTab] = useState<'details' | 'invoice' | 'giftslip' | 'refund'>('details')
+  const [activeTab, setActiveTab] = useState<'details' | 'label' | 'packingslip' | 'invoice' | 'giftslip' | 'refund'>('details')
   const [copied, setCopied] = useState(false)
   const [status, setStatus] = useState<Order['status']>(order.status)
+  const [paymentStatus, setPaymentStatus] = useState<PaymentDetails['status']>(order.payment?.status || 'paid')
   const [isUpdating, setIsUpdating] = useState(false)
+
+  // Gift toggle & slip details
+  const [isGift, setIsGift] = useState<boolean>(!!order.invoice?.isGift)
+  const [giftRecipient, setGiftRecipient] = useState<string>(order.invoice?.giftRecipient || order.customerName)
+  const [giftMessage, setGiftMessage] = useState<string>(
+    order.invoice?.giftMessage || 'Wishing you an unforgettable olfactory journey.'
+  )
 
   // Refund state
   const [refundAmount, setRefundAmount] = useState<number>(0)
@@ -47,6 +53,12 @@ export default function OrderWorkspaceModal({
   const [courierName, setCourierName] = useState(order.fulfillment?.courier || 'Shiprocket Bluedart')
   const [awbNumber, setAwbNumber] = useState(order.fulfillment?.awb || '')
   const [porterRef, setPorterRef] = useState(order.fulfillment?.porterBookingRef || '')
+
+  // Printable section refs
+  const invoicePrintRef = useRef<HTMLDivElement>(null)
+  const labelPrintRef = useRef<HTMLDivElement>(null)
+  const packingSlipPrintRef = useRef<HTMLDivElement>(null)
+  const giftSlipPrintRef = useRef<HTMLDivElement>(null)
 
   const address = order.shippingAddress || {
     fullName: order.customerName,
@@ -63,8 +75,58 @@ export default function OrderWorkspaceModal({
   const currentRefunded = order.payment?.refundedAmount || 0
   const maxRefundable = Math.max(0, totalPaid - currentRefunded)
 
+  const lineItems =
+    order.detailedItems ||
+    order.items.map((it) => ({
+      sku: 'TSM-GEN-100',
+      productName: it.productName,
+      size: '100ml Sealed',
+      quantity: it.quantity,
+      unitPrice: it.price,
+      totalPrice: it.price * it.quantity,
+      hsnCode: '330300',
+      taxRate: 18,
+      taxAmount: Math.round(((it.price * it.quantity * 0.18) / 1.18) * 100) / 100,
+    }))
+
+  const printDocumentSection = (docTitle: string, element: HTMLDivElement | null) => {
+    if (!element) {
+      window.print()
+      return
+    }
+    const win = window.open('', '_blank', 'width=900,height=720')
+    if (!win) {
+      window.print()
+      return
+    }
+    const styles = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
+      .map((el) => el.outerHTML)
+      .join('\n')
+
+    win.document.write(`<!doctype html>
+      <html>
+        <head>
+          <title>${docTitle}</title>
+          ${styles}
+          <style>
+            @page { margin: 12mm; }
+            body { background: #ffffff !important; color: #0f172a !important; padding: 16px; }
+          </style>
+        </head>
+        <body>
+          ${element.outerHTML}
+          <script>
+            setTimeout(() => { window.print(); }, 250);
+          </script>
+        </body>
+      </html>`)
+    win.document.close()
+  }
+
   const copyFullAddress = () => {
-    const fullText = `${address.fullName}\nPhone: ${address.phone}\n${address.street}\n${address.landmark ? 'Landmark: ' + address.landmark + '\n' : ''}${address.city}, ${address.state} - ${address.postcode}\n${address.country}`
+    const fullText = `${address.fullName}\nPhone: ${address.phone}\n${address.street}\n${
+      address.landmark ? 'Landmark: ' + address.landmark + '\n' : ''
+    }${address.city}, ${address.state} - ${address.postcode}\n${address.country}`
     navigator.clipboard.writeText(fullText)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
@@ -78,13 +140,88 @@ export default function OrderWorkspaceModal({
       {
         timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
         actor: 'Admin Staff',
-        event: `Status updated to ${newStatus}`,
+        event: `Fulfillment status updated to ${newStatus}`,
       },
     ]
     const updatedOrder: Order = {
       ...order,
       status: newStatus,
+      fulfillment: order.fulfillment
+        ? {
+            ...order.fulfillment,
+            status: newStatus as any,
+          }
+        : undefined,
       timeline: newTimeline,
+    }
+    await updateStoredOrder(updatedOrder)
+    onOrderUpdated(updatedOrder)
+    setIsUpdating(false)
+  }
+
+  const handlePaymentStatusChange = async (newPayStatus: PaymentDetails['status']) => {
+    setIsUpdating(true)
+    setPaymentStatus(newPayStatus)
+    const labelMap: Record<PaymentDetails['status'], string> = {
+      pending: 'Payment Pending',
+      paid: 'Paid (Prepaid)',
+      cod_unconfirmed: 'COD Unverified',
+      cod_confirmed: 'COD Verified',
+      failed: 'Payment Failed',
+      partially_refunded: 'Partially Refunded',
+      refunded: 'Returned / Refunded',
+    }
+
+    const updatedOrder: Order = {
+      ...order,
+      payment: {
+        ...(order.payment || {
+          method: (order.paymentMethod as any) || 'Prepaid UPI',
+          status: newPayStatus,
+          refundedAmount: 0,
+          refunds: [],
+        }),
+        status: newPayStatus,
+      },
+      timeline: [
+        ...(order.timeline || []),
+        {
+          timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+          actor: 'Admin Finance Team',
+          event: `Payment state updated to ${labelMap[newPayStatus]}`,
+        },
+      ],
+    }
+    await updateStoredOrder(updatedOrder)
+    onOrderUpdated(updatedOrder)
+    setIsUpdating(false)
+  }
+
+  const handleToggleGiftSlip = async (nextGift: boolean, nextRecipient?: string, nextMessage?: string) => {
+    setIsUpdating(true)
+    setIsGift(nextGift)
+    const updatedOrder: Order = {
+      ...order,
+      invoice: {
+        invoiceNumber: order.invoice?.invoiceNumber || `TSM/2026-27/${order.id.replace('TSM-', '')}`,
+        invoiceDate: order.invoice?.invoiceDate || order.date,
+        sellerName: order.invoice?.sellerName || 'Luxsiva Scentura LLP',
+        sellerGSTIN: order.invoice?.sellerGSTIN || '27AAHCL8829M1Z8',
+        sellerAddress:
+          order.invoice?.sellerAddress ||
+          'Unit 402, Trade Square, Senapati Bapat Marg, Lower Parel, Mumbai, Maharashtra 400013',
+        isGift: nextGift,
+        giftRecipient: nextRecipient ?? giftRecipient,
+        giftMessage: nextMessage ?? giftMessage,
+      },
+      timeline: [
+        ...(order.timeline || []),
+        {
+          timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+          actor: 'Fulfillment Staff',
+          event: nextGift ? 'Price-Free Gift Slip Enabled' : 'Price-Free Gift Slip Disabled',
+        },
+      ],
     }
     await updateStoredOrder(updatedOrder)
     onOrderUpdated(updatedOrder)
@@ -93,17 +230,29 @@ export default function OrderWorkspaceModal({
 
   const handleSaveShipping = async () => {
     setIsUpdating(true)
+    const generatedCode =
+      isLocalPorter && !porterRef
+        ? `POR-MUM-${Math.floor(10000 + Math.random() * 90000)}`
+        : !isLocalPorter && !awbNumber
+        ? `BLU-${Math.floor(1000000000 + Math.random() * 9000000000)}`
+        : ''
+
+    const finalAwb = isLocalPorter ? awbNumber : awbNumber || generatedCode
+    const finalPorter = isLocalPorter ? porterRef || generatedCode : porterRef
+    if (finalAwb !== awbNumber) setAwbNumber(finalAwb)
+    if (finalPorter !== porterRef) setPorterRef(finalPorter)
+
     const updatedOrder: Order = {
       ...order,
       fulfillment: {
-        status: order.fulfillment?.status || 'Processing',
+        status: order.fulfillment?.status || 'Ready for Dispatch',
         courier: courierName as any,
-        awb: awbNumber || undefined,
-        porterBookingRef: porterRef || undefined,
-        trackingUrl: awbNumber
-          ? `https://shiprocket.co/tracking/${awbNumber}`
-          : porterRef
-          ? `https://porter.in/track/${porterRef}`
+        awb: finalAwb || undefined,
+        porterBookingRef: finalPorter || undefined,
+        trackingUrl: finalAwb
+          ? `https://shiprocket.co/tracking/${finalAwb}`
+          : finalPorter
+          ? `https://porter.in/track/${finalPorter}`
           : undefined,
         isDangerousGoodsApproved: true,
         packageWeightGrams: order.fulfillment?.packageWeightGrams || 850,
@@ -113,7 +262,9 @@ export default function OrderWorkspaceModal({
         {
           timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
           actor: 'Fulfillment Staff',
-          event: `Shipping routing configured: ${courierName}${awbNumber ? ' (AWB: ' + awbNumber + ')' : ''}`,
+          event: `Shipping label & routing saved: ${courierName}${finalAwb ? ' (AWB: ' + finalAwb + ')' : ''}${
+            finalPorter ? ' (Porter: ' + finalPorter + ')' : ''
+          }`,
         },
       ],
     }
@@ -151,10 +302,17 @@ export default function OrderWorkspaceModal({
     }
 
     const updatedRefundedTotal = currentRefunded + refundAmount
-    const newPaymentStatus = updatedRefundedTotal >= totalPaid ? 'refunded' : 'partially_refunded'
+    const newPaymentStatus: PaymentDetails['status'] =
+      updatedRefundedTotal >= totalPaid ? 'refunded' : 'partially_refunded'
+
+    setPaymentStatus(newPaymentStatus)
+    if (updatedRefundedTotal >= totalPaid) {
+      setStatus('Returned')
+    }
 
     const updatedOrder: Order = {
       ...order,
+      status: updatedRefundedTotal >= totalPaid ? 'Returned' : order.status,
       payment: {
         ...(order.payment || {
           method: (order.paymentMethod as any) || 'Prepaid UPI',
@@ -186,7 +344,6 @@ export default function OrderWorkspaceModal({
     }, 1500)
   }
 
-  // Porter CSV export generator
   const exportPorterCSV = () => {
     const headers = ['Order ID', 'Customer Name', 'Phone', 'Address', 'Landmark', 'City', 'Pincode', 'Package Weight (g)', 'Fragile Notice']
     const row = [
@@ -216,30 +373,30 @@ export default function OrderWorkspaceModal({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl w-full max-w-4xl border border-slate-200 relative shadow-2xl max-h-[92vh] flex flex-col overflow-hidden"
+        className="bg-white rounded-3xl w-full max-w-5xl border border-slate-200 relative shadow-2xl max-h-[92vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── TOP ACTION HEADER ── */}
-        <div className="p-5 sm:p-6 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-5 sm:p-6 border-b border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-md bg-[#0E3231] text-[#F0E2C8]">
                 {order.id}
               </span>
               <span className="text-xs text-slate-500 font-medium">{order.date}</span>
-              {order.invoice?.isGift && (
+              {isGift && (
                 <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 flex items-center gap-1 border border-amber-300">
-                  <Gift className="w-3 h-3 text-amber-600" /> Gift Order
+                  <Gift className="w-3 h-3 text-amber-600" /> Gift Slip Active (Price-Free)
                 </span>
               )}
             </div>
             <h2 className="text-lg font-bold text-slate-900">
-              Fulfillment & Order Workspace
+              Fulfillment, Label, Packing Slip & GST Workspace
             </h2>
           </div>
 
-          {/* Action Tabs & Print Controls */}
-          <div className="flex items-center gap-2 flex-wrap">
+          {/* Document Tabs */}
+          <div className="flex items-center gap-1.5 flex-wrap">
             <button
               onClick={() => setActiveTab('details')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -251,6 +408,28 @@ export default function OrderWorkspaceModal({
               Order Details
             </button>
             <button
+              onClick={() => setActiveTab('label')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'label'
+                  ? 'bg-slate-900 text-white shadow-xs'
+                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <Tag className="w-3.5 h-3.5 text-blue-600" />
+              <span>Shipping Label</span>
+            </button>
+            <button
+              onClick={() => setActiveTab('packingslip')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'packingslip'
+                  ? 'bg-slate-900 text-white shadow-xs'
+                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <ClipboardList className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Packing Slip</span>
+            </button>
+            <button
               onClick={() => setActiveTab('invoice')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTab === 'invoice'
@@ -259,21 +438,19 @@ export default function OrderWorkspaceModal({
               }`}
             >
               <FileText className="w-3.5 h-3.5 text-amber-600" />
-              <span>Tax Invoice</span>
+              <span>GST Invoice PDF</span>
             </button>
-            {order.invoice?.isGift && (
-              <button
-                onClick={() => setActiveTab('giftslip')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                  activeTab === 'giftslip'
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                <Gift className="w-3.5 h-3.5 text-amber-600" />
-                <span>Gift Slip</span>
-              </button>
-            )}
+            <button
+              onClick={() => setActiveTab('giftslip')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'giftslip'
+                  ? 'bg-slate-900 text-white shadow-xs'
+                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <Gift className="w-3.5 h-3.5 text-amber-600" />
+              <span>Gift Slip</span>
+            </button>
             <button
               onClick={() => setActiveTab('refund')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
@@ -296,22 +473,19 @@ export default function OrderWorkspaceModal({
 
         {/* ── BODY CONTENT AREA ── */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6">
-
-          {/* ════ TAB 1: ORDER DETAILS & FULFILLMENT ════ */}
+          {/* ════ TAB 1: ORDER DETAILS & STATUS CONTROLS ════ */}
           {activeTab === 'details' && (
             <div className="space-y-6">
-              
-              {/* 1. Address & Shipping Route Grid */}
+              {/* Address & Carrier Routing */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {/* Full Customer Address Card */}
-                <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 relative">
+                <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
                       Shipping Destination Address
                     </span>
                     <button
                       onClick={copyFullAddress}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-700 flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
+                      className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-700 flex items-center gap-1 cursor-pointer shadow-2xs"
                     >
                       {copied ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copied ? 'Copied!' : 'Copy Address'}</span>
@@ -319,9 +493,11 @@ export default function OrderWorkspaceModal({
                   </div>
                   <div>
                     <h4 className="font-bold text-sm text-slate-900">{address.fullName}</h4>
-                    <p className="text-xs text-slate-600 font-medium mt-0.5">{address.phone} · {order.email}</p>
+                    <p className="text-xs text-slate-600 font-medium mt-0.5">
+                      {address.phone} · {order.email}
+                    </p>
                   </div>
-                  <div className="text-xs text-slate-700 leading-relaxed font-normal bg-white p-3 rounded-xl border border-slate-200/80">
+                  <div className="text-xs text-slate-700 leading-relaxed bg-white p-3 rounded-xl border border-slate-200/80">
                     <p className="font-semibold text-slate-900">{address.street}</p>
                     {address.landmark && <p className="text-slate-500 text-[11px]">Landmark: {address.landmark}</p>}
                     <p className="font-semibold text-slate-900">
@@ -347,7 +523,7 @@ export default function OrderWorkspaceModal({
                 <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
-                      Carrier Dispatch Routing
+                      Carrier &amp; Label Dispatch Routing
                     </span>
                     {isLocalPorter ? (
                       <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300">
@@ -360,7 +536,6 @@ export default function OrderWorkspaceModal({
                     )}
                   </div>
 
-                  {/* Porter Prompt if Local */}
                   {isLocalPorter && (
                     <div className="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs text-emerald-950 flex items-center justify-between gap-3">
                       <div>
@@ -369,7 +544,7 @@ export default function OrderWorkspaceModal({
                       </div>
                       <button
                         onClick={exportPorterCSV}
-                        className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center gap-1.5 shrink-0 shadow-xs cursor-pointer transition-colors"
+                        className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center gap-1.5 shrink-0 shadow-xs cursor-pointer"
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>Porter CSV</span>
@@ -396,8 +571,8 @@ export default function OrderWorkspaceModal({
                       <input
                         type="text"
                         value={isLocalPorter ? porterRef : awbNumber}
-                        onChange={(e) => isLocalPorter ? setPorterRef(e.target.value) : setAwbNumber(e.target.value)}
-                        placeholder={isLocalPorter ? "POR-MUM-XXXX" : "BLU-XXXXXXXX"}
+                        onChange={(e) => (isLocalPorter ? setPorterRef(e.target.value) : setAwbNumber(e.target.value))}
+                        placeholder={isLocalPorter ? 'Auto or POR-MUM-XXXX' : 'Auto or BLU-XXXXXXXX'}
                         className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none"
                       />
                     </div>
@@ -410,24 +585,62 @@ export default function OrderWorkspaceModal({
                     </span>
                     <button
                       onClick={handleSaveShipping}
-                      className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs cursor-pointer transition-colors"
+                      disabled={isUpdating}
+                      className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs cursor-pointer"
                     >
-                      Save Routing
+                      Save &amp; Assign AWB
                     </button>
                   </div>
                 </div>
               </div>
 
-              {/* 2. Itemized Products Table with SKU & Tax */}
+              {/* Price-Free Gift Slip Toggle Card */}
+              <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-800 shrink-0">
+                    <Gift className="w-4.5 h-4.5" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-xs text-slate-900">
+                      Gift Order &amp; Price-Free Packing Slip Toggle
+                    </h4>
+                    <p className="text-[11px] text-slate-600">
+                      When enabled, hides all product pricing &amp; tax values on the Gift Slip while sending GST Invoice only to buyer.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleGiftSlip(!isGift)}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-black uppercase cursor-pointer transition-colors border ${
+                      isGift
+                        ? 'bg-[#0E3231] text-[#F0E2C8] border-[#0E3231]'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                    }`}
+                  >
+                    {isGift ? 'Gift Mode: ON' : 'Gift Mode: OFF'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('giftslip')}
+                    className="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 text-xs font-bold hover:bg-amber-100 cursor-pointer"
+                  >
+                    Open Gift Slip →
+                  </button>
+                </div>
+              </div>
+
+              {/* Ordered Items Table */}
               <div className="space-y-2">
                 <h4 className="font-bold text-xs uppercase tracking-wider text-slate-500">
-                  Ordered Perfumes & Variant Attributes
+                  Ordered Perfumes &amp; Variant Attributes
                 </h4>
                 <div className="border border-slate-200 rounded-2xl overflow-hidden text-xs">
                   <table className="w-full text-left">
                     <thead className="bg-slate-50 text-[10px] uppercase font-bold text-slate-600 border-b border-slate-200">
                       <tr>
-                        <th className="py-2.5 px-4">Item & Variant</th>
+                        <th className="py-2.5 px-4">Item &amp; Variant</th>
                         <th className="py-2.5 px-4">SKU / HSN</th>
                         <th className="py-2.5 px-4">Qty</th>
                         <th className="py-2.5 px-4">Unit Price</th>
@@ -435,17 +648,7 @@ export default function OrderWorkspaceModal({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {(order.detailedItems || order.items.map(it => ({
-                        sku: 'TSM-GEN-100',
-                        productName: it.productName,
-                        size: '100ml Sealed',
-                        quantity: it.quantity,
-                        unitPrice: it.price,
-                        totalPrice: it.price * it.quantity,
-                        hsnCode: '330300',
-                        taxRate: 18,
-                        taxAmount: Math.round((it.price * it.quantity * 0.18 / 1.18) * 100) / 100
-                      }))).map((item, idx) => (
+                      {lineItems.map((item, idx) => (
                         <tr key={idx} className="hover:bg-slate-50/50">
                           <td className="py-3 px-4">
                             <span className="font-bold text-slate-900 block">{item.productName}</span>
@@ -465,88 +668,85 @@ export default function OrderWorkspaceModal({
                 </div>
               </div>
 
-              {/* 3. Financial Summary & Status Bar */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 p-5 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
-                {/* Payment & Gateway Verification */}
-                <div className="space-y-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
-                    Authoritative Gateway Records
-                  </span>
-                  <div className="space-y-1">
-                    <p className="text-slate-700">
-                      Method: <strong className="text-slate-900">{order.paymentMethod}</strong>
-                    </p>
-                    <p className="text-slate-700">
-                      Payment Status:{' '}
-                      <strong className={`uppercase text-[11px] font-black ${
-                        order.payment?.status === 'refunded'
-                          ? 'text-rose-600'
-                          : order.payment?.status === 'partially_refunded'
-                          ? 'text-amber-600'
-                          : 'text-emerald-700'
-                      }`}>
-                        {order.payment?.status || 'PAID'}
-                      </strong>
-                    </p>
-                    {order.payment?.razorpayPaymentId && (
-                      <p className="text-[11px] text-slate-500 font-mono">
-                        Payment ID: {order.payment.razorpayPaymentId}
-                      </p>
-                    )}
-                    {currentRefunded > 0 && (
-                      <p className="text-[11px] font-bold text-rose-600">
-                        Refunded: {formatINR(currentRefunded)} (Remaining: {formatINR(maxRefundable)})
-                      </p>
-                    )}
+              {/* Payment & Fulfillment Status Transitions */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 rounded-2xl bg-white border border-slate-200 flex items-center justify-between gap-3 shadow-2xs">
+                  <div>
+                    <span className="text-xs font-bold text-slate-800 block">Payment Verification State:</span>
+                    <span className="text-[10px] text-slate-500">{order.payment?.razorpayPaymentId || order.paymentMethod}</span>
                   </div>
+                  <select
+                    value={paymentStatus}
+                    onChange={(e) => handlePaymentStatusChange(e.target.value as PaymentDetails['status'])}
+                    disabled={isUpdating}
+                    className="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-900 outline-none cursor-pointer"
+                  >
+                    <option value="pending">Payment Pending</option>
+                    <option value="paid">Paid (Prepaid)</option>
+                    <option value="cod_unconfirmed">COD Unconfirmed</option>
+                    <option value="cod_confirmed">COD Verified</option>
+                    <option value="partially_refunded">Partially Refunded</option>
+                    <option value="refunded">Returned / Refunded</option>
+                  </select>
                 </div>
 
-                {/* Financial Math */}
-                <div className="space-y-1.5 text-right">
-                  <div className="flex justify-between text-slate-600">
-                    <span>Subtotal</span>
-                    <span>{formatINR(order.totalAmount)}</span>
+                <div className="p-4 rounded-2xl bg-white border border-slate-200 flex items-center justify-between gap-3 shadow-2xs">
+                  <div>
+                    <span className="text-xs font-bold text-slate-800 block">Fulfillment Lifecycle State:</span>
+                    <span className="text-[10px] text-slate-500">Courier: {courierName}</span>
                   </div>
-                  <div className="flex justify-between text-slate-600">
-                    <span>GST (18% Included)</span>
-                    <span>{formatINR(Math.round((order.totalAmount * 0.18 / 1.18) * 100) / 100)}</span>
-                  </div>
-                  <div className="flex justify-between text-slate-600">
-                    <span>Express Air Shipping</span>
-                    <span className="text-emerald-700 font-bold">FREE (Complimentary)</span>
-                  </div>
-                  <div className="flex justify-between text-base font-bold text-slate-900 pt-2 border-t border-slate-200">
-                    <span>Total Amount</span>
-                    <span className="text-[#0E3231]">{formatINR(order.totalAmount)}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* 4. Order Status Update Transition */}
-              <div className="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-                <span className="text-xs font-bold text-slate-800">
-                  Fulfillment Status Workflow:
-                </span>
-                <div className="flex items-center gap-2">
                   <select
                     value={status}
                     onChange={(e) => handleStatusChange(e.target.value as Order['status'])}
                     disabled={isUpdating}
-                    className="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-900 outline-none cursor-pointer"
+                    className="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-900 outline-none cursor-pointer"
                   >
                     <option value="Processing">Processing</option>
                     <option value="Dispatched">Dispatched</option>
                     <option value="Delivered">Delivered</option>
+                    <option value="Returned">Returned</option>
+                    <option value="RTO">RTO (Return to Origin)</option>
                     <option value="Cancelled">Cancelled</option>
                   </select>
                 </div>
               </div>
 
-              {/* 5. Audit Trail & Timeline */}
+              {/* Financial Summary */}
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row justify-between gap-4 text-xs">
+                <div className="space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                    Authoritative Gateway Summary
+                  </span>
+                  <p className="text-slate-700">
+                    Method: <strong className="text-slate-900">{order.paymentMethod}</strong>
+                  </p>
+                  {currentRefunded > 0 && (
+                    <p className="text-[11px] font-bold text-rose-600">
+                      Refunded: {formatINR(currentRefunded)} (Remaining: {formatINR(maxRefundable)})
+                    </p>
+                  )}
+                </div>
+                <div className="w-full sm:w-64 space-y-1 text-right">
+                  <div className="flex justify-between text-slate-600">
+                    <span>Subtotal (Tax Incl.)</span>
+                    <span>{formatINR(order.totalAmount)}</span>
+                  </div>
+                  <div className="flex justify-between text-slate-600">
+                    <span>GST (18% Included)</span>
+                    <span>{formatINR(Math.round(((order.totalAmount * 0.18) / 1.18) * 100) / 100)}</span>
+                  </div>
+                  <div className="flex justify-between text-sm font-black text-slate-900 pt-1.5 border-t border-slate-200">
+                    <span>Order Total</span>
+                    <span className="text-[#0E3231]">{formatINR(order.totalAmount)}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Audit Trail */}
               {order.timeline && order.timeline.length > 0 && (
-                <div className="space-y-2 pt-2">
+                <div className="space-y-2">
                   <h4 className="font-bold text-xs uppercase tracking-wider text-slate-500">
-                    Order Event Timeline & Audit Trail
+                    Order Event Timeline &amp; Audit Trail
                   </h4>
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
                     {order.timeline.map((item, idx) => (
@@ -564,48 +764,225 @@ export default function OrderWorkspaceModal({
                   </div>
                 </div>
               )}
-
             </div>
           )}
 
-          {/* ════ TAB 2: OFFICIAL GST TAX INVOICE (LUXSIVA SCENTURA LLP) ════ */}
+          {/* ════ TAB 2: SHIPPING LABEL GENERATOR ════ */}
+          {activeTab === 'label' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                <p className="text-xs text-slate-500">
+                  Thermal 4x6 Shipping Label with Dangerous Goods Perfume Handling Declaration.
+                </p>
+                <button
+                  onClick={() => printDocumentSection(`Shipping_Label_${order.id}`, labelPrintRef.current)}
+                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-xs"
+                >
+                  <Printer className="w-4 h-4 text-amber-400" />
+                  <span>Print / Save Label PDF</span>
+                </button>
+              </div>
+
+              <div
+                ref={labelPrintRef}
+                className="max-w-md mx-auto p-6 rounded-2xl bg-white border-2 border-slate-900 text-slate-900 space-y-4 text-xs shadow-sm"
+              >
+                <div className="flex items-center justify-between border-b-2 border-slate-900 pb-3">
+                  <div>
+                    <span className="text-[10px] font-black uppercase tracking-widest block text-slate-500">
+                      PRIORITY PARCEL LABEL
+                    </span>
+                    <h3 className="text-lg font-black uppercase tracking-wider">{courierName}</h3>
+                  </div>
+                  <div className="text-right">
+                    <span className="px-2.5 py-1 rounded bg-slate-900 text-white font-black text-xs uppercase">
+                      {paymentStatus.includes('cod') ? `COD: ${formatINR(order.totalAmount)}` : 'PREPAID'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Barcode Strip */}
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-300 text-center space-y-1.5">
+                  <div className="flex items-center justify-center gap-[2px] h-10 px-4">
+                    {[3, 1, 2, 1, 4, 2, 1, 3, 1, 2, 3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 2, 1, 2].map((w, idx) => (
+                      <div key={idx} className="bg-slate-900 h-full" style={{ width: `${w * 2}px` }} />
+                    ))}
+                  </div>
+                  <p className="font-mono font-black text-sm tracking-widest">
+                    {awbNumber || porterRef || `TSM-AWB-${order.id.replace('TSM-', '')}`}
+                  </p>
+                </div>
+
+                {/* Deliver To */}
+                <div className="border-b border-slate-300 pb-3 space-y-0.5">
+                  <span className="text-[9px] font-black uppercase tracking-wider text-slate-500">DELIVER TO:</span>
+                  <p className="text-sm font-black">{address.fullName}</p>
+                  <p className="font-medium">{address.street}</p>
+                  {address.landmark && <p className="text-[11px] text-slate-600">Landmark: {address.landmark}</p>}
+                  <p className="font-bold text-sm">
+                    {address.city}, {address.state} - {address.postcode}
+                  </p>
+                  <p className="font-bold">Tel: {address.phone}</p>
+                </div>
+
+                {/* Package & Shipper Metadata */}
+                <div className="grid grid-cols-2 gap-3 text-[11px] border-b border-slate-300 pb-3">
+                  <div>
+                    <span className="text-[9px] font-bold text-slate-500 uppercase block">Order &amp; Weight</span>
+                    <p className="font-bold">{order.id} · {order.fulfillment?.packageWeightGrams || 850}g</p>
+                    <p>Items: {lineItems.reduce((s, i) => s + i.quantity, 0)} Bottle(s)</p>
+                  </div>
+                  <div>
+                    <span className="text-[9px] font-bold text-slate-500 uppercase block">Shipped By (RTO Hub)</span>
+                    <p className="font-bold">Luxsiva Scentura LLP</p>
+                    <p>Lower Parel, Mumbai 400013</p>
+                  </div>
+                </div>
+
+                {/* Fragile / DG Perfume Notice */}
+                <div className="p-2.5 rounded-lg border-2 border-slate-900 bg-amber-50 text-center">
+                  <p className="font-black text-[10px] uppercase tracking-wider">
+                    ⚠ FRAGILE GLASS PERFUME BOTTLES · ORM-D / LIMITED QUANTITY ALCOHOL
+                  </p>
+                  <p className="text-[10px] font-semibold text-slate-700">
+                    Do Not Crush · Keep Upright · Store Below 35°C
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ════ TAB 3: PACKING SLIP GENERATOR ════ */}
+          {activeTab === 'packingslip' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                <p className="text-xs text-slate-500">
+                  Warehouse picking checklist &amp; parcel verification packing slip (price-safe option available).
+                </p>
+                <button
+                  onClick={() => printDocumentSection(`Packing_Slip_${order.id}`, packingSlipPrintRef.current)}
+                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-xs"
+                >
+                  <Printer className="w-4 h-4 text-amber-400" />
+                  <span>Print / Save Packing Slip PDF</span>
+                </button>
+              </div>
+
+              <div
+                ref={packingSlipPrintRef}
+                className="p-7 rounded-2xl bg-white border border-slate-300 text-slate-900 text-xs space-y-5 shadow-sm"
+              >
+                <div className="flex justify-between items-start border-b border-slate-200 pb-4">
+                  <div>
+                    <h2 className="text-lg font-black uppercase tracking-wider text-[#0E3231]">
+                      WAREHOUSE PACKING SLIP
+                    </h2>
+                    <p className="font-bold text-slate-700">The Scent Maverick · Luxsiva Scentura LLP</p>
+                    <p className="text-[11px] text-slate-500">Lower Parel Fulfillment Vault, Mumbai 400013</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold">Order ID: {order.id}</p>
+                    <p className="text-slate-600">Date: {order.date}</p>
+                    <p className="text-slate-600">Courier: {courierName}</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">Ship To:</span>
+                    <p className="font-bold">{address.fullName}</p>
+                    <p>{address.street}</p>
+                    <p>
+                      {address.city}, {address.state} - {address.postcode}
+                    </p>
+                    <p>Phone: {address.phone}</p>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">Fulfillment Notes:</span>
+                    <p className="italic text-slate-700">
+                      {order.customerNote || 'Standard bubble-wrapped sealed fragrance box.'}
+                    </p>
+                    {isGift && (
+                      <p className="mt-2 font-bold text-amber-800">
+                        ★ GIFT ORDER — Attach Price-Free Gift Slip inside parcel.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b-2 border-slate-800 text-[10px] uppercase font-black">
+                      <th className="py-2">Picked</th>
+                      <th className="py-2">SKU</th>
+                      <th className="py-2">Fragrance &amp; Size</th>
+                      <th className="py-2 text-right">Qty</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {lineItems.map((it, idx) => (
+                      <tr key={idx}>
+                        <td className="py-3 font-mono text-base">☐</td>
+                        <td className="py-3 font-mono font-bold">{it.sku}</td>
+                        <td className="py-3">
+                          <span className="font-bold block">{it.productName}</span>
+                          <span className="text-[11px] text-slate-500">{it.size} · Sealed Collector Bottle</span>
+                        </td>
+                        <td className="py-3 text-right font-black text-sm">{it.quantity}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+
+                <div className="pt-4 border-t border-slate-200 flex justify-between text-[11px] text-slate-500">
+                  <span>Packed &amp; Seal-Verified By: _______________________</span>
+                  <span>Quality Check: Sealed Box · Bubble Cushioning ✓</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ════ TAB 4: OFFICIAL GST PDF TAX INVOICE ════ */}
           {activeTab === 'invoice' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                 <p className="text-xs text-slate-500">
-                  Download or print this official tax invoice conforming to GST rules.
+                  Download or print official GST Rule 46 Tax Invoice (numbered sequentially without duplicating invoice IDs).
                 </p>
                 <button
-                  onClick={() => window.print()}
-                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-xs transition-colors"
+                  onClick={() => printDocumentSection(`GST_Tax_Invoice_${order.id}`, invoicePrintRef.current)}
+                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-xs"
                 >
                   <Printer className="w-4 h-4 text-amber-400" />
-                  <span>Print Invoice</span>
+                  <span>Download / Print GST PDF</span>
                 </button>
               </div>
 
-              {/* Printable Invoice Container */}
-              <div className="p-8 rounded-3xl bg-white border border-slate-300 text-slate-900 text-xs space-y-6 shadow-sm print:p-0 print:border-none">
-                
-                {/* Header */}
+              <div
+                ref={invoicePrintRef}
+                className="p-8 rounded-3xl bg-white border border-slate-300 text-slate-900 text-xs space-y-6 shadow-sm"
+              >
                 <div className="flex justify-between items-start border-b border-slate-200 pb-5">
                   <div>
-                    <h1 className="text-xl font-black uppercase tracking-wider text-[#0E3231]">
-                      TAX INVOICE
-                    </h1>
+                    <h1 className="text-xl font-black uppercase tracking-wider text-[#0E3231]">TAX INVOICE</h1>
                     <p className="text-xs font-bold text-slate-700 mt-1">
                       {order.invoice?.sellerName || 'Luxsiva Scentura LLP'}
                     </p>
                     <p className="text-[11px] text-slate-500 max-w-sm leading-relaxed mt-0.5">
-                      {order.invoice?.sellerAddress || 'Unit 402, Trade Square, Senapati Bapat Marg, Lower Parel, Mumbai, Maharashtra 400013'}
+                      {order.invoice?.sellerAddress ||
+                        'Unit 402, Trade Square, Senapati Bapat Marg, Lower Parel, Mumbai, Maharashtra 400013'}
                     </p>
                     <p className="text-[11px] font-bold text-slate-700 mt-1">
-                      GSTIN: <span className="font-mono">{order.invoice?.sellerGSTIN || '27AAHCL8829M1Z8'}</span> (State: Maharashtra - 27)
+                      GSTIN: <span className="font-mono">{order.invoice?.sellerGSTIN || '27AAHCL8829M1Z8'}</span> (State:
+                      Maharashtra - 27)
                     </p>
                   </div>
                   <div className="text-right space-y-1">
                     <p className="font-bold text-sm text-slate-900">
-                      Invoice No: <span className="font-mono">{order.invoice?.invoiceNumber || `TSM/2026-27/${order.id.replace('TSM-', '')}`}</span>
+                      Invoice No:{' '}
+                      <span className="font-mono">
+                        {order.invoice?.invoiceNumber || `TSM/2026-27/${order.id.replace('TSM-', '')}`}
+                      </span>
                     </p>
                     <p className="text-slate-600 text-[11px]">Invoice Date: {order.invoice?.invoiceDate || order.date}</p>
                     <p className="text-slate-600 text-[11px]">Order ID: {order.id}</p>
@@ -613,30 +990,36 @@ export default function OrderWorkspaceModal({
                   </div>
                 </div>
 
-                {/* Billed & Shipped To */}
                 <div className="grid grid-cols-2 gap-6 bg-slate-50 p-4 rounded-xl text-xs">
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
-                      Bill To & Ship To:
+                      Bill To &amp; Ship To:
                     </span>
                     <p className="font-bold text-slate-900">{address.fullName}</p>
                     <p className="text-slate-600">{address.street}</p>
                     {address.landmark && <p className="text-slate-500 text-[11px]">Landmark: {address.landmark}</p>}
-                    <p className="text-slate-900 font-semibold">{address.city}, {address.state} - {address.postcode}</p>
+                    <p className="text-slate-900 font-semibold">
+                      {address.city}, {address.state} - {address.postcode}
+                    </p>
                     <p className="text-slate-600">Phone: {address.phone}</p>
                   </div>
                   <div className="text-right space-y-1">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
-                      Payment & Dispatch Details:
+                      Payment &amp; Dispatch Details:
                     </span>
-                    <p className="text-slate-700">Payment: <strong>{order.paymentMethod}</strong></p>
-                    <p className="text-slate-700">Payment Status: <strong className="text-emerald-700">PAID</strong></p>
-                    <p className="text-slate-700">Carrier: {order.fulfillment?.courier || 'Bluedart Air / Porter'}</p>
-                    {order.fulfillment?.awb && <p className="text-slate-500 font-mono text-[11px]">AWB: {order.fulfillment.awb}</p>}
+                    <p className="text-slate-700">
+                      Payment: <strong>{order.paymentMethod}</strong>
+                    </p>
+                    <p className="text-slate-700">
+                      Payment Status: <strong className="text-emerald-700 uppercase">{paymentStatus.replace('_', ' ')}</strong>
+                    </p>
+                    <p className="text-slate-700">Carrier: {courierName}</p>
+                    {(awbNumber || porterRef) && (
+                      <p className="text-slate-500 font-mono text-[11px]">Tracking: {awbNumber || porterRef}</p>
+                    )}
                   </div>
                 </div>
 
-                {/* Table */}
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b-2 border-slate-900 text-[10px] uppercase font-black text-slate-800">
@@ -650,17 +1033,7 @@ export default function OrderWorkspaceModal({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200">
-                    {(order.detailedItems || order.items.map(it => ({
-                      sku: 'TSM-GEN-100',
-                      productName: it.productName,
-                      size: '100ml',
-                      quantity: it.quantity,
-                      unitPrice: it.price,
-                      totalPrice: it.price * it.quantity,
-                      hsnCode: '330300',
-                      taxRate: 18,
-                      taxAmount: Math.round((it.price * it.quantity * 0.18 / 1.18) * 100) / 100
-                    }))).map((it, idx) => {
+                    {lineItems.map((it, idx) => {
                       const taxable = Math.round((it.totalPrice / 1.18) * 100) / 100
                       return (
                         <tr key={idx}>
@@ -680,7 +1053,6 @@ export default function OrderWorkspaceModal({
                   </tbody>
                 </table>
 
-                {/* Totals */}
                 <div className="flex justify-end pt-4 border-t border-slate-200">
                   <div className="w-64 space-y-1.5 text-right text-xs">
                     <div className="flex justify-between text-slate-600">
@@ -691,17 +1063,17 @@ export default function OrderWorkspaceModal({
                       <>
                         <div className="flex justify-between text-slate-600">
                           <span>CGST (9%):</span>
-                          <span>{formatINR(Math.round(((order.totalAmount * 0.18 / 1.18) / 2) * 100) / 100)}</span>
+                          <span>{formatINR(Math.round(((order.totalAmount * 0.18) / 1.18 / 2) * 100) / 100)}</span>
                         </div>
                         <div className="flex justify-between text-slate-600">
                           <span>SGST (9%):</span>
-                          <span>{formatINR(Math.round(((order.totalAmount * 0.18 / 1.18) / 2) * 100) / 100)}</span>
+                          <span>{formatINR(Math.round(((order.totalAmount * 0.18) / 1.18 / 2) * 100) / 100)}</span>
                         </div>
                       </>
                     ) : (
                       <div className="flex justify-between text-slate-600">
                         <span>IGST (18%):</span>
-                        <span>{formatINR(Math.round((order.totalAmount * 0.18 / 1.18) * 100) / 100)}</span>
+                        <span>{formatINR(Math.round(((order.totalAmount * 0.18) / 1.18) * 100) / 100)}</span>
                       </div>
                     )}
                     <div className="flex justify-between text-slate-600">
@@ -715,10 +1087,9 @@ export default function OrderWorkspaceModal({
                   </div>
                 </div>
 
-                {/* Footer Signatory */}
                 <div className="pt-6 border-t border-slate-200 flex justify-between items-end text-[10px] text-slate-500">
                   <div>
-                    <p className="font-bold text-slate-700">Terms & Conditions:</p>
+                    <p className="font-bold text-slate-700">Terms &amp; Conditions:</p>
                     <p>100% Sealed Original Perfume Masterpieces. Zero decants. Zero clones.</p>
                     <p>Subject to Mumbai Jurisdiction.</p>
                   </div>
@@ -728,61 +1099,106 @@ export default function OrderWorkspaceModal({
                     <p className="text-[9px]">Authorised Signatory</p>
                   </div>
                 </div>
-
               </div>
             </div>
           )}
 
-          {/* ════ TAB 3: PRICE-FREE GIFT PACKING SLIP ════ */}
+          {/* ════ TAB 5: PRICE-FREE GIFT SLIP & TOGGLE ════ */}
           {activeTab === 'giftslip' && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                <p className="text-xs text-slate-500">
-                  This luxury gift packing slip contains NO price information and is attached to the customer parcel.
-                </p>
-                <button
-                  onClick={() => window.print()}
-                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-xs transition-colors"
-                >
-                  <Printer className="w-4 h-4 text-amber-400" />
-                  <span>Print Gift Slip</span>
-                </button>
+            <div className="space-y-5">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      id="giftToggleBox"
+                      checked={isGift}
+                      onChange={(e) => handleToggleGiftSlip(e.target.checked)}
+                      className="w-4 h-4 rounded text-[#0E3231] cursor-pointer"
+                    />
+                    <label htmlFor="giftToggleBox" className="font-bold text-slate-900 cursor-pointer">
+                      Enable Price-Free Gift Packing Slip (Hides all prices from parcel)
+                    </label>
+                  </div>
+                  <button
+                    onClick={() => printDocumentSection(`Gift_Slip_${order.id}`, giftSlipPrintRef.current)}
+                    className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-xs"
+                  >
+                    <Printer className="w-4 h-4 text-amber-400" />
+                    <span>Print Price-Free Gift Slip</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div>
+                    <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Recipient Name</label>
+                    <input
+                      type="text"
+                      value={giftRecipient}
+                      onChange={(e) => setGiftRecipient(e.target.value)}
+                      className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-900 outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Gift Note Message</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={giftMessage}
+                        onChange={(e) => setGiftMessage(e.target.value)}
+                        className="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-900 outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleToggleGiftSlip(true, giftRecipient, giftMessage)}
+                        className="px-3 py-1.5 rounded-lg bg-[#0E3231] text-[#F0E2C8] font-bold cursor-pointer"
+                      >
+                        Save
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div className="p-8 rounded-3xl bg-[#0E3231] text-[#F0E2C8] space-y-6 shadow-md border border-[#C8AD77]/40">
+              <div
+                ref={giftSlipPrintRef}
+                className="p-8 rounded-3xl bg-[#0E3231] text-[#F0E2C8] space-y-6 shadow-md border border-[#C8AD77]/40"
+              >
                 <div className="text-center space-y-2 border-b border-[#C8AD77]/30 pb-5">
                   <span className="text-[10px] font-black uppercase tracking-widest text-[#C8AD77]">
-                    A Gift Of Haute Parfumerie
+                    A Gift Of Haute Parfumerie (Price-Free Slip)
                   </span>
                   <h2 className="text-2xl font-serif font-black tracking-wider text-[#F0E2C8]">
                     THE SCENT MAVERICK
                   </h2>
-                  <p className="text-xs text-[#CAD8D5]/80">Curated Strictly 100% Full-Size Sealed Collector Masterpieces</p>
+                  <p className="text-xs text-[#CAD8D5]/80">
+                    Curated Strictly 100% Full-Size Sealed Collector Masterpieces
+                  </p>
                 </div>
 
-                {/* Personalized Message Card */}
                 <div className="p-6 rounded-2xl bg-white/[0.05] border border-[#C8AD77]/40 text-center space-y-3">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#C8AD77]">Personalized Message</span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#C8AD77]">
+                    Personalized Message
+                  </span>
                   <p className="text-sm font-serif italic text-white leading-relaxed max-w-lg mx-auto">
-                    &ldquo;{order.invoice?.giftMessage || 'Wishing you an unforgettable olfactory journey.'}&rdquo;
+                    &ldquo;{giftMessage}&rdquo;
                   </p>
-                  <p className="text-xs font-bold text-[#C8AD77]">
-                    From: {order.customerName}
-                  </p>
+                  <p className="text-xs font-bold text-[#C8AD77]">From: {order.customerName}</p>
                 </div>
 
-                {/* Recipient & Contents (No Prices) */}
                 <div className="grid grid-cols-2 gap-4 text-xs">
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#C8AD77] block mb-1">
                       Delivered To:
                     </span>
-                    <p className="font-bold text-white">{order.invoice?.giftRecipient || address.fullName}</p>
-                    <p className="text-[#CAD8D5]">{address.city}, {address.state}</p>
+                    <p className="font-bold text-white">{giftRecipient}</p>
+                    <p className="text-[#CAD8D5]">
+                      {address.city}, {address.state}
+                    </p>
                   </div>
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#C8AD77] block mb-1">
-                      Curated Bottles:
+                      Curated Bottles (Zero Pricing Shown):
                     </span>
                     <div className="space-y-1">
                       {order.items.map((it, idx) => (
@@ -801,19 +1217,16 @@ export default function OrderWorkspaceModal({
             </div>
           )}
 
-          {/* ════ TAB 4: REFUNDS & RETURN WORKFLOW ════ */}
+          {/* ════ TAB 6: REFUNDS & RETURN WORKFLOW ════ */}
           {activeTab === 'refund' && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-base font-bold text-slate-900">
-                  Item-Level & Partial Refund Console
-                </h3>
+                <h3 className="text-base font-bold text-slate-900">Item-Level &amp; Partial Refund Console</h3>
                 <p className="text-xs text-slate-500">
-                  Issue verified refunds back to the customer's original payment method via Razorpay.
+                  Issue verified refunds back to the customer&apos;s original payment method via Razorpay.
                 </p>
               </div>
 
-              {/* Refund Balance Summary */}
               <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
                 <div>
                   <span className="text-slate-500 block text-[10px] font-bold uppercase">Total Captured</span>
@@ -829,7 +1242,6 @@ export default function OrderWorkspaceModal({
                 </div>
               </div>
 
-              {/* Refund Form */}
               {maxRefundable > 0 ? (
                 <form onSubmit={handleIssueRefund} className="p-5 rounded-2xl bg-white border border-slate-200 space-y-4">
                   <h4 className="font-bold text-xs uppercase tracking-wider text-slate-800">
@@ -846,7 +1258,7 @@ export default function OrderWorkspaceModal({
                   {refundSuccess && (
                     <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 shrink-0" />
-                      <span>Refund successfully processed and synced with Razorpay!</span>
+                      <span>Refund successfully processed and synced!</span>
                     </div>
                   )}
 
@@ -867,9 +1279,7 @@ export default function OrderWorkspaceModal({
                       />
                     </div>
                     <div>
-                      <label className="font-bold text-slate-700 block mb-1">
-                        Quick Item Selector:
-                      </label>
+                      <label className="font-bold text-slate-700 block mb-1">Quick Item Selector:</label>
                       <div className="flex gap-2 flex-wrap">
                         {order.items.map((it, idx) => (
                           <button
@@ -893,7 +1303,7 @@ export default function OrderWorkspaceModal({
                       type="text"
                       value={refundReason}
                       onChange={(e) => setRefundReason(e.target.value)}
-                      placeholder="e.g. Bottle damaged in transit / Customer requested cancellation prior to dispatch"
+                      placeholder="e.g. Bottle damaged in transit / Customer requested cancellation"
                       className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 outline-none focus:border-rose-500"
                       required
                     />
@@ -903,10 +1313,10 @@ export default function OrderWorkspaceModal({
                     <button
                       type="submit"
                       disabled={isUpdating}
-                      className="px-5 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-xs transition-colors"
+                      className="px-5 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-xs"
                     >
                       <RotateCcw className="w-4 h-4" />
-                      <span>Confirm & Issue {refundAmount > 0 ? formatINR(refundAmount) : ''} Refund</span>
+                      <span>Confirm &amp; Issue {refundAmount > 0 ? formatINR(refundAmount) : ''} Refund</span>
                     </button>
                   </div>
                 </form>
@@ -916,7 +1326,6 @@ export default function OrderWorkspaceModal({
                 </div>
               )}
 
-              {/* Refund History Table */}
               {order.payment?.refunds && order.payment.refunds.length > 0 && (
                 <div className="space-y-2 pt-2">
                   <h4 className="font-bold text-xs uppercase tracking-wider text-slate-500">
@@ -927,9 +1336,12 @@ export default function OrderWorkspaceModal({
                       <div key={ref.id} className="p-3 flex items-center justify-between">
                         <div>
                           <p className="font-bold text-slate-900">
-                            Refund of {formatINR(ref.amount)} — <span className="font-mono text-slate-500 text-[11px]">{ref.razorpayRefundId}</span>
+                            Refund of {formatINR(ref.amount)} —{' '}
+                            <span className="font-mono text-slate-500 text-[11px]">{ref.razorpayRefundId}</span>
                           </p>
-                          <p className="text-[11px] text-slate-500">Reason: {ref.reason} · by {ref.actor}</p>
+                          <p className="text-[11px] text-slate-500">
+                            Reason: {ref.reason} · by {ref.actor}
+                          </p>
                         </div>
                         <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">
                           {ref.status}
@@ -939,10 +1351,8 @@ export default function OrderWorkspaceModal({
                   </div>
                 </div>
               )}
-
             </div>
           )}
-
         </div>
       </div>
     </div>

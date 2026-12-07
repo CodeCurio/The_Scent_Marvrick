@@ -118,7 +118,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
             </div>
 
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full gold-badge text-[9px] uppercase font-bold tracking-widest mb-1.5">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#103D3C]/90 text-[#F0E2C8] border border-[#C8AD77]/50 text-[9px] uppercase font-bold tracking-widest mb-1.5">
                 <Crown className="w-3 h-3 text-[#C8AD77]" /> VIP Society
               </div>
               <h3 className="font-display text-xl font-bold text-white leading-snug">
@@ -173,7 +173,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
               className={`mb-3 p-2.5 rounded-xl text-xs flex items-center gap-2 ${
                 message.type === 'success'
                   ? 'bg-[#C8AD77]/15 border border-[#C8AD77]/40 text-foreground'
-                  : 'bg-red-500/10 border border-red-500/30 text-red-300'
+                  : 'bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300'
               }`}
             >
               {message.type === 'success' && <Check className="w-3.5 h-3.5 text-[#C8AD77] shrink-0" />}

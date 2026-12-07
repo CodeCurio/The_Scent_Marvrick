@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
@@ -18,23 +18,46 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { PRODUCTS, Product, formatINR } from '@/data/fragrances'
+import { getStoredProducts } from '@/lib/services/storeService'
 import { useCart } from '@/context/CartContext'
 
 export default function ProductCatalog() {
   const { addToCart } = useCart()
+  const [productsList, setProductsList] = useState<Product[]>(PRODUCTS)
   const [activeTab, setActiveTab] = useState<'all' | 'middle-eastern' | 'french-niche'>('all')
   const [addedId, setAddedId] = useState<string | null>(null)
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
+  const [quickViewImg, setQuickViewImg] = useState<string | null>(null)
   const [isPaused, setIsPaused] = useState(false)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
 
-  const filteredProducts = PRODUCTS.filter((p) => {
+  useEffect(() => {
+    let active = true
+    const sync = async () => {
+      const stored = await getStoredProducts()
+      if (active) setProductsList(stored)
+    }
+    sync()
+    window.addEventListener('tsm-products-updated', sync)
+    window.addEventListener('storage', sync)
+    return () => {
+      active = false
+      window.removeEventListener('tsm-products-updated', sync)
+      window.removeEventListener('storage', sync)
+    }
+  }, [])
+
+  useEffect(() => {
+    setQuickViewImg(selectedProduct?.image || null)
+  }, [selectedProduct])
+
+  const filteredProducts = productsList.filter((p) => {
     if (activeTab === 'all') return true
     return p.category === activeTab
   })
 
-  const middleEasternCount = PRODUCTS.filter((p) => p.category === 'middle-eastern').length
-  const frenchNicheCount = PRODUCTS.filter((p) => p.category === 'french-niche').length
+  const middleEasternCount = productsList.filter((p) => p.category === 'middle-eastern').length
+  const frenchNicheCount = productsList.filter((p) => p.category === 'french-niche').length
 
   // Auto-scroll loop only when section is visible in viewport
   React.useEffect(() => {
@@ -228,7 +251,10 @@ export default function ProductCatalog() {
                     src={product.image}
                     alt={product.name}
                     fill
-                    className="object-contain p-4 mix-blend-multiply transition-transform duration-700 group-hover:scale-110"
+                    unoptimized={!product.image.startsWith('/') || product.image.startsWith('//')}
+                    className={`object-contain p-4 transition-transform duration-700 group-hover:scale-110 ${
+                      product.image.startsWith('data:') ? '' : 'mix-blend-multiply dark:mix-blend-normal'
+                    }`}
                     sizes="(max-width: 768px) 290px, 350px"
                   />
 
@@ -344,16 +370,54 @@ export default function ProductCatalog() {
             </button>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-              <div className="relative h-72 sm:h-96 w-full rounded-2xl bg-gradient-to-b from-[#FAF8F5] via-[#F3EDE3] to-[#E5DCD0] p-6 flex items-center justify-center border border-[#C8AD77]/30 shadow-inner">
-                <Image
-                  src={selectedProduct.image}
-                  alt={selectedProduct.name}
-                  fill
-                  className="object-contain p-4 mix-blend-multiply"
-                />
-                <div className="absolute bottom-3 left-3 bg-background/80 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-bold text-foreground uppercase tracking-wider border border-[#C8AD77]/30 flex items-center gap-1.5">
-                  <ShieldCheck className="w-3 h-3 text-[#C8AD77]" /> 100% Sealed Original
+              <div className="space-y-3">
+                <div className="relative h-72 sm:h-96 w-full rounded-2xl bg-gradient-to-b from-[#FAF8F5] via-[#F3EDE3] to-[#E5DCD0] p-6 flex items-center justify-center border border-[#C8AD77]/30 shadow-inner">
+                  <Image
+                    src={quickViewImg || selectedProduct.image}
+                    alt={selectedProduct.name}
+                    fill
+                    unoptimized={
+                      !(quickViewImg || selectedProduct.image).startsWith('/') ||
+                      (quickViewImg || selectedProduct.image).startsWith('//')
+                    }
+                    className={`object-contain p-4 ${
+                      (quickViewImg || selectedProduct.image).startsWith('data:')
+                        ? ''
+                        : 'mix-blend-multiply dark:mix-blend-normal'
+                    }`}
+                  />
+                  <div className="absolute bottom-3 left-3 bg-background/80 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-bold text-foreground uppercase tracking-wider border border-[#C8AD77]/30 flex items-center gap-1.5">
+                    <ShieldCheck className="w-3 h-3 text-[#C8AD77]" /> 100% Sealed Original
+                  </div>
                 </div>
+                {selectedProduct.gallery && selectedProduct.gallery.length > 1 && (
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                    {selectedProduct.gallery.map((g, gIdx) => {
+                      const activeUrl = quickViewImg || selectedProduct.image
+                      const isSel = g.url === activeUrl
+                      return (
+                        <button
+                          key={`${g.url.slice(0, 32)}-${gIdx}`}
+                          type="button"
+                          onClick={() => setQuickViewImg(g.url)}
+                          className={`relative w-12 h-12 rounded-lg overflow-hidden border shrink-0 cursor-pointer ${
+                            isSel
+                              ? 'border-[#C8AD77] ring-2 ring-[#C8AD77]/70'
+                              : 'border-[#C8AD77]/20 opacity-75 hover:opacity-100'
+                          }`}
+                        >
+                          <Image
+                            src={g.url}
+                            alt={g.alt || selectedProduct.name}
+                            fill
+                            unoptimized={!g.url.startsWith('/') || g.url.startsWith('//')}
+                            className="object-cover"
+                          />
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
               </div>
 
               <div className="space-y-4">

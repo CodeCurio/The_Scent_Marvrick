@@ -45,6 +45,8 @@ import {
   FileSpreadsheet,
   Download,
   ShieldAlert,
+  Database,
+  LayoutTemplate,
 } from 'lucide-react'
 import { PRODUCTS, Product, formatINR } from '@/data/fragrances'
 import { useAuth } from '@/context/AuthContext'
@@ -58,15 +60,10 @@ import {
   CustomerProfile,
   OrderReturn,
   InventoryLedgerEntry,
+  TableSyncStatus,
   DEFAULT_STORE_SETTINGS,
-  INITIAL_ORDERS,
-  INITIAL_INQUIRIES,
   INITIAL_CATEGORIES,
   INITIAL_NOTES,
-  INITIAL_COUPONS,
-  INITIAL_CUSTOMERS,
-  INITIAL_RETURNS,
-  INITIAL_LEDGER,
   getStoredProducts,
   saveStoredProduct,
   deleteStoredProduct,
@@ -87,6 +84,25 @@ import {
   getStoredCustomers,
   getStoredReturns,
   getStoredLedger,
+  HeroBannerConfig,
+  BrandPartner,
+  PolicyPageConfig,
+  BlogArticle,
+  HomepageSectionsConfig,
+  INITIAL_HERO_CONFIG,
+  INITIAL_BRAND_PARTNERS,
+  INITIAL_POLICY_PAGES,
+  INITIAL_ARTICLES,
+  INITIAL_HOMEPAGE_SECTIONS,
+  getStoredHeroConfig,
+  getStoredBrands,
+  getStoredPolicies,
+  getStoredArticles,
+  getStoredHomepageSections,
+  getDatabaseSyncReport,
+  syncCatalogAndCmsToSupabase,
+  isOrderExcludedFromRevenue,
+  getOrderNetRealizedRevenue,
 } from '@/lib/services/storeService'
 import OrderWorkspaceModal from '@/components/admin/OrderWorkspaceModal'
 import ProductVariantModal from '@/components/admin/ProductVariantModal'
@@ -94,6 +110,11 @@ import CouponsTab from '@/components/admin/CouponsTab'
 import CustomersTab from '@/components/admin/CustomersTab'
 import ReturnsTab from '@/components/admin/ReturnsTab'
 import ReportsTab from '@/components/admin/ReportsTab'
+import CmsStorefrontTab from '@/components/admin/CmsStorefrontTab'
+import SecurityAuthTab from '@/components/admin/SecurityAuthTab'
+import ImageDropzoneField from '@/components/admin/ImageDropzoneField'
+import BrandsTab from '@/components/admin/BrandsTab'
+import StockLedgerTab from '@/components/admin/StockLedgerTab'
 
 export default function AdminDashboard() {
   const { user, loading: authLoading, signInWithPassword, signInWithGoogle, signOut, isConfigured } = useAuth()
@@ -107,9 +128,9 @@ export default function AdminDashboard() {
   const [authError, setAuthError] = useState<string | null>(null)
 
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'products' | 'orders' | 'returns' | 'coupons' | 'customers' | 'categories' | 'notes' | 'inquiries' | 'reports' | 'settings'
+    'overview' | 'products' | 'ledger' | 'brands' | 'orders' | 'returns' | 'coupons' | 'customers' | 'categories' | 'notes' | 'inquiries' | 'reports' | 'cms' | 'security' | 'settings'
   >('overview')
-  
+
   // Persistent Products state
   const [productsList, setProductsList] = useState<Product[]>(PRODUCTS)
   const [searchQuery, setSearchQuery] = useState('')
@@ -117,21 +138,32 @@ export default function AdminDashboard() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
 
-  // Persistent Orders State
-  const [ordersList, setOrdersList] = useState<Order[]>(INITIAL_ORDERS)
+  // Persistent Orders State (Database-backed, zero mock seeding)
+  const [ordersList, setOrdersList] = useState<Order[]>([])
   const [orderSearch, setOrderSearch] = useState('')
   const [orderStatusFilter, setOrderStatusFilter] = useState('all')
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
 
-  // New Client Specification Datasets
-  const [couponsList, setCouponsList] = useState<Coupon[]>(INITIAL_COUPONS)
-  const [customersList, setCustomersList] = useState<CustomerProfile[]>(INITIAL_CUSTOMERS)
-  const [returnsList, setReturnsList] = useState<OrderReturn[]>(INITIAL_RETURNS)
-  const [ledgerList, setLedgerList] = useState<InventoryLedgerEntry[]>(INITIAL_LEDGER)
+  // Live Database Datasets (fetched strictly from Supabase / persisted records)
+  const [couponsList, setCouponsList] = useState<Coupon[]>([])
+  const [customersList, setCustomersList] = useState<CustomerProfile[]>([])
+  const [returnsList, setReturnsList] = useState<OrderReturn[]>([])
+  const [ledgerList, setLedgerList] = useState<InventoryLedgerEntry[]>([])
+  const [dbSyncStatus, setDbSyncStatus] = useState<TableSyncStatus[]>([])
+  const [isSyncingDb, setIsSyncingDb] = useState(false)
+  const [dbActionMsg, setDbActionMsg] = useState<string | null>(null)
   const [lastSyncTime, setLastSyncTime] = useState<string>('')
 
+  // CMS & Storefront State
+  const [heroConfig, setHeroConfig] = useState<HeroBannerConfig>(INITIAL_HERO_CONFIG)
+  const [brandsList, setBrandsList] = useState<BrandPartner[]>(INITIAL_BRAND_PARTNERS)
+  const [policiesList, setPoliciesList] = useState<PolicyPageConfig[]>(INITIAL_POLICY_PAGES)
+  const [articlesList, setArticlesList] = useState<BlogArticle[]>(INITIAL_ARTICLES)
+  const [homepageSections, setHomepageSections] = useState<HomepageSectionsConfig>(INITIAL_HOMEPAGE_SECTIONS)
+  const [sessionSecondsRemaining, setSessionSecondsRemaining] = useState<number | null>(1800)
+
   // Persistent Inquiries State
-  const [inquiriesList, setInquiriesList] = useState<CustomerInquiry[]>(INITIAL_INQUIRIES)
+  const [inquiriesList, setInquiriesList] = useState<CustomerInquiry[]>([])
 
   // Persistent Categories State
   const [categoriesList, setCategoriesList] = useState<FragranceCategory[]>(INITIAL_CATEGORIES)
@@ -157,7 +189,7 @@ export default function AdminDashboard() {
     image: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=700&q=85',
     perfumes: 'Nocturno · Laathani',
   })
-  
+
   // Persistent Store Settings State
   const [storeSettings, setStoreSettings] = useState<StoreSettings>(DEFAULT_STORE_SETTINGS)
   const [settingsSaved, setSettingsSaved] = useState(false)
@@ -181,38 +213,73 @@ export default function AdminDashboard() {
     description: '',
   })
 
-  // Load Initial Data from storeService
-  useEffect(() => {
-    async function loadData() {
-      try {
-        const [prods, ords, inqs, cats, nts, sttgs, cpns, custs, rets, ledg] = await Promise.all([
-          getStoredProducts(),
-          getStoredOrders(),
-          getStoredInquiries(),
-          getStoredCategories(),
-          getStoredNotes(),
-          getStoredSettings(),
-          getStoredCoupons(),
-          getStoredCustomers(),
-          getStoredReturns(),
-          getStoredLedger(),
-        ])
-        setProductsList(prods)
-        setOrdersList(ords)
-        setInquiriesList(inqs)
-        setCategoriesList(cats)
-        setNotesList(nts)
-        setStoreSettings(sttgs)
-        setCouponsList(cpns)
-        setCustomersList(custs)
-        setReturnsList(rets)
-        setLedgerList(ledg)
-        setLastSyncTime(new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' IST')
-      } catch (err) {
-        console.error('Failed to load store service data:', err)
-      }
+  // Load Live Data from Supabase via storeService
+  const reloadAllFromDatabase = async () => {
+    setIsSyncingDb(true)
+    try {
+      const [prods, ords, inqs, cats, nts, sttgs, cpns, custs, rets, ledg, hCfg, brnds, pols, arts, hpSec] = await Promise.all([
+        getStoredProducts(),
+        getStoredOrders(),
+        getStoredInquiries(),
+        getStoredCategories(),
+        getStoredNotes(),
+        getStoredSettings(),
+        getStoredCoupons(),
+        getStoredCustomers(),
+        getStoredReturns(),
+        getStoredLedger(),
+        getStoredHeroConfig(),
+        getStoredBrands(),
+        getStoredPolicies(),
+        getStoredArticles(),
+        getStoredHomepageSections(),
+      ])
+      setProductsList(prods)
+      setOrdersList(ords)
+      setInquiriesList(inqs)
+      setCategoriesList(cats)
+      setNotesList(nts)
+      setStoreSettings(sttgs)
+      setCouponsList(cpns)
+      setCustomersList(custs)
+      setReturnsList(rets)
+      setLedgerList(ledg)
+      setHeroConfig(hCfg)
+      setBrandsList(brnds)
+      setPoliciesList(pols)
+      setArticlesList(arts)
+      setHomepageSections(hpSec)
+      setDbSyncStatus(getDatabaseSyncReport())
+      setLastSyncTime(
+        new Date().toLocaleTimeString('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        }) + ' IST'
+      )
+    } catch (err) {
+      console.error('Failed to load store service data:', err)
+    } finally {
+      setIsSyncingDb(false)
     }
-    loadData()
+  }
+
+  const handlePushCatalogToDb = async () => {
+    setIsSyncingDb(true)
+    const res = await syncCatalogAndCmsToSupabase()
+    setDbActionMsg(res.message)
+    await reloadAllFromDatabase()
+    setTimeout(() => setDbActionMsg(null), 5000)
+  }
+
+  useEffect(() => {
+    reloadAllFromDatabase()
+    const handleSync = () => {
+      reloadAllFromDatabase()
+    }
+    window.addEventListener('tsm-orders-updated', handleSync)
+    return () => window.removeEventListener('tsm-orders-updated', handleSync)
   }, [])
 
   // Verify Admin Role
@@ -297,7 +364,7 @@ export default function AdminDashboard() {
     return matchesSearch && matchesCategory
   })
 
-  // Filtered Orders
+  // Filtered Orders (Supports Payment Pending, Paid Prepaid, COD Verified, Returned/Refunded & Fulfillment States)
   const filteredOrders = ordersList.filter((order) => {
     const query = orderSearch.toLowerCase().trim()
     const matchesSearch =
@@ -309,13 +376,33 @@ export default function AdminDashboard() {
       order.city.toLowerCase().includes(query) ||
       order.paymentMethod.toLowerCase().includes(query) ||
       order.items.some((it) => it.productName.toLowerCase().includes(query))
-    const matchesStatus = orderStatusFilter === 'all' || order.status === orderStatusFilter
+
+    const payStatus = order.payment?.status || 'paid'
+    let matchesStatus = true
+    if (orderStatusFilter === 'Payment Pending') {
+      matchesStatus = payStatus === 'pending' || payStatus === 'cod_unconfirmed'
+    } else if (orderStatusFilter === 'Paid (Prepaid)') {
+      matchesStatus = payStatus === 'paid'
+    } else if (orderStatusFilter === 'COD Verified') {
+      matchesStatus = payStatus === 'cod_confirmed'
+    } else if (orderStatusFilter === 'Returned/Refunded') {
+      matchesStatus =
+        order.status === 'Returned' ||
+        order.status === 'RTO' ||
+        payStatus === 'refunded' ||
+        payStatus === 'partially_refunded'
+    } else if (orderStatusFilter !== 'all') {
+      matchesStatus = order.status === orderStatusFilter
+    }
     return matchesSearch && matchesStatus
   })
 
-  // Total Metrics
-  const totalRevenue = ordersList.reduce((acc, o) => acc + o.totalAmount, 0)
-  const totalOrders = ordersList.length
+  // Total Metrics (Strictly Excludes Cancelled, Returned, RTO & Fully Refunded Orders)
+  const activeRevenueOrders = ordersList.filter((o) => !isOrderExcludedFromRevenue(o))
+  const excludedOrdersCount = ordersList.length - activeRevenueOrders.length
+  const totalRevenue = activeRevenueOrders.reduce((acc, o) => acc + getOrderNetRealizedRevenue(o), 0)
+  const totalOrders = activeRevenueOrders.length
+  const avgOrderValue = totalOrders > 0 ? Math.round(totalRevenue / totalOrders) : 0
   const totalInStock = productsList.filter(p => p.inStock).length
   const pendingInquiries = inquiriesList.filter(i => i.status === 'New').length
 
@@ -342,8 +429,8 @@ export default function AdminDashboard() {
       const parsedNotes = Array.isArray(editingProduct.notes)
         ? editingProduct.notes
         : typeof editingProduct.notes === 'string'
-        ? (editingProduct.notes as string).split(',').map((s: string) => s.trim()).filter(Boolean)
-        : ['Cambodian Oud', 'Amber', 'Saffron']
+          ? (editingProduct.notes as string).split(',').map((s: string) => s.trim()).filter(Boolean)
+          : ['Cambodian Oud', 'Amber', 'Saffron']
 
       const updated: Product = {
         ...editingProduct,
@@ -373,8 +460,8 @@ export default function AdminDashboard() {
       const parsedNotes = Array.isArray(newProd.notes)
         ? newProd.notes
         : typeof newProd.notes === 'string'
-        ? (newProd.notes as string).split(',').map((s: string) => s.trim()).filter(Boolean)
-        : ['Cambodian Oud', 'Amber', 'Saffron']
+          ? (newProd.notes as string).split(',').map((s: string) => s.trim()).filter(Boolean)
+          : ['Cambodian Oud', 'Amber', 'Saffron']
 
       const created: Product = {
         id: (newProd.name || 'fragrance').toLowerCase().replace(/[^a-z0-9]/g, '-') + '-' + Date.now().toString().slice(-4),
@@ -431,8 +518,8 @@ export default function AdminDashboard() {
         notes: Array.isArray(editingCategory.notes)
           ? editingCategory.notes
           : typeof editingCategory.notes === 'string'
-          ? (editingCategory.notes as string).split(',').map((s: string) => s.trim())
-          : ['Oud', 'Amber'],
+            ? (editingCategory.notes as string).split(',').map((s: string) => s.trim())
+            : ['Oud', 'Amber'],
         bgImage: editingCategory.bgImage || '/images/middle-east-cat-img.jpg',
         active: editingCategory.active !== false,
       }
@@ -449,8 +536,8 @@ export default function AdminDashboard() {
         notes: Array.isArray(newCat.notes)
           ? newCat.notes
           : typeof newCat.notes === 'string'
-          ? (newCat.notes as string).split(',').map((s: string) => s.trim())
-          : ['Oud', 'Amber'],
+            ? (newCat.notes as string).split(',').map((s: string) => s.trim())
+            : ['Oud', 'Amber'],
         bgImage: newCat.bgImage || '/images/middle-east-cat-img.jpg',
         active: newCat.active !== false,
       }
@@ -545,6 +632,45 @@ export default function AdminDashboard() {
   }
 
   const hasAccess = isDemoAdmin || (user && isAdmin === true)
+
+  // Idle Session Timeout Tracker
+  useEffect(() => {
+    const timeoutMins = storeSettings.adminSessionTimeoutMinutes ?? 30
+    if (!hasAccess || timeoutMins <= 0) {
+      setSessionSecondsRemaining(null)
+      return
+    }
+
+    let remaining = timeoutMins * 60
+    setSessionSecondsRemaining(remaining)
+
+    const resetTimer = () => {
+      remaining = timeoutMins * 60
+      setSessionSecondsRemaining(remaining)
+    }
+
+    const events = ['mousemove', 'keydown', 'click', 'scroll']
+    events.forEach((ev) => window.addEventListener(ev, resetTimer, { passive: true }))
+
+    const interval = setInterval(() => {
+      remaining -= 1
+      setSessionSecondsRemaining(remaining)
+      if (remaining <= 0) {
+        clearInterval(interval)
+        if (isDemoAdmin) {
+          setIsDemoAdmin(false)
+        } else {
+          signOut()
+        }
+        setAuthError(`Admin session locked automatically after ${timeoutMins} minutes of inactivity.`)
+      }
+    }, 1000)
+
+    return () => {
+      clearInterval(interval)
+      events.forEach((ev) => window.removeEventListener(ev, resetTimer))
+    }
+  }, [hasAccess, storeSettings.adminSessionTimeoutMinutes, isDemoAdmin, signOut])
 
   // 1. Loading Splash
   if (!isDemoAdmin && (authLoading || (user && roleChecking))) {
@@ -713,7 +839,7 @@ export default function AdminDashboard() {
   // 3. Authenticated: Clean Light Dashboard
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
-      
+
       {/* Top Admin Header Bar */}
       <header className="sticky top-0 z-40 bg-white border-b border-slate-200 py-3 px-4 sm:px-8 flex items-center justify-between shadow-xs">
         <div className="flex items-center gap-4">
@@ -783,16 +909,15 @@ export default function AdminDashboard() {
 
       {/* Main Admin Layout */}
       <div className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6">
-        
+
         {/* LEFT SIDEBAR NAVIGATION */}
         <aside className="w-full lg:w-64 shrink-0 space-y-1 bg-white p-3 rounded-2xl border border-slate-200 shadow-xs h-fit">
           <button
             onClick={() => setActiveTab('overview')}
-            className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              activeTab === 'overview'
+            className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'overview'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
+              }`}
           >
             <TrendingUp className="w-4 h-4" />
             <span>Overview & Live Sync</span>
@@ -800,49 +925,44 @@ export default function AdminDashboard() {
 
           <button
             onClick={() => setActiveTab('products')}
-            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              activeTab === 'products'
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'products'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
+              }`}
           >
             <div className="flex items-center gap-2.5">
               <Package className="w-4 h-4" />
               <span>Products & Variants</span>
             </div>
-            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
-              activeTab === 'products' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
-            }`}>
+            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${activeTab === 'products' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
+              }`}>
               {productsList.length}
             </span>
           </button>
 
           <button
             onClick={() => setActiveTab('orders')}
-            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              activeTab === 'orders'
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'orders'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
+              }`}
           >
             <div className="flex items-center gap-2.5">
               <ShoppingBag className="w-4 h-4" />
               <span>Orders & Fulfillment</span>
             </div>
-            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
-              activeTab === 'orders' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
-            }`}>
+            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${activeTab === 'orders' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
+              }`}>
               {ordersList.length}
             </span>
           </button>
 
           <button
             onClick={() => setActiveTab('returns')}
-            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              activeTab === 'returns'
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'returns'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
+              }`}
           >
             <div className="flex items-center gap-2.5">
               <RotateCcw className="w-4 h-4" />
@@ -857,49 +977,44 @@ export default function AdminDashboard() {
 
           <button
             onClick={() => setActiveTab('coupons')}
-            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              activeTab === 'coupons'
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'coupons'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
+              }`}
           >
             <div className="flex items-center gap-2.5">
               <Tag className="w-4 h-4" />
               <span>Coupons & Promos</span>
             </div>
-            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
-              activeTab === 'coupons' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
-            }`}>
+            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${activeTab === 'coupons' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
+              }`}>
               {couponsList.length}
             </span>
           </button>
 
           <button
             onClick={() => setActiveTab('customers')}
-            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              activeTab === 'customers'
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'customers'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
+              }`}
           >
             <div className="flex items-center gap-2.5">
               <Users className="w-4 h-4" />
               <span>Customer CRM</span>
             </div>
-            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
-              activeTab === 'customers' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
-            }`}>
+            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${activeTab === 'customers' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
+              }`}>
               {customersList.length}
             </span>
           </button>
 
           <button
             onClick={() => setActiveTab('reports')}
-            className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              activeTab === 'reports'
+            className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'reports'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
+              }`}
           >
             <FileSpreadsheet className="w-4 h-4" />
             <span>Decision Reports (IST)</span>
@@ -907,11 +1022,10 @@ export default function AdminDashboard() {
 
           <button
             onClick={() => setActiveTab('inquiries')}
-            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              activeTab === 'inquiries'
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'inquiries'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
+              }`}
           >
             <div className="flex items-center gap-2.5">
               <MessageSquare className="w-4 h-4" />
@@ -926,49 +1040,100 @@ export default function AdminDashboard() {
 
           <button
             onClick={() => setActiveTab('categories')}
-            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              activeTab === 'categories'
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'categories'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
+              }`}
           >
             <div className="flex items-center gap-2.5">
               <Layers className="w-4 h-4" />
               <span>Categories</span>
             </div>
-            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
-              activeTab === 'categories' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
-            }`}>
+            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${activeTab === 'categories' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
+              }`}>
               {categoriesList.length}
             </span>
           </button>
 
           <button
             onClick={() => setActiveTab('notes')}
-            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              activeTab === 'notes'
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'notes'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
+              }`}
           >
             <div className="flex items-center gap-2.5">
               <Droplets className="w-4 h-4" />
               <span>Olfactory Notes</span>
             </div>
-            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
-              activeTab === 'notes' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
-            }`}>
+            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${activeTab === 'notes' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
+              }`}>
               {notesList.length}
             </span>
           </button>
 
           <button
-            onClick={() => setActiveTab('settings')}
-            className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              activeTab === 'settings'
+            onClick={() => setActiveTab('brands')}
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'brands'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
+              }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <Crown className="w-4 h-4" />
+              <span>Brands Manager</span>
+            </div>
+            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${activeTab === 'brands' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
+              }`}>
+              {brandsList.length}
+            </span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('ledger')}
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'ledger'
+                ? 'bg-slate-900 text-white'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <Layers className="w-4 h-4" />
+              <span>Stock &amp; Ledger</span>
+            </div>
+            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${activeTab === 'ledger' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
+              }`}>
+              {ledgerList.length}
+            </span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('cms')}
+            className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'cms'
+                ? 'bg-slate-900 text-white'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+          >
+            <LayoutTemplate className="w-4 h-4" />
+            <span>CMS &amp; Storefront</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('security')}
+            className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'security'
+                ? 'bg-slate-900 text-white'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+          >
+            <KeyRound className="w-4 h-4" />
+            <span>Security &amp; Auth</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('settings')}
+            className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'settings'
+                ? 'bg-slate-900 text-white'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
           >
             <Settings className="w-4 h-4" />
             <span>Store & Legal Settings</span>
@@ -981,14 +1146,55 @@ export default function AdminDashboard() {
           {/* ════════════ 1. OVERVIEW TAB ════════════ */}
           {activeTab === 'overview' && (
             <div className="space-y-6">
-              <div>
-                <h2 className="text-xl font-bold text-slate-900">
-                  Dashboard Overview
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Real-time metrics, order status, and inventory summary.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900">
+                    Dashboard Overview
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Real-time PostgreSQL metrics, orders, and inventory synced in IST ({lastSyncTime || 'Syncing...'}).
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handlePushCatalogToDb}
+                    disabled={isSyncingDb}
+                    className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Database className="w-3.5 h-3.5" />
+                    <span>Sync Base Catalog to DB</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={reloadAllFromDatabase}
+                    disabled={isSyncingDb}
+                    className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${isSyncingDb ? 'animate-spin' : ''}`} />
+                    <span>Refresh DB</span>
+                  </button>
+                </div>
               </div>
+
+              {dbActionMsg && (
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+                  {dbActionMsg}
+                </div>
+              )}
+
+              {dbSyncStatus.some((t) => !t.ok) && (
+                <div className="p-4 rounded-2xl bg-amber-50/90 border border-amber-300 text-amber-950 text-xs space-y-1">
+                  <p className="font-bold flex items-center gap-1.5">
+                    <ShieldAlert className="w-4 h-4 text-amber-700" />
+                    Database Schema Sync Notice
+                  </p>
+                  <p className="text-amber-900">
+                    Run the updated <code className="font-mono font-bold bg-amber-100 px-1.5 py-0.5 rounded">supabase_schema.sql</code> in your Supabase SQL Editor so these tables store &amp; query directly in PostgreSQL:{' '}
+                    <strong>{dbSyncStatus.filter((t) => !t.ok).map((t) => t.table).join(', ')}</strong>
+                  </p>
+                </div>
+              )}
 
               {/* 4 Clean Metric KPI Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1001,24 +1207,25 @@ export default function AdminDashboard() {
                     {formatINR(totalRevenue)}
                   </h3>
                   <p className="text-[11px] font-semibold">
-                    {isDemoAdmin ? (
-                      <span className="text-amber-700">● Evaluation Dataset ({lastSyncTime || 'IST Sync'})</span>
+                    {dbSyncStatus.find((t) => t.table === 'orders')?.ok ? (
+                      <span className="text-emerald-700">● Live Supabase PostgreSQL ({lastSyncTime || 'IST'})</span>
                     ) : (
-                      <span className="text-emerald-700">● Live database sync (Supabase)</span>
+                      <span className="text-amber-700">● Pending SQL migration / Local store</span>
                     )}
                   </p>
                 </div>
 
                 <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1.5">
                   <div className="flex items-center justify-between text-slate-500">
-                    <span className="text-xs font-medium uppercase tracking-wider">Total Orders</span>
+                    <span className="text-xs font-medium uppercase tracking-wider">Active Orders</span>
                     <ShoppingBag className="w-4 h-4 text-blue-600" />
                   </div>
                   <h3 className="text-2xl font-bold text-slate-900">
                     {totalOrders}
                   </h3>
                   <p className="text-[11px] text-slate-500">
-                    Avg Order: {formatINR(Math.round(totalRevenue / (totalOrders || 1)))}
+                    Avg Order: {formatINR(avgOrderValue)}
+                    {excludedOrdersCount > 0 ? ` · Excl. ${excludedOrdersCount} cancelled/refunded` : ''}
                   </p>
                 </div>
 
@@ -1099,15 +1306,14 @@ export default function AdminDashboard() {
                             {formatINR(order.totalAmount)}
                           </td>
                           <td className="py-3.5">
-                            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                              order.status === 'Delivered'
+                            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${order.status === 'Delivered'
                                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                 : order.status === 'Dispatched'
-                                ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                                : order.status === 'Cancelled'
-                                ? 'bg-red-50 text-red-700 border border-red-200'
-                                : 'bg-amber-50 text-amber-700 border border-amber-200'
-                            }`}>
+                                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                  : order.status === 'Cancelled'
+                                    ? 'bg-red-50 text-red-700 border border-red-200'
+                                    : 'bg-amber-50 text-amber-700 border border-amber-200'
+                              }`}>
                               {order.status}
                             </span>
                           </td>
@@ -1241,11 +1447,10 @@ export default function AdminDashboard() {
                           <td className="py-3 px-4">
                             <button
                               onClick={() => handleToggleStock(p.id)}
-                              className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors ${
-                                p.inStock
+                              className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors ${p.inStock
                                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
                                   : 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'
-                              }`}
+                                }`}
                             >
                               {p.inStock ? 'In Stock' : 'Sold Out'}
                             </button>
@@ -1297,15 +1502,25 @@ export default function AdminDashboard() {
               {/* Status Filters & Search */}
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-                  {['all', 'Processing', 'Dispatched', 'Delivered', 'Cancelled'].map((st) => (
+                  {[
+                    'all',
+                    'Payment Pending',
+                    'Paid (Prepaid)',
+                    'COD Verified',
+                    'Returned/Refunded',
+                    'Processing',
+                    'Dispatched',
+                    'Delivered',
+                    'RTO',
+                    'Cancelled',
+                  ].map((st) => (
                     <button
                       key={st}
                       onClick={() => setOrderStatusFilter(st)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize cursor-pointer transition-colors shrink-0 ${
-                        orderStatusFilter === st
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors shrink-0 ${orderStatusFilter === st
                           ? 'bg-slate-900 text-white'
                           : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                      }`}
+                        }`}
                     >
                       {st === 'all' ? 'All Orders' : st}
                     </button>
@@ -1360,11 +1575,10 @@ export default function AdminDashboard() {
                               {order.shippingAddress?.street ? `${order.shippingAddress.street}, ${order.shippingAddress.postcode}` : order.city}
                             </span>
                             {order.fulfillment?.courier && (
-                              <span className={`inline-block text-[9px] font-black uppercase px-1.5 py-0.5 rounded mt-1 mr-1 ${
-                                order.fulfillment.courier === 'Porter Local'
+                              <span className={`inline-block text-[9px] font-black uppercase px-1.5 py-0.5 rounded mt-1 mr-1 ${order.fulfillment.courier === 'Porter Local'
                                   ? 'bg-emerald-100 text-emerald-800'
                                   : 'bg-blue-100 text-blue-800'
-                              }`}>
+                                }`}>
                                 {order.fulfillment.courier}
                               </span>
                             )}
@@ -1386,25 +1600,46 @@ export default function AdminDashboard() {
                           </td>
                           <td className="py-3.5 px-4">
                             <span className="font-bold text-slate-900 block">{formatINR(order.totalAmount)}</span>
-                            <span className="text-[10px] text-slate-500">{order.paymentMethod}</span>
+                            <span className="text-[10px] text-slate-500 block">{order.paymentMethod}</span>
+                            <span
+                              className={`inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-black uppercase ${order.payment?.status === 'cod_confirmed'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : order.payment?.status === 'pending' || order.payment?.status === 'cod_unconfirmed'
+                                    ? 'bg-amber-100 text-amber-900'
+                                    : order.payment?.status === 'refunded' || order.payment?.status === 'partially_refunded'
+                                      ? 'bg-rose-100 text-rose-800'
+                                      : 'bg-blue-50 text-blue-800'
+                                }`}
+                            >
+                              {order.payment?.status === 'cod_confirmed'
+                                ? 'COD Verified'
+                                : order.payment?.status === 'pending'
+                                  ? 'Payment Pending'
+                                  : order.payment?.status === 'cod_unconfirmed'
+                                    ? 'COD Unverified'
+                                    : order.payment?.status === 'refunded' || order.payment?.status === 'partially_refunded'
+                                      ? 'Returned / Refunded'
+                                      : 'Paid (Prepaid)'}
+                            </span>
                           </td>
                           <td className="py-3.5 px-4">
                             <select
                               value={order.status}
                               onChange={(e) => handleUpdateOrderStatus(order.id, e.target.value as Order['status'])}
-                              className={`px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border cursor-pointer ${
-                                order.status === 'Delivered'
+                              className={`px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border cursor-pointer ${order.status === 'Delivered'
                                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                   : order.status === 'Dispatched'
-                                  ? 'bg-blue-50 text-blue-700 border-blue-200'
-                                  : order.status === 'Cancelled'
-                                  ? 'bg-red-50 text-red-700 border-red-200'
-                                  : 'bg-amber-50 text-amber-700 border-amber-200'
-                              }`}
+                                    ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                    : order.status === 'Cancelled' || order.status === 'RTO' || order.status === 'Returned'
+                                      ? 'bg-red-50 text-red-700 border-red-200'
+                                      : 'bg-amber-50 text-amber-700 border-amber-200'
+                                }`}
                             >
                               <option value="Processing">Processing</option>
                               <option value="Dispatched">Dispatched</option>
                               <option value="Delivered">Delivered</option>
+                              <option value="Returned">Returned</option>
+                              <option value="RTO">RTO</option>
                               <option value="Cancelled">Cancelled</option>
                             </select>
                           </td>
@@ -1451,13 +1686,12 @@ export default function AdminDashboard() {
                       <select
                         value={inq.status}
                         onChange={(e) => handleUpdateInquiryStatus(inq.id, e.target.value as CustomerInquiry['status'])}
-                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border cursor-pointer ${
-                          inq.status === 'Resolved'
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border cursor-pointer ${inq.status === 'Resolved'
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                             : inq.status === 'In Progress'
-                            ? 'bg-blue-50 text-blue-700 border-blue-200'
-                            : 'bg-amber-50 text-amber-700 border-amber-200'
-                        }`}
+                              ? 'bg-blue-50 text-blue-700 border-blue-200'
+                              : 'bg-amber-50 text-amber-700 border-amber-200'
+                          }`}
                       >
                         <option value="New">New</option>
                         <option value="In Progress">In Progress</option>
@@ -1850,17 +2084,81 @@ export default function AdminDashboard() {
 
           {/* ════════════ 9. COUPONS TAB ════════════ */}
           {activeTab === 'coupons' && (
-            <CouponsTab coupons={couponsList} onCouponsUpdated={setCouponsList} />
+            <CouponsTab coupons={couponsList} products={productsList} onCouponsUpdated={setCouponsList} />
           )}
 
           {/* ════════════ 10. CUSTOMERS TAB ════════════ */}
           {activeTab === 'customers' && (
-            <CustomersTab customers={customersList} />
+            <CustomersTab
+              customers={customersList}
+              orders={ordersList}
+              products={productsList}
+              onCustomersUpdated={setCustomersList}
+            />
           )}
 
           {/* ════════════ 11. REPORTS TAB ════════════ */}
           {activeTab === 'reports' && (
-            <ReportsTab orders={ordersList} products={productsList} />
+            <ReportsTab
+              orders={ordersList}
+              products={productsList}
+              dbStatus={dbSyncStatus}
+              onRefreshData={reloadAllFromDatabase}
+              isRefreshing={isSyncingDb}
+            />
+          )}
+
+          {/* ════════════ DEDICATED BRANDS MANAGER TAB ════════════ */}
+          {activeTab === 'brands' && (
+            <BrandsTab brands={brandsList} onBrandsUpdated={setBrandsList} />
+          )}
+
+          {/* ════════════ STOCK RESERVATION & LEDGER TAB ════════════ */}
+          {activeTab === 'ledger' && (
+            <StockLedgerTab
+              ledger={ledgerList}
+              products={productsList}
+              onStockAdjusted={(updatedProds, updatedLedger) => {
+                setProductsList(updatedProds)
+                setLedgerList(updatedLedger)
+              }}
+            />
+          )}
+
+          {/* ════════════ 12. CMS & STOREFRONT TAB ════════════ */}
+          {activeTab === 'cms' && (
+            <CmsStorefrontTab
+              heroConfig={heroConfig}
+              onHeroUpdated={setHeroConfig}
+              brands={brandsList}
+              onBrandsUpdated={setBrandsList}
+              policies={policiesList}
+              onPoliciesUpdated={setPoliciesList}
+              articles={articlesList}
+              onArticlesUpdated={setArticlesList}
+              storeSettings={storeSettings}
+              onSettingsUpdated={setStoreSettings}
+              products={productsList}
+              homepageSections={homepageSections}
+              onHomepageSectionsUpdated={setHomepageSections}
+            />
+          )}
+
+          {/* ════════════ 13. SECURITY & AUTH TAB ════════════ */}
+          {activeTab === 'security' && (
+            <SecurityAuthTab
+              storeSettings={storeSettings}
+              onSettingsUpdated={setStoreSettings}
+              isDemoAdmin={isDemoAdmin}
+              secondsRemaining={sessionSecondsRemaining}
+              onForceLockSession={() => {
+                if (isDemoAdmin) {
+                  setIsDemoAdmin(false)
+                } else {
+                  signOut()
+                }
+              }}
+            />
           )}
 
         </main>
@@ -1875,6 +2173,7 @@ export default function AdminDashboard() {
             setEditingProduct(null)
           }}
           onSaved={(updated) => setProductsList(updated)}
+          onLedgerUpdated={(ledg) => setLedgerList(ledg)}
         />
       )}
 
@@ -1937,34 +2236,29 @@ export default function AdminDashboard() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">Badge Label</label>
-                  <input
-                    type="text"
-                    value={editingCategory ? editingCategory.badge : newCat.badge}
-                    onChange={(e) => {
-                      if (editingCategory) setEditingCategory({ ...editingCategory, badge: e.target.value })
-                      else setNewCat({ ...newCat, badge: e.target.value })
-                    }}
-                    placeholder="Arabian Beast"
-                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">Image Path</label>
-                  <input
-                    type="text"
-                    value={(editingCategory ? editingCategory.bgImage : newCat.bgImage) || ''}
-                    onChange={(e) => {
-                      if (editingCategory) setEditingCategory({ ...editingCategory, bgImage: e.target.value })
-                      else setNewCat({ ...newCat, bgImage: e.target.value })
-                    }}
-                    placeholder="/images/middle-east-cat-img.jpg"
-                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900"
-                  />
-                </div>
+              <div className="space-y-1">
+                <label className="font-semibold text-slate-700">Badge Label</label>
+                <input
+                  type="text"
+                  value={editingCategory ? editingCategory.badge : newCat.badge}
+                  onChange={(e) => {
+                    if (editingCategory) setEditingCategory({ ...editingCategory, badge: e.target.value })
+                    else setNewCat({ ...newCat, badge: e.target.value })
+                  }}
+                  placeholder="Arabian Beast"
+                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900"
+                />
               </div>
+
+              <ImageDropzoneField
+                label="Category Artwork Image *"
+                folder="categories"
+                value={(editingCategory ? editingCategory.bgImage : newCat.bgImage) || ''}
+                onChange={(url) => {
+                  if (editingCategory) setEditingCategory({ ...editingCategory, bgImage: url })
+                  else setNewCat({ ...newCat, bgImage: url })
+                }}
+              />
 
               <div className="space-y-1">
                 <label className="font-semibold text-slate-700">Notes (Comma Separated)</label>
@@ -1976,8 +2270,8 @@ export default function AdminDashboard() {
                         ? editingCategory.notes.join(', ')
                         : editingCategory.notes
                       : Array.isArray(newCat.notes)
-                      ? newCat.notes.join(', ')
-                      : ''
+                        ? newCat.notes.join(', ')
+                        : ''
                   }
                   onChange={(e) => {
                     const str = e.target.value
@@ -2091,19 +2385,15 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <label className="font-semibold text-slate-700">Image URL</label>
-                <input
-                  type="text"
-                  value={editingNote ? editingNote.image : newNote.image}
-                  onChange={(e) => {
-                    if (editingNote) setEditingNote({ ...editingNote, image: e.target.value })
-                    else setNewNote({ ...newNote, image: e.target.value })
-                  }}
-                  placeholder="https://images.unsplash.com/..."
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 outline-none"
-                />
-              </div>
+              <ImageDropzoneField
+                label="Ingredient Visual Photo *"
+                folder="notes"
+                value={(editingNote ? editingNote.image : newNote.image) || ''}
+                onChange={(url) => {
+                  if (editingNote) setEditingNote({ ...editingNote, image: url })
+                  else setNewNote({ ...newNote, image: url })
+                }}
+              />
 
               <div className="space-y-1">
                 <label className="font-semibold text-slate-700">Scent Vibe</label>

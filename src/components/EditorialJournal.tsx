@@ -1,11 +1,21 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Clock, ArrowRight, X, Sparkles } from 'lucide-react'
-import { EDITORIAL_POSTS, EditorialPost } from '@/data/fragrances'
+import { BlogArticle, INITIAL_ARTICLES, getStoredArticles } from '@/lib/services/storeService'
 
 export default function EditorialJournal() {
-  const [selectedPost, setSelectedPost] = useState<EditorialPost | null>(null)
+  const [articles, setArticles] = useState<BlogArticle[]>(INITIAL_ARTICLES)
+  const [selectedPost, setSelectedPost] = useState<BlogArticle | null>(null)
+
+  useEffect(() => {
+    const load = () => getStoredArticles().then(setArticles)
+    load()
+    window.addEventListener('tsm-cms-updated', load)
+    return () => window.removeEventListener('tsm-cms-updated', load)
+  }, [])
+
+  const publishedArticles = articles.filter((a) => a.status === 'published')
 
   return (
     <section id="blog" className="max-w-7xl mx-auto px-5 sm:px-8 py-24 scroll-mt-20">
@@ -13,7 +23,7 @@ export default function EditorialJournal() {
       <div>
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full gold-badge text-[10px] uppercase font-bold tracking-[0.3em] mb-3">
           <Sparkles className="w-3.5 h-3.5 text-[#C8AD77]" />
-          <span>Scent Essays & Guides</span>
+          <span>Scent Essays &amp; Guides</span>
         </div>
         <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-foreground tracking-tight">
           Editorial Notes
@@ -22,7 +32,7 @@ export default function EditorialJournal() {
 
       {/* Articles Grid */}
       <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {EDITORIAL_POSTS.map((post) => (
+        {publishedArticles.map((post) => (
           <article
             key={post.id}
             onClick={() => setSelectedPost(post)}
@@ -67,12 +77,12 @@ export default function EditorialJournal() {
           onClick={() => setSelectedPost(null)}
         >
           <div
-            className="rounded-3xl p-6 sm:p-8 max-w-xl w-full border border-[#C8AD77]/40 relative bg-card shadow-2xl"
+            className="rounded-3xl p-6 sm:p-8 max-w-xl w-full border border-[#C8AD77]/40 relative bg-card shadow-2xl max-h-[85vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-[#C8AD77]/20 pb-4">
               <span className="text-xs uppercase font-bold tracking-[0.25em] text-[#C8AD77]">
-                {selectedPost.tag} · {selectedPost.read}
+                {selectedPost.tag} · {selectedPost.read} · {selectedPost.author}
               </span>
               <button
                 onClick={() => setSelectedPost(null)}
@@ -88,10 +98,12 @@ export default function EditorialJournal() {
             </h3>
 
             <div className="my-6 p-5 rounded-2xl bg-foreground/[0.03] border border-[#C8AD77]/15 text-sm text-foreground leading-relaxed font-normal space-y-3">
-              <p>{selectedPost.excerpt}</p>
-              <p className="text-xs text-muted-foreground leading-relaxed pt-2 border-t border-[#C8AD77]/15">
-                Full editorial articles are published bi-weekly in The Scent Maverick Journal. Subscribe to drop alerts below to receive new olfactory essays and fragrance formulation breakdowns directly.
-              </p>
+              <p className="font-semibold">{selectedPost.excerpt}</p>
+              {selectedPost.body && selectedPost.body !== selectedPost.excerpt && (
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed pt-2 border-t border-[#C8AD77]/15">
+                  {selectedPost.body}
+                </p>
+              )}
             </div>
 
             <button

@@ -8,12 +8,35 @@ export interface ProductReview {
   verified: boolean
 }
 
+export interface ProductGalleryImage {
+  url: string
+  alt?: string
+  isCover?: boolean
+}
+
+export interface ProductVariantSummary {
+  id: string
+  sku: string
+  volume_ml: number
+  concentration: string
+  mrp: number
+  price: number
+  landed_cost: number
+  stock_on_hand: number
+  stock_reserved: number
+  stock_available: number
+  weight_grams: number
+  low_stock_threshold: number
+  is_active: boolean
+}
+
 export interface Product {
   id: string
   name: string
   house: string
   subtitle: string
   category: 'all' | 'middle-eastern' | 'french-niche' | 'designer' | 'extraits'
+  gender?: 'men' | 'women' | 'unisex'
   season: 'summer' | 'winter' | 'spring' | 'autumn'
   price: number
   originalPrice?: number
@@ -24,10 +47,18 @@ export interface Product {
   baseNotes?: string[]
   longevity?: string
   sillage?: string
+  complimentScore?: string
   occasion?: string
   concentration?: string
   origin?: string
   image: string
+  gallery?: ProductGalleryImage[]
+  videoUrl?: string
+  model3dUrl?: string
+  variants?: ProductVariantSummary[]
+  batchCode?: string
+  importerName?: string
+  purchaseDate?: string
   badge: string
   rating: number
   reviewsCount: number

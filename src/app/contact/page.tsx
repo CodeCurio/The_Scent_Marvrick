@@ -156,7 +156,7 @@ export default function ContactPage() {
               </a>
 
               {/* Dispatch & Authenticity Assurance */}
-              <div className="p-6 sm:p-7 rounded-3xl bg-[#111116] border border-white/[0.08] space-y-4">
+              <div className="p-6 sm:p-7 rounded-3xl bg-card border border-[#E5DFD3] dark:bg-[#111116] dark:border-white/[0.08] space-y-4 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-foreground/[0.04] border border-[#C8AD77]/30 flex items-center justify-center text-[#C8AD77]">
                     <ShieldCheck className="w-5 h-5" />
@@ -171,7 +171,7 @@ export default function ContactPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 pt-2 border-t border-white/[0.06]">
+                <div className="flex items-center gap-3 pt-2 border-t border-[#E5DFD3] dark:border-white/[0.06]">
                   <div className="w-10 h-10 rounded-xl bg-foreground/[0.04] border border-[#C8AD77]/30 flex items-center justify-center text-[#C8AD77]">
                     <Clock className="w-5 h-5" />
                   </div>
@@ -210,7 +210,7 @@ export default function ContactPage() {
                   <h3 className="font-display text-2xl font-bold text-foreground">
                     Inquiry Received
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#D4CBBF] max-w-md mx-auto leading-relaxed">
+                  <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
                     Thank you, <span className="text-[#C8AD77] font-bold">{formData.name}</span>. A luxury scent advisor will connect with you shortly.
                   </p>
                 </div>
@@ -228,7 +228,7 @@ export default function ContactPage() {
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         placeholder="e.g. Rahul Sharma"
-                        className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C8AD77] rounded-xl px-4 py-3 text-xs text-foreground placeholder-[#7A746B] focus:outline-none transition-colors"
+                        className="w-full bg-secondary/70 border border-[#E5DFD3] dark:border-white/[0.1] focus:border-[#C8AD77] rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors"
                       />
                     </div>
 
@@ -243,7 +243,7 @@ export default function ContactPage() {
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         placeholder="rahul@example.com"
-                        className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C8AD77] rounded-xl px-4 py-3 text-xs text-foreground placeholder-[#7A746B] focus:outline-none transition-colors"
+                        className="w-full bg-secondary/70 border border-[#E5DFD3] dark:border-white/[0.1] focus:border-[#C8AD77] rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors"
                       />
                     </div>
                   </div>
@@ -260,7 +260,7 @@ export default function ContactPage() {
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         placeholder="+91 98765 43210"
-                        className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C8AD77] rounded-xl px-4 py-3 text-xs text-foreground placeholder-[#7A746B] focus:outline-none transition-colors"
+                        className="w-full bg-secondary/70 border border-[#E5DFD3] dark:border-white/[0.1] focus:border-[#C8AD77] rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors"
                       />
                     </div>
 
@@ -272,12 +272,12 @@ export default function ContactPage() {
                       <select
                         value={formData.interest}
                         onChange={(e) => setFormData({ ...formData, interest: e.target.value })}
-                        className="w-full bg-[#16161C] border border-white/[0.1] focus:border-[#C8AD77] rounded-xl px-4 py-3 text-xs text-foreground focus:outline-none transition-colors"
+                        className="w-full bg-secondary/70 border border-[#E5DFD3] dark:border-white/[0.1] focus:border-[#C8AD77] rounded-xl px-4 py-3 text-xs text-foreground focus:outline-none transition-colors cursor-pointer"
                       >
-                        <option value="General Concierge Inquiry">General Concierge Inquiry</option>
-                        <option value="Scent Recommendation / Note Advice">Scent Recommendation / Note Advice</option>
-                        <option value="Order & Express Dispatch Status">Order & Express Dispatch Status</option>
-                        <option value="Private Rare Batch Allocation">Private Rare Batch Allocation</option>
+                        <option value="General Concierge Inquiry" className="bg-card text-foreground">General Concierge Inquiry</option>
+                        <option value="Scent Recommendation / Note Advice" className="bg-card text-foreground">Scent Recommendation / Note Advice</option>
+                        <option value="Order & Express Dispatch Status" className="bg-card text-foreground">Order &amp; Express Dispatch Status</option>
+                        <option value="Private Rare Batch Allocation" className="bg-card text-foreground">Private Rare Batch Allocation</option>
                       </select>
                     </div>
                   </div>
@@ -293,7 +293,7 @@ export default function ContactPage() {
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                       placeholder="Tell us what you're looking for, favorite notes (e.g. oud, vanilla, bergamot), or ask a question..."
-                      className="w-full bg-foreground/[0.04] border border-white/[0.1] focus:border-[#C8AD77] rounded-xl px-4 py-3 text-xs text-foreground placeholder-[#7A746B] focus:outline-none transition-colors resize-none"
+                      className="w-full bg-secondary/70 border border-[#E5DFD3] dark:border-white/[0.1] focus:border-[#C8AD77] rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none transition-colors resize-none"
                     />
                   </div>
 
