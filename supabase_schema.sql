@@ -4,15 +4,28 @@
 -- Safe to run repeatedly on existing projects (uses IF NOT EXISTS & ADD COLUMN IF NOT EXISTS)
 -- ==============================================================================
 
--- 1. PROFILES TABLE (User profiles with role-based access control)
+-- 1. PROFILES TABLE (User profiles with role-based access control & personal preferences)
 CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID REFERENCES auth.users(id) ON DELETE CASCADE PRIMARY KEY,
   email TEXT NOT NULL,
   full_name TEXT,
   role TEXT DEFAULT 'customer' CHECK (role IN ('customer', 'admin', 'Admin')),
+  phone TEXT,
+  city TEXT,
+  state TEXT,
+  pincode TEXT,
+  address TEXT,
+  scent_preferences JSONB DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS phone TEXT;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS city TEXT;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS state TEXT;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS pincode TEXT;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS address TEXT;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS scent_preferences JSONB DEFAULT '{}'::jsonb;
 
 -- 2. PRODUCTS TABLE (Vault Fragrance Inventory + Gallery & Multi-Variants)
 CREATE TABLE IF NOT EXISTS public.products (
@@ -695,6 +708,12 @@ CREATE POLICY "Profiles self insert customer" ON public.profiles
   FOR INSERT TO authenticated
   WITH CHECK (auth.uid() = id AND (role = 'customer' OR public.is_admin()));
 
+DROP POLICY IF EXISTS "Profiles self update" ON public.profiles;
+CREATE POLICY "Profiles self update" ON public.profiles
+  FOR UPDATE TO authenticated
+  USING (auth.uid() = id)
+  WITH CHECK (auth.uid() = id AND (role = 'customer' OR public.is_admin()));
+
 DROP POLICY IF EXISTS "Profiles admin manage" ON public.profiles;
 CREATE POLICY "Profiles admin manage" ON public.profiles
   FOR ALL TO authenticated
@@ -731,6 +750,12 @@ CREATE POLICY "Customers owner or admin select" ON public.customers
     public.is_admin()
     OR (auth.uid() IS NOT NULL AND lower(email) = lower(COALESCE(auth.jwt()->>'email', '')))
   );
+
+DROP POLICY IF EXISTS "Customers owner update" ON public.customers;
+CREATE POLICY "Customers owner update" ON public.customers
+  FOR UPDATE TO authenticated
+  USING (lower(email) = lower(COALESCE(auth.jwt()->>'email', '')))
+  WITH CHECK (lower(email) = lower(COALESCE(auth.jwt()->>'email', '')));
 
 DROP POLICY IF EXISTS "Customers admin manage" ON public.customers;
 CREATE POLICY "Customers admin manage" ON public.customers

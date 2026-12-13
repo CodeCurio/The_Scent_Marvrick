@@ -49,6 +49,7 @@ import {
   Coupon,
   Order,
 } from '@/lib/services/storeService'
+import { fetchMyAccountProfile } from '@/lib/services/accountService'
 
 export default function CartDrawer() {
   const router = useRouter()
@@ -92,15 +93,35 @@ export default function CartDrawer() {
     paymentMethod: 'Prepaid UPI / Bank Transfer (Instant Dispatch)',
   })
 
-  // Pre-fill user data if authenticated & auto-resume checkout after login
+  // Pre-fill user data + saved Supabase default address if authenticated
   useEffect(() => {
-    if (user) {
-      setFormData((prev) => ({
-        ...prev,
-        name: prev.name || user.user_metadata?.full_name || '',
-        email: prev.email || user.email || '',
-        phone: prev.phone || user.user_metadata?.phone || '',
-      }))
+    if (!user) return
+    let active = true
+    setFormData((prev) => ({
+      ...prev,
+      name: prev.name || user.user_metadata?.full_name || '',
+      email: prev.email || user.email || '',
+      phone: prev.phone || user.user_metadata?.phone || '',
+    }))
+    fetchMyAccountProfile(user)
+      .then((profile) => {
+        if (!active) return
+        const defAddr =
+          profile.addresses.find((a) => a.isDefault) || profile.addresses[0]
+        setFormData((prev) => ({
+          ...prev,
+          name: prev.name || defAddr?.recipientName || profile.fullName || '',
+          email: prev.email || profile.email || '',
+          phone: prev.phone || defAddr?.phone || profile.phone || '',
+          address: prev.address || defAddr?.street || profile.address || '',
+          city: prev.city || defAddr?.city || profile.city || '',
+          state: prev.state || defAddr?.state || profile.state || '',
+          pincode: prev.pincode || defAddr?.postcode || profile.postcode || '',
+        }))
+      })
+      .catch(() => { })
+    return () => {
+      active = false
     }
   }, [user])
 
@@ -659,7 +680,17 @@ export default function CartDrawer() {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[#C8AD77]/20">
+            <div className="pt-4 border-t border-[#C8AD77]/20 space-y-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  handleClose()
+                  router.push('/account?tab=orders')
+                }}
+                className="w-full py-3 rounded-full border border-[#C8AD77] text-[#8E6F36] dark:text-[#C8AD77] hover:bg-[#C8AD77]/10 text-xs font-extrabold uppercase tracking-wider cursor-pointer transition-colors"
+              >
+                View &amp; Track in My Orders
+              </button>
               <button
                 onClick={handleClose}
                 className="w-full gold-button py-3.5 rounded-full text-xs font-extrabold uppercase tracking-wider cursor-pointer shadow-lg"
@@ -882,8 +913,8 @@ export default function CartDrawer() {
                         })
                       }
                       className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${formData.paymentMethod.startsWith('Prepaid')
-                          ? 'bg-[#C8AD77]/15 border-[#C8AD77]'
-                          : 'bg-secondary border-foreground/10 hover:border-foreground/20'
+                        ? 'bg-[#C8AD77]/15 border-[#C8AD77]'
+                        : 'bg-secondary border-foreground/10 hover:border-foreground/20'
                         }`}
                     >
                       <div className="flex items-center gap-2.5">
@@ -899,8 +930,8 @@ export default function CartDrawer() {
                       </div>
                       <div
                         className={`w-4 h-4 rounded-full border flex items-center justify-center ${formData.paymentMethod.startsWith('Prepaid')
-                            ? 'border-[#C8AD77] bg-[#C8AD77]'
-                            : 'border-foreground/30'
+                          ? 'border-[#C8AD77] bg-[#C8AD77]'
+                          : 'border-foreground/30'
                           }`}
                       >
                         {formData.paymentMethod.startsWith('Prepaid') && (
@@ -917,8 +948,8 @@ export default function CartDrawer() {
                         })
                       }
                       className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${formData.paymentMethod.startsWith('Cash')
-                          ? 'bg-[#C8AD77]/15 border-[#C8AD77]'
-                          : 'bg-secondary border-foreground/10 hover:border-foreground/20'
+                        ? 'bg-[#C8AD77]/15 border-[#C8AD77]'
+                        : 'bg-secondary border-foreground/10 hover:border-foreground/20'
                         }`}
                     >
                       <div className="flex items-center gap-2.5">
@@ -934,8 +965,8 @@ export default function CartDrawer() {
                       </div>
                       <div
                         className={`w-4 h-4 rounded-full border flex items-center justify-center ${formData.paymentMethod.startsWith('Cash')
-                            ? 'border-[#C8AD77] bg-[#C8AD77]'
-                            : 'border-foreground/30'
+                          ? 'border-[#C8AD77] bg-[#C8AD77]'
+                          : 'border-foreground/30'
                           }`}
                       >
                         {formData.paymentMethod.startsWith('Cash') && (

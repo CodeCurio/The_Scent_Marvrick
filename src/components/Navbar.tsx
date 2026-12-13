@@ -14,6 +14,8 @@ import {
   Moon,
   LogOut,
   Shield,
+  Package,
+  MapPin,
 } from 'lucide-react'
 import { useCart } from '@/context/CartContext'
 import { useAuth } from '@/context/AuthContext'
@@ -268,8 +270,8 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                       setActiveDropdown(activeDropdown === 'brands' ? null : 'brands')
                     }
                     className={`py-2 text-[11px] xl:text-xs font-medium tracking-[0.16em] uppercase transition-colors cursor-pointer whitespace-nowrap ${activeDropdown === 'brands'
-                        ? 'text-[#DFCDA4]'
-                        : 'text-white/90 hover:text-[#DFCDA4]'
+                      ? 'text-[#DFCDA4]'
+                      : 'text-white/90 hover:text-[#DFCDA4]'
                       }`}
                   >
                     BRANDS
@@ -327,8 +329,8 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                   <Link
                     href="/shop?category=middle-eastern"
                     className={`py-2 text-[11px] xl:text-xs font-medium tracking-[0.16em] uppercase transition-colors whitespace-nowrap ${activeDropdown === 'me'
-                        ? 'text-[#DFCDA4]'
-                        : 'text-white/90 hover:text-[#DFCDA4]'
+                      ? 'text-[#DFCDA4]'
+                      : 'text-white/90 hover:text-[#DFCDA4]'
                       }`}
                   >
                     MIDDLE EASTERN
@@ -364,8 +366,8 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                   <Link
                     href="/shop?category=french-niche"
                     className={`py-2 text-[11px] xl:text-xs font-medium tracking-[0.16em] uppercase transition-colors whitespace-nowrap ${activeDropdown === 'french'
-                        ? 'text-[#DFCDA4]'
-                        : 'text-white/90 hover:text-[#DFCDA4]'
+                      ? 'text-[#DFCDA4]'
+                      : 'text-white/90 hover:text-[#DFCDA4]'
                       }`}
                   >
                     FRENCH
@@ -401,8 +403,8 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                   <Link
                     href="/shop?q=elixir"
                     className={`py-2 text-[11px] xl:text-xs font-medium tracking-[0.16em] uppercase transition-colors whitespace-nowrap ${activeDropdown === 'niche'
-                        ? 'text-[#DFCDA4]'
-                        : 'text-white/90 hover:text-[#DFCDA4]'
+                      ? 'text-[#DFCDA4]'
+                      : 'text-white/90 hover:text-[#DFCDA4]'
                       }`}
                   >
                     NICHE
@@ -506,14 +508,15 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                       } else if (onOpenAuth) {
                         onOpenAuth()
                       } else {
-                        router.push('/login')
+                        router.push('/login?next=/account')
                       }
                     }}
-                    aria-label="User Account"
+                    aria-label="My Account"
+                    title={user ? 'My Account & Orders' : 'Sign In / My Account'}
                     className="p-1 text-white/90 hover:text-[#DFCDA4] transition-colors cursor-pointer flex items-center justify-center"
                   >
                     {user ? (
-                      <span className="w-6 h-6 rounded-full border border-[#DFCDA4]/60 bg-white/10 text-[10px] font-bold text-[#F7F2E7] flex items-center justify-center">
+                      <span className="w-6 h-6 rounded-full border border-[#DFCDA4]/75 bg-[#C8AD77]/15 text-[10px] font-bold text-[#F7F2E7] flex items-center justify-center">
                         {(user.user_metadata?.full_name || user.email || 'U')[0].toUpperCase()}
                       </span>
                     ) : (
@@ -522,13 +525,53 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                   </button>
 
                   {user && userMenuOpen && (
-                    <div className="absolute top-full right-0 mt-4 w-56 p-3 rounded-xl bg-[#16100C]/98 backdrop-blur-xl border border-[#C8AD77]/40 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 space-y-2">
-                      <div className="pb-2 border-b border-white/15">
-                        <p className="text-xs font-bold text-[#F7F2E7] truncate">
+                    <div className="absolute top-full right-0 mt-4 w-60 p-3 rounded-xl bg-[#16100C]/98 backdrop-blur-xl border border-[#C8AD77]/40 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 space-y-1.5">
+                      <Link
+                        href="/account"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="block pb-2.5 mb-1 border-b border-white/15 group"
+                      >
+                        <p className="text-xs font-bold text-[#F7F2E7] group-hover:text-[#DFCDA4] truncate">
                           {user.user_metadata?.full_name || 'VIP Member'}
                         </p>
                         <p className="text-[10px] text-[#CAD8D5]/75 truncate">{user.email}</p>
-                      </div>
+                      </Link>
+
+                      <Link
+                        href="/account"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2 p-1.5 rounded-lg bg-[#C8AD77]/12 hover:bg-[#C8AD77]/22 text-xs font-bold text-[#DFCDA4] transition-colors"
+                      >
+                        <User className="w-3.5 h-3.5" />
+                        <span>My Account &amp; Profile</span>
+                      </Link>
+
+                      <Link
+                        href="/account?tab=orders"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white/[0.08] text-xs font-semibold text-[#F7F2E7] transition-colors"
+                      >
+                        <Package className="w-3.5 h-3.5 text-[#C8AD77]" />
+                        <span>Orders &amp; Tracking</span>
+                      </Link>
+
+                      <Link
+                        href="/account?tab=addresses"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white/[0.08] text-xs font-semibold text-[#F7F2E7] transition-colors"
+                      >
+                        <MapPin className="w-3.5 h-3.5 text-[#C8AD77]" />
+                        <span>Saved Addresses</span>
+                      </Link>
+
+                      <Link
+                        href="/account?tab=wishlist"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white/[0.08] text-xs font-semibold text-[#F7F2E7] transition-colors"
+                      >
+                        <Heart className="w-3.5 h-3.5 text-[#C8AD77]" />
+                        <span>Saved Wishlist</span>
+                      </Link>
 
                       {mounted && (
                         <button
@@ -561,19 +604,37 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                         </Link>
                       )}
 
-                      <button
-                        onClick={() => {
-                          signOut()
-                          setUserMenuOpen(false)
-                        }}
-                        className="w-full flex items-center gap-2 p-1.5 rounded-lg hover:bg-red-500/10 text-xs font-bold text-red-400 cursor-pointer text-left"
-                      >
-                        <LogOut className="w-3.5 h-3.5" />
-                        <span>Sign Out</span>
-                      </button>
+                      <div className="pt-1 border-t border-white/10">
+                        <button
+                          onClick={() => {
+                            signOut()
+                            setUserMenuOpen(false)
+                          }}
+                          className="w-full flex items-center gap-2 p-1.5 rounded-lg hover:bg-red-500/10 text-xs font-bold text-red-400 cursor-pointer text-left"
+                        >
+                          <LogOut className="w-3.5 h-3.5" />
+                          <span>Sign Out</span>
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>
+
+                {/* 3b. Account Icon (Mobile & Tablet Top Bar) */}
+                <Link
+                  href={user ? '/account' : '/login?next=/account'}
+                  aria-label="My Account"
+                  title={user ? 'My Account & Orders' : 'Sign In / My Account'}
+                  className="lg:hidden p-1 text-white/90 hover:text-[#DFCDA4] transition-colors flex items-center justify-center"
+                >
+                  {user ? (
+                    <span className="w-6 h-6 rounded-full border border-[#DFCDA4]/75 bg-[#C8AD77]/15 text-[10px] font-bold text-[#F7F2E7] flex items-center justify-center">
+                      {(user.user_metadata?.full_name || user.email || 'U')[0].toUpperCase()}
+                    </span>
+                  ) : (
+                    <User className="w-[18px] h-[18px] sm:w-5 sm:h-5 stroke-[1.5]" />
+                  )}
+                </Link>
 
                 {/* 4. Bag / Cart Icon */}
                 <button
@@ -682,16 +743,26 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
               </Link>
 
               {user ? (
-                <Link
-                  href="/shop"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2.5 text-sm font-semibold text-[#F7F2E7] hover:text-[#DFCDA4]"
-                >
-                  <User className="w-4 h-4 text-[#C8AD77]" />
-                  <span>
-                    Signed in as {user.user_metadata?.full_name || user.email}
-                  </span>
-                </Link>
+                <>
+                  <Link
+                    href="/account"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-2.5 text-sm font-semibold text-[#DFCDA4] hover:text-[#F7F2E7]"
+                  >
+                    <User className="w-4 h-4 text-[#C8AD77]" />
+                    <span>
+                      My Account ({user.user_metadata?.full_name || user.email})
+                    </span>
+                  </Link>
+                  <Link
+                    href="/account?tab=orders"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-2.5 text-sm font-semibold text-[#F7F2E7] hover:text-[#DFCDA4]"
+                  >
+                    <Package className="w-4 h-4 text-[#C8AD77]" />
+                    <span>Orders &amp; Tracking</span>
+                  </Link>
+                </>
               ) : (
                 <button
                   onClick={() => {

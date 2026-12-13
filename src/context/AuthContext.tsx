@@ -131,7 +131,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const supabase = createClient()
       const origin = typeof window !== 'undefined' ? window.location.origin : ''
       const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${origin}/auth/callback?next=/account/update-password`,
+        redirectTo: `${origin}/auth/callback?next=${encodeURIComponent('/account?tab=security')}`,
       })
       if (error) throw error
       return { error: null, data }

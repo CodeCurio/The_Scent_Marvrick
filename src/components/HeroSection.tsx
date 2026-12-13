@@ -106,7 +106,7 @@ export default function HeroSection() {
     if (!isPlaying || hasCustomVideo || scenes.length <= 1) return
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % scenes.length)
-    }, 5500)
+    }, 3000)
     return () => clearInterval(timer)
   }, [isPlaying, hasCustomVideo, scenes.length])
 
@@ -150,7 +150,7 @@ export default function HeroSection() {
               <div
                 key={scene.id}
                 aria-hidden={!isActive}
-                className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
                   isActive ? 'opacity-100' : 'opacity-0'
                 }`}
               >

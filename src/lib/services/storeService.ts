@@ -1556,7 +1556,7 @@ function mapProductToDb(p: Product): Record<string, any> {
   }
 }
 
-function mapOrderFromDb(row: Record<string, any>): Order {
+export function mapOrderFromDb(row: Record<string, any>): Order {
   return {
     id: String(row.id),
     customerName: row.customer_name ?? row.customerName ?? '',
