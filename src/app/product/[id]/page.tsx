@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { PRODUCTS } from '@/data/fragrances'
-import Navbar from '@/components/Navbar'
+import ShopAuthWrapper from '@/components/ShopAuthWrapper'
 import Footer from '@/components/Footer'
 import CartDrawer from '@/components/CartDrawer'
 import ProductDetailClient from '@/components/ProductDetailClient'
@@ -48,7 +48,7 @@ export default async function ProductDetailPage({
 
   return (
     <main className="min-h-screen bg-background text-foreground selection:bg-[#C8AD77]/30">
-      <Navbar />
+      <ShopAuthWrapper />
       <ProductDetailClient productId={id} initialProduct={product} />
       <CartDrawer />
       <Footer />

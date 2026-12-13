@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   X,
   Mail,
@@ -13,6 +13,11 @@ import {
   Compass,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
+import {
+  getStoredSettings,
+  DEFAULT_STORE_SETTINGS,
+  StoreSettings,
+} from '@/lib/services/storeService'
 
 interface AuthModalProps {
   isOpen: boolean
@@ -26,6 +31,16 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const [isSignUp, setIsSignUp] = useState(false)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const [storeSettings, setStoreSettings] = useState<StoreSettings>(DEFAULT_STORE_SETTINGS)
+
+  useEffect(() => {
+    getStoredSettings().then(setStoreSettings)
+    const handleSettingsUpdate = (e: CustomEvent<StoreSettings>) => {
+      if (e.detail) setStoreSettings(e.detail)
+    }
+    window.addEventListener('tsm-settings-updated' as any, handleSettingsUpdate)
+    return () => window.removeEventListener('tsm-settings-updated' as any, handleSettingsUpdate)
+  }, [])
 
   if (!isOpen) return null
 
@@ -103,22 +118,22 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         </button>
 
         {/* 1. Left Column: Luxury Member Benefits & Scent Society Branding (5 Cols) */}
-        <div className="md:col-span-5 bg-gradient-to-b from-[#181820] via-[#174947] to-[#0F0F13] p-6 sm:p-7 border-b md:border-b-0 md:border-r border-white/10 flex flex-col justify-between relative overflow-hidden">
+        <div className="md:col-span-5 bg-gradient-to-b from-[#1D150F] via-[#261C14] to-[#140E0A] p-6 sm:p-7 border-b md:border-b-0 md:border-r border-white/10 flex flex-col justify-between relative overflow-hidden">
           {/* Subtle Ambient Glow */}
           <div className="absolute -top-12 -left-12 w-48 h-48 rounded-full bg-[#C8AD77]/10 blur-3xl pointer-events-none" />
 
           <div className="space-y-4 relative z-10">
             {/* Logo Badge */}
-            <div className="bg-[#F7F2E7] px-3 py-1 rounded-xl border border-[#C8AD77]/40 shadow-md inline-flex items-center">
+            <div className="bg-[#FAF7F2] px-3 py-1 rounded-lg border border-[#C8AD77]/40 shadow-md inline-flex items-center">
               <img
-                src="/images/logo.png"
+                src={storeSettings.logoLightUrl || '/images/logo.png'}
                 alt="The Scent Maverick"
                 className="h-6 w-auto object-contain"
               />
             </div>
 
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#103D3C]/90 text-[#F0E2C8] border border-[#C8AD77]/50 text-[9px] uppercase font-bold tracking-widest mb-1.5">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-[#140E0A]/90 text-[#F0E2C8] border border-[#C8AD77]/50 text-[9px] uppercase font-bold tracking-widest mb-1.5">
                 <Crown className="w-3 h-3 text-[#C8AD77]" /> VIP Society
               </div>
               <h3 className="font-display text-xl font-bold text-white leading-snug">

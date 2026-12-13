@@ -128,6 +128,9 @@ export default function ProductVariantModal({
         ]
   )
 
+  const [rating, setRating] = useState<number>(product?.rating ?? 0)
+  const [reviewsCount, setReviewsCount] = useState<number>(product?.reviewsCount ?? 0)
+
   // Sourcing & Batch records
   const [batchCode, setBatchCode] = useState(product?.batchCode || 'LOT-2026-DXB-04')
   const [importerName, setImporterName] = useState(
@@ -321,8 +324,8 @@ export default function ProductVariantModal({
       importerName,
       purchaseDate,
       badge: badge || 'Exclusive',
-      rating: product?.rating || 4.9,
-      reviewsCount: product?.reviewsCount || 128,
+      rating: Number.isFinite(Number(rating)) ? Math.min(5, Math.max(0, Number(rating))) : 0,
+      reviewsCount: Number.isFinite(Number(reviewsCount)) ? Math.max(0, Math.round(Number(reviewsCount))) : 0,
       inStock: variants.some((v) => v.stock_available > 0 && v.is_active),
       description:
         description || `Handcrafted luxury perfume from ${house}. 100% full-size sealed bottle.`,
@@ -655,6 +658,35 @@ export default function ProductVariantModal({
                   placeholder="Compelling sensory copy describing olfactory performance and note trail..."
                   className="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-slate-900 outline-none"
                 />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Initial / Displayed Rating (0–5)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={5}
+                    step={0.1}
+                    value={rating}
+                    onChange={(e) => setRating(Number(e.target.value))}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 outline-none focus:border-[#0E3231]"
+                  />
+                  <span className="text-[10px] text-slate-400">
+                    Defaults to 0 on new products until customer reviews are submitted.
+                  </span>
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Verified Reviews Count</label>
+                  <input
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={reviewsCount}
+                    onChange={(e) => setReviewsCount(Number(e.target.value))}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 outline-none focus:border-[#0E3231]"
+                  />
+                </div>
               </div>
             </div>
           )}

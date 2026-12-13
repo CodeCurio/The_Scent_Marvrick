@@ -23,19 +23,25 @@ import {
   Gift,
   Percent,
   FileText,
+  ShieldBan,
 } from 'lucide-react'
-import { useCart } from '@/context/CartContext'
+import { useCart, getCartLineKey, resolveCartVariant } from '@/context/CartContext'
 import { useAuth } from '@/context/AuthContext'
 import { formatINR } from '@/data/fragrances'
 import {
   createStoredOrder,
   getStoredSettings,
   DEFAULT_STORE_SETTINGS,
+  StoreSettings,
   getStoredCoupons,
-  saveStoredCoupon,
+  getStoredOrders,
   getStoredCustomers,
   saveStoredCustomer,
   reserveAndCommitCartStock,
+  checkCheckoutBlocked,
+  incrementCouponUsageSafely,
+  formatWhatsAppNumber,
+  getTodayIstDateString,
   isPorterEligible,
   Coupon,
   Order,
@@ -66,7 +72,8 @@ export default function CartDrawer() {
     paymentMethod: string
   } | null>(null)
   const [copiedOrderId, setCopiedOrderId] = useState(false)
-  const [hotline, setHotline] = useState('8858984994')
+  const [storeSettings, setStoreSettings] = useState<StoreSettings>(DEFAULT_STORE_SETTINGS)
+  const hotline = formatWhatsAppNumber(storeSettings.conciergeHotline)
 
   // Shipping Form State
   const [formData, setFormData] = useState({
@@ -92,12 +99,14 @@ export default function CartDrawer() {
     }
   }, [user])
 
-  // Fetch hotline for WhatsApp confirmation link
+  // Fetch live store settings (hotline, shipping rules, GST/legal invoice info)
   useEffect(() => {
-    getStoredSettings().then((settings) => {
-      const digits = (settings.conciergeHotline || DEFAULT_STORE_SETTINGS.conciergeHotline).replace(/[^0-9]/g, '')
-      if (digits) setHotline(digits)
-    })
+    getStoredSettings().then(setStoreSettings)
+    const onSettingsUpdate = (e: CustomEvent<StoreSettings>) => {
+      if (e.detail) setStoreSettings(e.detail)
+    }
+    window.addEventListener('tsm-settings-updated' as any, onSettingsUpdate)
+    return () => window.removeEventListener('tsm-settings-updated' as any, onSettingsUpdate)
   }, [])
 
   // Coupon and Merchandising State
@@ -114,6 +123,7 @@ export default function CartDrawer() {
   // Special Order Delivery Note (Client PDF Screenshot 2)
   const [customerNote, setCustomerNote] = useState('')
   const [showNoteInput, setShowNoteInput] = useState(false)
+  const [checkoutError, setCheckoutError] = useState<string | null>(null)
 
   // Calculate discount amount based on active coupon
   const discountAmount = useMemo(() => {
@@ -125,7 +135,54 @@ export default function CartDrawer() {
     return Math.min(subtotal, appliedCoupon.value)
   }, [appliedCoupon, subtotal])
 
-  const payableTotal = Math.max(0, subtotal - discountAmount)
+  // Dynamic shipping fee from Store Settings
+  const shippingFee = useMemo(() => {
+    const stdFee = Number(storeSettings.standardShippingFee || 0)
+    const threshold = Number(storeSettings.freeShippingThreshold || 0)
+    if (subtotal <= 0 || stdFee <= 0) return 0
+    if (threshold > 0 && subtotal >= threshold) return 0
+    return stdFee
+  }, [subtotal, storeSettings.standardShippingFee, storeSettings.freeShippingThreshold])
+
+  const payableTotal = Math.max(0, subtotal - discountAmount + shippingFee)
+
+  const validateCouponEligibilityForBuyer = async (
+    coupon: Coupon,
+    buyerEmail: string,
+    buyerPhone: string
+  ): Promise<string | null> => {
+    if (!coupon.firstOrderOnly && !coupon.perCustomerLimit) return null
+    const normEmail = buyerEmail.trim().toLowerCase()
+    const normPhoneDigits = buyerPhone.replace(/\D/g, '').slice(-10)
+    if (!normEmail && !normPhoneDigits) return null
+
+    try {
+      const existingOrders = await getStoredOrders()
+      const buyerOrders = existingOrders.filter((o) => {
+        if (o.status === 'Cancelled' || o.status === 'RTO' || o.status === 'Returned') return false
+        const emailMatch = normEmail && o.email.toLowerCase() === normEmail
+        const phoneMatch =
+          normPhoneDigits && o.phone.replace(/\D/g, '').slice(-10) === normPhoneDigits
+        return Boolean(emailMatch || phoneMatch)
+      })
+
+      if (coupon.firstOrderOnly && buyerOrders.length > 0) {
+        return `Promo code "${coupon.code}" is valid on first orders only.`
+      }
+
+      if (coupon.perCustomerLimit && coupon.perCustomerLimit > 0) {
+        const usedByBuyer = buyerOrders.filter(
+          (o) => (o.financials?.couponCode || '').toUpperCase() === coupon.code.toUpperCase()
+        ).length
+        if (usedByBuyer >= coupon.perCustomerLimit) {
+          return `Promo code "${coupon.code}" limit (${coupon.perCustomerLimit} per customer) already used.`
+        }
+      }
+    } catch {
+      // ignore if restricted by RLS for anonymous guests
+    }
+    return null
+  }
 
   const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -148,7 +205,12 @@ export default function CartDrawer() {
         setCouponError(`Promo code "${code}" has reached its maximum usage limit.`)
         return
       }
-      if (new Date(found.endDate) < new Date()) {
+      const todayIst = getTodayIstDateString()
+      if (found.startDate && todayIst < found.startDate) {
+        setCouponError(`Promo code "${code}" starts on ${found.startDate}.`)
+        return
+      }
+      if (found.endDate && todayIst > found.endDate) {
         setCouponError(`Promo code "${code}" expired on ${found.endDate}.`)
         return
       }
@@ -170,6 +232,15 @@ export default function CartDrawer() {
           return
         }
       }
+      const customerLimitErr = await validateCouponEligibilityForBuyer(
+        found,
+        formData.email || user?.email || '',
+        formData.phone || ''
+      )
+      if (customerLimitErr) {
+        setCouponError(customerLimitErr)
+        return
+      }
       setAppliedCoupon(found)
       setCouponError('')
     } catch {
@@ -187,13 +258,40 @@ export default function CartDrawer() {
 
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setCheckoutError(null)
     if (cart.length === 0) return
     if (!formData.name.trim() || !formData.phone.trim() || !formData.address.trim() || !formData.city.trim() || !formData.pincode.trim()) {
-      alert('Please fill in all required shipping address details.')
+      setCheckoutError('Please fill in all required shipping address details.')
       return
     }
 
     setIsCheckingOut(true)
+
+    // Enforce User, Phone Number & Email Blocklist check before locking inventory or creating orders
+    const blockStatus = await checkCheckoutBlocked({
+      phone: formData.phone.trim(),
+      email: formData.email.trim() || (user?.email ?? ''),
+    })
+    if (blockStatus.blocked) {
+      setCheckoutError(
+        `Order rejected: ${blockStatus.reason || 'This phone number, email, or customer account has been restricted from ordering.'}`
+      )
+      setIsCheckingOut(false)
+      return
+    }
+
+    if (appliedCoupon) {
+      const couponBuyerErr = await validateCouponEligibilityForBuyer(
+        appliedCoupon,
+        formData.email.trim() || (user?.email ?? ''),
+        formData.phone.trim()
+      )
+      if (couponBuyerErr) {
+        setCheckoutError(couponBuyerErr)
+        setIsCheckingOut(false)
+        return
+      }
+    }
 
     const timestamp = Date.now().toString(36).toUpperCase()
     const random = Math.random().toString(36).slice(2, 6).toUpperCase()
@@ -215,14 +313,23 @@ export default function CartDrawer() {
     const gstTax = Math.round((payableTotal * 0.18) / 1.18)
     const invoiceNum = `INV-${now.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`
 
+    const resolvedItems = cart.map((item) => {
+      const fallback = resolveCartVariant(item.product)
+      const variantId = item.variantId || fallback.variantId
+      const variantSku = item.variantSku || fallback.variantSku
+      const variantLabel = item.variantLabel || fallback.variantLabel
+      const weightGrams = item.weightGrams || fallback.weightGrams
+      return { item, variantId, variantSku, variantLabel, weightGrams }
+    })
+
     const newOrder: Order = {
       id: orderId,
       customerName: formData.name.trim(),
       email: formData.email.trim() || (user?.email ?? 'client@scentmaverick.in'),
       phone: formData.phone.trim(),
       city: fullAddress,
-      items: cart.map((item) => ({
-        productName: item.product.name,
+      items: resolvedItems.map(({ item, variantLabel }) => ({
+        productName: `${item.product.name} (${variantLabel})`,
         quantity: item.quantity,
         price: item.product.price,
       })),
@@ -241,15 +348,15 @@ export default function CartDrawer() {
         country: 'India',
         phone: formData.phone.trim(),
       },
-      detailedItems: cart.map((item) => ({
-        variantId: `var-${item.product.id}`,
-        sku: `TSM-${item.product.id.toUpperCase().slice(0, 8)}-100ML`,
+      detailedItems: resolvedItems.map(({ item, variantId, variantSku, variantLabel }) => ({
+        variantId,
+        sku: variantSku,
         productName: item.product.name,
-        size: '100ML',
+        size: variantLabel,
         quantity: item.quantity,
         unitPrice: item.product.price,
         totalPrice: item.product.price * item.quantity,
-        hsnCode: '330300',
+        hsnCode: storeSettings.hsnCode || '330300',
         taxRate: 18,
         taxAmount: Math.round(((item.product.price * item.quantity) * 0.18) / 1.18),
       })),
@@ -261,21 +368,23 @@ export default function CartDrawer() {
         sgst: Math.round(gstTax / 2),
         igst: 0,
         totalTax: gstTax,
-        shippingFee: 0,
+        shippingFee,
         totalAmount: payableTotal,
       },
       fulfillment: {
         status: 'Processing',
         courier: porterDelivery ? 'Porter Local' : 'Shiprocket Bluedart',
         isDangerousGoodsApproved: true,
-        packageWeightGrams: cart.reduce((acc, it) => acc + it.quantity * 450, 0),
+        packageWeightGrams: resolvedItems.reduce((acc, r) => acc + r.item.quantity * r.weightGrams, 0),
       },
       invoice: {
         invoiceNumber: invoiceNum,
         invoiceDate: dateFormatted,
-        sellerName: 'Luxsiva Scentura LLP',
-        sellerGSTIN: '27AAHCL8829M1Z8',
-        sellerAddress: 'Unit 402, Trade Square, Senapati Bapat Marg, Lower Parel, Mumbai, Maharashtra 400013',
+        sellerName: storeSettings.legalEntityName || 'Luxsiva Scentura LLP',
+        sellerGSTIN: storeSettings.gstin || '27AAHCL8829M1Z8',
+        sellerAddress:
+          storeSettings.registeredAddress ||
+          'Unit 402, Trade Square, Senapati Bapat Marg, Lower Parel, Mumbai, Maharashtra 400013',
         isGift: isGiftOrder,
         giftMessage: isGiftOrder ? giftMessage.trim() : undefined,
         giftRecipient: isGiftOrder ? giftRecipient.trim() : undefined,
@@ -291,34 +400,26 @@ export default function CartDrawer() {
     }
 
     try {
-      // Atomic stock check, reservation lock & decrement before order commitment
-      const lockItems = cart.map((item) => {
-        const matchedVariant = item.product.variants?.[0]
-        return {
-          productId: item.product.id,
-          productName: item.product.name,
-          variantSku:
-            matchedVariant?.sku ||
-            `TSM-${item.product.id.toUpperCase().slice(0, 8)}-100ML`,
-          quantity: item.quantity,
-        }
-      })
+      // Atomic stock check, reservation lock & decrement on the exact chosen variant SKU(s)
+      const lockItems = resolvedItems.map(({ item, variantSku }) => ({
+        productId: item.product.id,
+        productName: item.product.name,
+        variantSku,
+        quantity: item.quantity,
+      }))
 
       const stockLock = await reserveAndCommitCartStock(lockItems, orderId)
       if (!stockLock.ok) {
         setIsCheckingOut(false)
-        alert(stockLock.error || 'Selected bottle just went out of stock. Please update your bag.')
+        setCheckoutError(stockLock.error || 'Selected bottle just went out of stock. Please update your bag.')
         return
       }
 
       await createStoredOrder(newOrder)
 
-      // Increment usedCount in Supabase if a promo code was redeemed
+      // Increment usedCount safely in Supabase (via RPC or storeService)
       if (appliedCoupon) {
-        await saveStoredCoupon({
-          ...appliedCoupon,
-          usedCount: (appliedCoupon.usedCount || 0) + 1,
-        })
+        await incrementCouponUsageSafely(appliedCoupon)
       }
 
       // Sync customer record cleanly (increment stats if returning client)
@@ -514,7 +615,7 @@ export default function CartDrawer() {
               {/* Instant WhatsApp Confirmation */}
               <div className="w-full pt-2">
                 <a
-                  href={`https://wa.me/91${hotline}?text=${encodeURIComponent(
+                  href={`https://wa.me/${hotline}?text=${encodeURIComponent(
                     `Hello The Scent Maverick Concierge,\n\nI have placed an order for sealed luxury fragrance bottles on your website.\n\n*Order Reference:* ${lastOrderDetails.id}\n*Customer:* ${lastOrderDetails.name}\n*Phone:* ${lastOrderDetails.phone}\n*Delivery City:* ${lastOrderDetails.city}\n*Total Value:* ${formatINR(lastOrderDetails.total)}\n*Payment Method:* ${lastOrderDetails.paymentMethod}\n\nPlease confirm dispatch ETA and share tracking details.`
                   )}`}
                   target="_blank"
@@ -522,7 +623,7 @@ export default function CartDrawer() {
                   className="w-full py-3.5 px-4 rounded-2xl bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/50 text-[#25D366] text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" />
-                  <span>Confirm / Track via WhatsApp (+91 {hotline})</span>
+                  <span>Confirm / Track via WhatsApp (+{hotline})</span>
                 </a>
               </div>
             </div>
@@ -665,7 +766,7 @@ export default function CartDrawer() {
                     />
                     <div
                       className={`w-4 h-4 rounded-md border flex items-center justify-center transition-colors ${
-                        isGiftOrder ? 'bg-[#C8AD77] border-[#C8AD77] text-[#103D3C]' : 'border-foreground/30'
+                        isGiftOrder ? 'bg-[#C8AD77] border-[#C8AD77] text-[#16100C]' : 'border-foreground/30'
                       }`}
                     >
                       {isGiftOrder && <Check className="w-3 h-3 stroke-[3]" />}
@@ -744,7 +845,7 @@ export default function CartDrawer() {
                         }`}
                       >
                         {formData.paymentMethod.startsWith('Prepaid') && (
-                          <div className="w-1.5 h-1.5 rounded-full bg-[#103D3C]" />
+                          <div className="w-1.5 h-1.5 rounded-full bg-[#16100C]" />
                         )}
                       </div>
                     </label>
@@ -781,7 +882,7 @@ export default function CartDrawer() {
                         }`}
                       >
                         {formData.paymentMethod.startsWith('Cash') && (
-                          <div className="w-1.5 h-1.5 rounded-full bg-[#103D3C]" />
+                          <div className="w-1.5 h-1.5 rounded-full bg-[#16100C]" />
                         )}
                       </div>
                     </label>
@@ -792,6 +893,13 @@ export default function CartDrawer() {
 
             {/* Bottom Submit Button */}
             <div className="border-t border-[#C8AD77]/20 pt-4 mt-5 space-y-3">
+              {checkoutError && (
+                <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-700 dark:text-rose-200 text-xs font-semibold flex items-start gap-2">
+                  <ShieldBan className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                  <span>{checkoutError}</span>
+                </div>
+              )}
+
               <div className="space-y-1.5 text-xs">
                 {discountAmount > 0 && (
                   <>
@@ -873,70 +981,81 @@ export default function CartDrawer() {
                   </p>
                 </div>
               ) : (
-                cart.map((item) => (
-                  <div
-                    key={item.product.id}
-                    className="p-3.5 rounded-2xl bg-card border border-[#C8AD77]/20 flex items-center gap-3.5 hover:border-[#C8AD77]/50 transition-colors shadow-sm"
-                  >
-                    {/* Thumbnail */}
-                    <div className="relative h-16 w-16 shrink-0 rounded-xl bg-[#F5EEDB] p-1 overflow-hidden">
-                      <Image
-                        src={item.product.image}
-                        alt={item.product.name}
-                        fill
-                        className="object-contain mix-blend-multiply p-1"
-                      />
-                    </div>
+                cart.map((item) => {
+                  const lineKey = getCartLineKey(item)
+                  const resolved = resolveCartVariant(item.product)
+                  const variantLabel = item.variantLabel || resolved.variantLabel
+                  const variantSku = item.variantSku || resolved.variantSku
+                  return (
+                    <div
+                      key={lineKey}
+                      className="p-3.5 rounded-2xl bg-card border border-[#C8AD77]/20 flex items-center gap-3.5 hover:border-[#C8AD77]/50 transition-colors shadow-sm"
+                    >
+                      {/* Thumbnail */}
+                      <div className="relative h-16 w-16 shrink-0 rounded-xl bg-[#F5EEDB] p-1 overflow-hidden">
+                        <Image
+                          src={item.product.image}
+                          alt={item.product.name}
+                          fill
+                          className="object-contain mix-blend-multiply p-1"
+                        />
+                      </div>
 
-                    {/* Info */}
-                    <div className="flex-1 min-w-0">
-                      <span className="text-[10px] uppercase tracking-wider text-[#C8AD77] font-bold block">
-                        {item.product.house}
-                      </span>
-                      <h4 className="text-xs font-bold text-foreground truncate">
-                        {item.product.name}
-                      </h4>
-                      <p className="text-xs text-foreground font-extrabold mt-0.5">
-                        {formatINR(item.product.price)}
-                      </p>
-
-                      {/* Quantity Controls */}
-                      <div className="flex items-center gap-2 mt-2">
-                        <div className="flex items-center rounded-lg bg-foreground/[0.04] border border-[#C8AD77]/25 p-0.5">
-                          <button
-                            onClick={() =>
-                              updateQuantity(item.product.id, item.quantity - 1)
-                            }
-                            className="p-1 hover:text-[#C8AD77] text-muted-foreground cursor-pointer"
-                            aria-label="Decrease quantity"
-                          >
-                            <Minus className="w-3 h-3" />
-                          </button>
-                          <span className="px-2 text-xs font-bold text-foreground">
-                            {item.quantity}
+                      {/* Info */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[10px] uppercase tracking-wider text-[#C8AD77] font-bold block">
+                            {item.product.house}
                           </span>
+                          <span className="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-foreground/[0.06] text-foreground/80">
+                            {variantLabel} · {variantSku}
+                          </span>
+                        </div>
+                        <h4 className="text-xs font-bold text-foreground truncate">
+                          {item.product.name}
+                        </h4>
+                        <p className="text-xs text-foreground font-extrabold mt-0.5">
+                          {formatINR(item.product.price)}
+                        </p>
+
+                        {/* Quantity Controls */}
+                        <div className="flex items-center gap-2 mt-2">
+                          <div className="flex items-center rounded-lg bg-foreground/[0.04] border border-[#C8AD77]/25 p-0.5">
+                            <button
+                              onClick={() =>
+                                updateQuantity(lineKey, item.quantity - 1)
+                              }
+                              className="p-1 hover:text-[#C8AD77] text-muted-foreground cursor-pointer"
+                              aria-label="Decrease quantity"
+                            >
+                              <Minus className="w-3 h-3" />
+                            </button>
+                            <span className="px-2 text-xs font-bold text-foreground">
+                              {item.quantity}
+                            </span>
+                            <button
+                              onClick={() =>
+                                updateQuantity(lineKey, item.quantity + 1)
+                              }
+                              className="p-1 hover:text-[#C8AD77] text-muted-foreground cursor-pointer"
+                              aria-label="Increase quantity"
+                            >
+                              <Plus className="w-3 h-3" />
+                            </button>
+                          </div>
+
                           <button
-                            onClick={() =>
-                              updateQuantity(item.product.id, item.quantity + 1)
-                            }
-                            className="p-1 hover:text-[#C8AD77] text-muted-foreground cursor-pointer"
-                            aria-label="Increase quantity"
+                            onClick={() => removeFromCart(lineKey)}
+                            className="text-muted-foreground hover:text-red-400 p-1 transition-colors cursor-pointer"
+                            aria-label="Remove item"
                           >
-                            <Plus className="w-3 h-3" />
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
-
-                        <button
-                          onClick={() => removeFromCart(item.product.id)}
-                          className="text-muted-foreground hover:text-red-400 p-1 transition-colors cursor-pointer"
-                          aria-label="Remove item"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
                       </div>
                     </div>
-                  </div>
-                ))
+                  )
+                })
               )}
             </div>
 
@@ -1040,7 +1159,9 @@ export default function CartDrawer() {
 
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>Express Air Shipping</span>
-                  <span className="text-[#C8AD77] font-bold uppercase">Free</span>
+                  <span className="text-[#C8AD77] font-bold uppercase">
+                    {shippingFee === 0 ? 'Free' : formatINR(shippingFee)}
+                  </span>
                 </div>
 
                 <div className="flex items-center justify-between text-xs pt-1 border-t border-foreground/[0.06]">

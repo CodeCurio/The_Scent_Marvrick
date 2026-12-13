@@ -36,6 +36,7 @@ import {
 import { uploadAdminMedia } from '@/lib/services/mediaUploadService'
 import BrandsTab from '@/components/admin/BrandsTab'
 import HomepageSectionsEditor from '@/components/admin/HomepageSectionsEditor'
+import ImageDropzoneField from '@/components/admin/ImageDropzoneField'
 
 interface CmsStorefrontTabProps {
   heroConfig: HeroBannerConfig
@@ -530,6 +531,14 @@ export default function CmsStorefrontTab({
               />
             </div>
 
+            <ImageDropzoneField
+              label="Drag, Upload or Paste Light Logo URL"
+              value={storeSettings.logoLightUrl || '/images/logo.png'}
+              onChange={(url) => handleSaveLogo('light', url)}
+              folder="cms"
+              placeholder="/images/logo.png or https://..."
+            />
+
             <input
               ref={lightLogoInputRef}
               type="file"
@@ -572,6 +581,14 @@ export default function CmsStorefrontTab({
                 className="max-h-20 w-auto object-contain"
               />
             </div>
+
+            <ImageDropzoneField
+              label="Drag, Upload or Paste Dark / Footer Logo URL"
+              value={storeSettings.logoDarkUrl || '/images/logo-dark.png'}
+              onChange={(url) => handleSaveLogo('dark', url)}
+              folder="cms"
+              placeholder="/images/logo-dark.png or https://..."
+            />
 
             <input
               ref={darkLogoInputRef}

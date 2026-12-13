@@ -1,35 +1,51 @@
 'use client'
 
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
   ShoppingBag,
   Star,
   Check,
-  Flame,
   ArrowUpRight,
   X,
-  Sparkles,
   ShieldCheck,
-  Crown,
-  Zap,
-  ChevronLeft,
-  ChevronRight,
+  Sparkles,
 } from 'lucide-react'
-import { PRODUCTS, Product, formatINR } from '@/data/fragrances'
+import { PRODUCTS, Product, ProductVariantSummary, formatINR } from '@/data/fragrances'
 import { getStoredProducts } from '@/lib/services/storeService'
 import { useCart } from '@/context/CartContext'
+
+type AudienceTab = 'all' | 'men' | 'women' | 'unisex' | 'middle-eastern' | 'french-niche'
+type ScentPill = 'all' | 'fresh' | 'woody' | 'sweet' | 'floral' | 'spicy'
+
+const AUDIENCE_TABS: { id: AudienceTab; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'men', label: 'Men' },
+  { id: 'women', label: 'Women' },
+  { id: 'unisex', label: 'Unisex' },
+  { id: 'middle-eastern', label: 'Middle Eastern' },
+  { id: 'french-niche', label: 'French Niche' },
+]
+
+const SCENT_PILLS: { id: ScentPill; label: string; keywords: string[] }[] = [
+  { id: 'all', label: 'All Scents', keywords: [] },
+  { id: 'fresh', label: 'Fresh & Citrus', keywords: ['bergamot', 'citrus', 'mint', 'lemon', 'aquatic', 'marine', 'fresh', 'grapefruit', 'apple'] },
+  { id: 'woody', label: 'Woody & Oud', keywords: ['oud', 'wood', 'cedar', 'sandalwood', 'vetiver', 'agarwood', 'patchouli', 'leather'] },
+  { id: 'sweet', label: 'Sweet & Vanilla', keywords: ['vanilla', 'tonka', 'caramel', 'praline', 'honey', 'cinnamon', 'gourmand', 'chestnut'] },
+  { id: 'floral', label: 'Floral', keywords: ['rose', 'lavender', 'jasmine', 'iris', 'peony', 'neroli', 'floral', 'violet'] },
+  { id: 'spicy', label: 'Spicy & Amber', keywords: ['amber', 'saffron', 'pepper', 'spice', 'incense', 'tobacco', 'musk', 'cardamom'] },
+]
 
 export default function ProductCatalog() {
   const { addToCart } = useCart()
   const [productsList, setProductsList] = useState<Product[]>(PRODUCTS)
-  const [activeTab, setActiveTab] = useState<'all' | 'middle-eastern' | 'french-niche'>('all')
+  const [audienceTab, setAudienceTab] = useState<AudienceTab>('all')
+  const [scentPill, setScentPill] = useState<ScentPill>('all')
+  const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({})
   const [addedId, setAddedId] = useState<string | null>(null)
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
   const [quickViewImg, setQuickViewImg] = useState<string | null>(null)
-  const [isPaused, setIsPaused] = useState(false)
-  const scrollContainerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let active = true
@@ -51,316 +67,314 @@ export default function ProductCatalog() {
     setQuickViewImg(selectedProduct?.image || null)
   }, [selectedProduct])
 
-  const filteredProducts = productsList.filter((p) => {
-    if (activeTab === 'all') return true
-    return p.category === activeTab
-  })
+  const filteredProducts = useMemo(() => {
+    const activeScentObj = SCENT_PILLS.find((s) => s.id === scentPill)
 
-  const middleEasternCount = productsList.filter((p) => p.category === 'middle-eastern').length
-  const frenchNicheCount = productsList.filter((p) => p.category === 'french-niche').length
-
-  // Auto-scroll loop only when section is visible in viewport
-  React.useEffect(() => {
-    if (isPaused) return
-    let isVisible = false
-
-    const observer = new IntersectionObserver(([entry]) => {
-      isVisible = entry.isIntersecting
-    })
-
-    if (scrollContainerRef.current) {
-      observer.observe(scrollContainerRef.current)
-    }
-
-    const timer = setInterval(() => {
-      if (isVisible && scrollContainerRef.current) {
-        const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current
-        const maxScroll = scrollWidth - clientWidth - 10
-        if (scrollLeft >= maxScroll) {
-          scrollContainerRef.current.scrollTo({ left: 0, behavior: 'smooth' })
-        } else {
-          scrollContainerRef.current.scrollBy({ left: 350, behavior: 'smooth' })
-        }
+    return productsList.filter((p) => {
+      if (audienceTab === 'men' || audienceTab === 'women' || audienceTab === 'unisex') {
+        if (p.gender && p.gender !== audienceTab) return false
+        if (!p.gender && audienceTab !== 'unisex') return false
+      } else if (audienceTab === 'middle-eastern' || audienceTab === 'french-niche') {
+        if (p.category !== audienceTab) return false
       }
-    }, 3800)
 
-    return () => {
-      observer.disconnect()
-      clearInterval(timer)
-    }
-  }, [isPaused, filteredProducts])
+      if (activeScentObj && activeScentObj.keywords.length > 0) {
+        const haystack = [
+          p.subtitle || '',
+          p.description || '',
+          ...(p.notes || []),
+          ...(p.topNotes || []),
+          ...(p.heartNotes || []),
+          ...(p.baseNotes || []),
+        ]
+          .join(' ')
+          .toLowerCase()
+        const matchesScent = activeScentObj.keywords.some((kw) => haystack.includes(kw))
+        if (!matchesScent) return false
+      }
 
-  const handleScroll = (direction: 'left' | 'right') => {
-    if (scrollContainerRef.current) {
-      const scrollAmount = 370
-      scrollContainerRef.current.scrollBy({
-        left: direction === 'left' ? -scrollAmount : scrollAmount,
-        behavior: 'smooth',
-      })
+      return true
+    })
+  }, [productsList, audienceTab, scentPill])
+
+  const visibleProducts = filteredProducts.slice(0, 8)
+
+  const getActiveVariant = (product: Product): ProductVariantSummary | null => {
+    const activeVariants = (product.variants || []).filter((v) => v.is_active !== false)
+    if (activeVariants.length === 0) return null
+    const chosenId = selectedVariants[product.id]
+    if (chosenId) {
+      const found = activeVariants.find((v) => v.id === chosenId)
+      if (found) return found
     }
+    const parsedVol = parseInt(product.size || '', 10)
+    return (
+      (!Number.isNaN(parsedVol) && activeVariants.find((v) => v.volume_ml === parsedVol)) ||
+      activeVariants[0]
+    )
   }
 
-  const handleAdd = (product: Product, e?: React.MouseEvent) => {
+  const handleAdd = (
+    product: Product,
+    variant: ProductVariantSummary | null,
+    e?: React.MouseEvent
+  ) => {
     if (e) e.stopPropagation()
-    addToCart(product, 1)
+    addToCart(product, 1, variant)
     setAddedId(product.id)
-    setTimeout(() => setAddedId(null), 1800)
-  }
-
-  const getBadgeIcon = (badge: string) => {
-    const lower = badge.toLowerCase()
-    if (lower.includes('royal') || lower.includes('grail')) return <Crown className="w-3 h-3 text-[#C8AD77]" />
-    if (lower.includes('beast') || lower.includes('victory')) return <Zap className="w-3 h-3 text-[#C8AD77]" />
-    if (lower.includes('artisanal') || lower.includes('signature')) return <Sparkles className="w-3 h-3 text-[#C8AD77]" />
-    return <Flame className="w-3 h-3 text-[#C8AD77]" />
+    setTimeout(() => setAddedId(null), 1600)
   }
 
   return (
-    <section id="catalog" className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 scroll-mt-20">
-      {/* Header & Controls in One Balanced Line */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#C8AD77]/15">
-        <div className="space-y-2.5">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full gold-badge text-[10px] uppercase font-bold tracking-[0.28em]">
-            <Sparkles className="w-3.5 h-3.5 text-[#C8AD77]" />
-            <span>Vault Curation · Sealed Full-Size Only</span>
-          </div>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight">
-            Curated Fragrance Masterpieces
-          </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground max-w-xl font-normal leading-relaxed">
-            100% full-size factory-sealed collector editions from top Middle Eastern and French niche houses.
-          </p>
+    <section id="catalog" className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-12 lg:py-16 scroll-mt-20">
+      {/* Clean Centered Header */}
+      <div className="text-center max-w-2xl mx-auto space-y-2.5">
+        <p className="text-[11px] uppercase font-semibold tracking-[0.24em] text-[#8C6D3F] dark:text-[#C8AD77]">
+          Bestsellers &amp; New Arrivals
+        </p>
+        <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold text-foreground tracking-tight">
+          Discover <span className="font-normal text-muted-foreground">Scents</span>
+        </h2>
+        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+          100% authentic, factory-sealed perfumes curated for Indian weather. Pick a scent style below.
+        </p>
+
+        {/* Tier 1: Audience / Collection Tabs */}
+        <div className="pt-3 flex items-center justify-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar border-b border-[#E5DDD0] dark:border-[#36291E]">
+          {AUDIENCE_TABS.map((tab) => {
+            const isActive = audienceTab === tab.id
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setAudienceTab(tab.id)}
+                className={`pb-2.5 text-xs uppercase tracking-[0.16em] font-semibold whitespace-nowrap transition-colors cursor-pointer border-b-2 -mb-px ${
+                  isActive
+                    ? 'border-[#1E150E] dark:border-[#C8AD77] text-foreground'
+                    : 'border-transparent text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {tab.label}
+              </button>
+            )
+          })}
         </div>
 
-        {/* Filter Navigation Tabs + Carousel Arrows */}
-        <div className="flex items-center gap-3 self-start lg:self-auto shrink-0">
-          {/* Single-line Filter Tabs (No wrapping) */}
-          <div className="flex items-center flex-nowrap overflow-x-auto no-scrollbar gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-secondary border border-[#C8AD77]/30 shadow-2xl">
-            <button
-              onClick={() => setActiveTab('all')}
-              className={`px-3.5 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
-                activeTab === 'all'
-                  ? 'gold-button shadow-lg shadow-[#C8AD77]/25 scale-100'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04]'
-              }`}
-            >
-              <span>All Masterpieces</span>
-              <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold ${
-                activeTab === 'all' ? 'bg-background text-foreground' : 'bg-foreground/[0.08] text-muted-foreground'
-              }`}>
-                {PRODUCTS.length}
-              </span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('middle-eastern')}
-              className={`px-3.5 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
-                activeTab === 'middle-eastern'
-                  ? 'gold-button shadow-lg shadow-[#C8AD77]/25 scale-100'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04]'
-              }`}
-            >
-              <span>Middle Eastern</span>
-              <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold ${
-                activeTab === 'middle-eastern' ? 'bg-background text-foreground' : 'bg-foreground/[0.08] text-muted-foreground'
-              }`}>
-                {middleEasternCount}
-              </span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('french-niche')}
-              className={`px-3.5 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
-                activeTab === 'french-niche'
-                  ? 'gold-button shadow-lg shadow-[#C8AD77]/25 scale-100'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04]'
-              }`}
-            >
-              <span>French Niche & Icons</span>
-              <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold ${
-                activeTab === 'french-niche' ? 'bg-background text-foreground' : 'bg-foreground/[0.08] text-muted-foreground'
-              }`}>
-                {frenchNicheCount}
-              </span>
-            </button>
-          </div>
-
-          {/* Carousel Arrow Controls */}
-          <div className="hidden sm:flex items-center gap-1.5 shrink-0">
-            <button
-              onClick={() => handleScroll('left')}
-              aria-label="Scroll Left"
-              className="p-2.5 rounded-xl bg-secondary text-foreground hover:text-[#C8AD77] border border-[#C8AD77]/30 hover:border-[#C8AD77] transition-all cursor-pointer shadow-md hover:scale-105 active:scale-95"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => handleScroll('right')}
-              aria-label="Scroll Right"
-              className="p-2.5 rounded-xl bg-secondary text-foreground hover:text-[#C8AD77] border border-[#C8AD77]/30 hover:border-[#C8AD77] transition-all cursor-pointer shadow-md hover:scale-105 active:scale-95"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
+        {/* Tier 2: Scent Family Pills */}
+        <div className="pt-3 flex flex-wrap items-center justify-center gap-2">
+          {SCENT_PILLS.map((pill) => {
+            const isActive = scentPill === pill.id
+            return (
+              <button
+                key={pill.id}
+                onClick={() => setScentPill(pill.id)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer border ${
+                  isActive
+                    ? 'bg-[#1E150E] dark:bg-[#C8AD77] text-[#FAF7F2] dark:text-[#16100C] border-[#1E150E] dark:border-[#C8AD77]'
+                    : 'bg-card text-foreground/80 border-[#E5DDD0] dark:border-[#36291E] hover:border-[#C8AD77]'
+                }`}
+              >
+                {pill.label}
+              </button>
+            )
+          })}
         </div>
+
+        <p className="text-[11px] text-muted-foreground pt-1">
+          Showing {visibleProducts.length} of {filteredProducts.length} fragrances
+        </p>
       </div>
 
-      {/* Smooth Horizontal Carousel Slider with Auto-Scroll & Pause-on-Hover */}
-      <div
-        ref={scrollContainerRef}
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-        onTouchStart={() => setIsPaused(true)}
-        onTouchEnd={() => setIsPaused(false)}
-        className="mt-8 flex items-stretch gap-6 overflow-x-auto pb-6 pt-2 scroll-smooth snap-x snap-mandatory no-scrollbar"
-      >
-        {filteredProducts.map((product) => {
-          const discountPercent = product.originalPrice
-            ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-            : 0
+      {/* Clean 4-Column Product Grid */}
+      {visibleProducts.length === 0 ? (
+        <div className="mt-10 py-14 text-center rounded-2xl border border-dashed border-[#E5DDD0] dark:border-[#36291E] bg-card/50 space-y-3">
+          <p className="text-sm font-medium text-foreground">
+            No fragrances matched this combination.
+          </p>
+          <button
+            onClick={() => {
+              setAudienceTab('all')
+              setScentPill('all')
+            }}
+            className="px-4 py-2 rounded-full text-xs font-semibold bg-[#1E150E] dark:bg-[#C8AD77] text-[#FAF7F2] dark:text-[#16100C] cursor-pointer"
+          >
+            Reset Filters
+          </button>
+        </div>
+      ) : (
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+          {visibleProducts.map((product) => {
+            const activeVariants = (product.variants || []).filter((v) => v.is_active !== false)
+            const currentVariant = getActiveVariant(product)
+            const displayPrice = currentVariant ? currentVariant.price : product.price
+            const displayMrp = currentVariant?.mrp || product.originalPrice
+            const discountPercent =
+              displayMrp && displayMrp > displayPrice
+                ? Math.round(((displayMrp - displayPrice) / displayMrp) * 100)
+                : 0
+            const scentSummary = `${product.house} · ${product.notes.slice(0, 2).join(', ')}`
 
-          return (
-            <div
-              key={product.id}
-              onClick={() => setSelectedProduct(product)}
-              className="w-[290px] sm:w-[330px] md:w-[350px] shrink-0 snap-start group relative bg-card dark:bg-gradient-to-b dark:from-[#15151B] dark:via-[#174947] dark:to-[#0E0E12] rounded-3xl p-5 sm:p-6 border border-[#C8AD77]/25 hover:border-[#C8AD77]/70 shadow-lg hover:shadow-[0_20px_50px_rgba(0,0,0,0.1),0_0_35px_rgba(200, 173, 119,0.15)] dark:hover:shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_35px_rgba(200, 173, 119,0.15)] transition-all duration-500 flex flex-col justify-between cursor-pointer overflow-hidden select-none"
-            >
-              {/* Ambient hover glow */}
-              <div className="absolute top-0 right-0 w-48 h-48 bg-[#C8AD77]/5 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-
-              <div>
-                {/* Top Badges & Rating */}
-                <div className="flex items-center justify-between gap-2 z-10 relative">
-                  <span className="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider gold-badge flex items-center gap-1.5 shadow-sm">
-                    {getBadgeIcon(product.badge)}
-                    <span>{product.badge}</span>
-                  </span>
-
-                  <div className="flex items-center gap-1.5 text-xs text-foreground bg-foreground/[0.04] px-2.5 py-1 rounded-full border border-[#C8AD77]/25">
-                    <Star className="w-3.5 h-3.5 fill-[#C8AD77] text-[#C8AD77]" />
-                    <span className="font-extrabold text-[11px]">{product.rating}</span>
-                    <span className="text-muted-foreground text-[10px]">
-                      ({product.reviewsCount})
-                    </span>
-                  </div>
-                </div>
-
-                {/* Product Showcase Podium */}
-                <div className="my-5 relative w-full h-60 sm:h-64 rounded-2xl bg-gradient-to-b from-[#FAF8F5] via-[#F3EDE3] to-[#E5DCD0] flex items-center justify-center p-4 overflow-hidden border border-[#C8AD77]/30 shadow-inner group-hover:border-[#C8AD77]/60 transition-all duration-500">
+            return (
+              <div
+                key={product.id}
+                onClick={() => setSelectedProduct(product)}
+                className="group bg-card rounded-2xl border border-[#E5DDD0] dark:border-[#36291E] hover:border-[#C8AD77] shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col overflow-hidden cursor-pointer"
+              >
+                {/* Clean Studio Image Area */}
+                <div className="relative w-full aspect-[4/4.1] bg-gradient-to-b from-[#FAF7F2] to-[#EFE8DC] dark:from-[#221912] dark:to-[#18110B] flex items-center justify-center overflow-hidden">
                   <Image
                     src={product.image}
                     alt={product.name}
                     fill
                     unoptimized={!product.image.startsWith('/') || product.image.startsWith('//')}
-                    className={`object-contain p-4 transition-transform duration-700 group-hover:scale-110 ${
+                    className={`object-contain p-5 transition-transform duration-500 group-hover:scale-105 ${
                       product.image.startsWith('data:') ? '' : 'mix-blend-multiply dark:mix-blend-normal'
                     }`}
-                    sizes="(max-width: 768px) 290px, 350px"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   />
 
-                  {/* Quick View Floating Pill */}
-                  <div className="absolute bottom-3 inset-x-4 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 flex items-center justify-center">
-                    <span className="bg-card/90 backdrop-blur-md text-foreground text-[11px] uppercase font-extrabold tracking-wider px-4 py-1.5 rounded-full flex items-center gap-1.5 border border-[#C8AD77]/50 shadow-xl">
-                      <span>Quick View & Notes</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-[#C8AD77]" />
+                  {/* Subtle Quick View Pill on Hover */}
+                  <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-card/95 text-foreground text-[10px] font-semibold border border-[#E5DDD0] dark:border-[#36291E] shadow-sm">
+                      Quick View <ArrowUpRight className="w-3 h-3 text-[#C8AD77]" />
                     </span>
                   </div>
                 </div>
 
-                {/* House & Concentration Header */}
-                <div className="flex items-center justify-between gap-2 pt-1">
-                  <p className="text-[11px] uppercase tracking-[0.22em] text-[#C8AD77] font-extrabold truncate">
-                    {product.house}
-                  </p>
-                  <span className="text-[10px] text-muted-foreground font-semibold bg-foreground/[0.04] px-2.5 py-0.5 rounded-full border border-[#C8AD77]/20 whitespace-nowrap">
-                    {product.size}
+                {/* Social Proof / Longevity Strip */}
+                <div className="bg-[#F4EFE6] dark:bg-[#241A12] px-3.5 py-1.5 border-y border-[#E5DDD0]/80 dark:border-[#36291E] flex items-center justify-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8C6D3F] dark:text-[#DFCDA4]">
+                  <Sparkles className="w-3 h-3 shrink-0" />
+                  <span className="truncate">
+                    {product.longevity ? `${product.longevity} · ` : ''}
+                    {product.badge}
                   </span>
                 </div>
 
-                {/* Fragrance Name */}
-                <Link
-                  href={`/product/${product.id}`}
-                  onClick={(e) => e.stopPropagation()}
-                  className="block hover:text-[#C8AD77] transition-colors"
-                >
-                  <h3 className="font-display text-lg sm:text-xl font-bold text-foreground group-hover:text-foreground transition-colors leading-snug mt-1.5 line-clamp-1">
-                    {product.name}
-                  </h3>
-                </Link>
+                {/* Card Details Body */}
+                <div className="p-4 flex-1 flex flex-col justify-between gap-3.5">
+                  <div className="space-y-1">
+                    {/* Name + Rating */}
+                    <div className="flex items-start justify-between gap-2">
+                      <Link
+                        href={`/product/${product.id}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="font-display text-base sm:text-[17px] font-semibold text-foreground hover:text-[#8C6D3F] dark:hover:text-[#C8AD77] transition-colors line-clamp-1"
+                      >
+                        {product.name}
+                      </Link>
+                      <div className="flex items-center gap-1 shrink-0 pt-0.5 text-xs font-bold text-foreground">
+                        <Star className="w-3.5 h-3.5 fill-[#C8AD77] text-[#C8AD77]" />
+                        <span>{product.rating}</span>
+                      </div>
+                    </div>
 
-                {/* Olfactory Notes Tags */}
-                <div className="flex flex-wrap gap-1.5 pt-3">
-                  {product.notes.slice(0, 3).map((note, nIdx) => (
-                    <span
-                      key={nIdx}
-                      className="text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-md bg-foreground/[0.04] border border-[#C8AD77]/20 text-foreground dark:text-[#E8E2D5] font-medium"
-                    >
-                      {note}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Pricing & Add to Bag Footer */}
-              <div className="pt-4 mt-5 border-t border-[#C8AD77]/20 flex items-center justify-between gap-3">
-                <div>
-                  <div className="flex items-baseline gap-2">
-                    <p className="font-display text-xl sm:text-2xl font-extrabold text-foreground">
-                      {formatINR(product.price)}
+                    {/* 1-Line Scent Summary */}
+                    <p className="text-xs text-muted-foreground line-clamp-1">
+                      {scentSummary}
                     </p>
-                    {discountPercent > 0 && (
-                      <span className="text-[10px] font-bold text-[#C8AD77] bg-[#C8AD77]/15 px-1.5 py-0.5 rounded border border-[#C8AD77]/30">
-                        -{discountPercent}%
+
+                    {/* Price Row */}
+                    <div className="pt-1 flex items-center gap-2 flex-wrap">
+                      <span className="font-display text-lg font-bold text-foreground">
+                        {formatINR(displayPrice)}
                       </span>
-                    )}
+                      {displayMrp && displayMrp > displayPrice && (
+                        <span className="text-xs text-muted-foreground line-through">
+                          {formatINR(displayMrp)}
+                        </span>
+                      )}
+                      {discountPercent > 0 && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+                          Save {discountPercent}%
+                        </span>
+                      )}
+                    </div>
                   </div>
-                  {product.originalPrice && (
-                    <p className="text-[11px] text-muted-foreground line-through">
-                      {formatINR(product.originalPrice)}
-                    </p>
-                  )}
-                </div>
 
-                <button
-                  onClick={(e) => handleAdd(product, e)}
-                  aria-label={`Add ${product.name} to bag`}
-                  className={`px-4 sm:px-5 py-2.5 rounded-full flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider transition-all duration-300 cursor-pointer shadow-md whitespace-nowrap shrink-0 ${
-                    addedId === product.id
-                      ? 'bg-primary text-primary-foreground scale-105 shadow-primary/20'
-                      : 'gold-button hover:scale-105'
-                  }`}
-                >
-                  {addedId === product.id ? (
-                    <>
-                      <Check className="w-3.5 h-3.5" />
-                      <span>Added</span>
-                    </>
-                  ) : (
-                    <>
-                      <ShoppingBag className="w-3.5 h-3.5 text-[#103D3C]" />
-                      <span>Add</span>
-                    </>
-                  )}
-                </button>
+                  {/* Size / Variant Selector + Quick Add */}
+                  <div className="space-y-2.5">
+                    {activeVariants.length > 1 ? (
+                      <div className="grid grid-cols-2 gap-2">
+                        {activeVariants.slice(0, 2).map((variant) => {
+                          const isSelected = currentVariant?.id === variant.id
+                          return (
+                            <button
+                              key={variant.id}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setSelectedVariants((prev) => ({
+                                  ...prev,
+                                  [product.id]: variant.id,
+                                }))
+                              }}
+                              className={`py-1.5 px-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                                isSelected
+                                  ? 'border-[#1E150E] dark:border-[#C8AD77] bg-foreground/[0.04] text-foreground'
+                                  : 'border-[#E5DDD0] dark:border-[#36291E] text-muted-foreground hover:text-foreground'
+                              }`}
+                            >
+                              {variant.volume_ml}ml
+                            </button>
+                          )
+                        })}
+                      </div>
+                    ) : (
+                      <div className="py-1.5 px-3 rounded-lg text-xs font-medium text-center border border-[#E5DDD0] dark:border-[#36291E] text-muted-foreground">
+                        {currentVariant ? `${currentVariant.volume_ml}ml · ${currentVariant.concentration}` : product.size}
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={(e) => handleAdd(product, currentVariant, e)}
+                      aria-label={`Add ${product.name} to bag`}
+                      className={`w-full py-2.5 rounded-lg flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                        addedId === product.id
+                          ? 'bg-emerald-800 text-white'
+                          : 'bg-[#1E150E] dark:bg-[#C8AD77] text-[#FAF7F2] dark:text-[#16100C] hover:bg-[#332419] dark:hover:bg-[#DFCDA4]'
+                      }`}
+                    >
+                      {addedId === product.id ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Added to Bag</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingBag className="w-3.5 h-3.5" />
+                          <span>Quick Add</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
               </div>
-            </div>
-          )
-        })}
+            )
+          })}
+        </div>
+      )}
+
+      {/* View All in Shop CTA */}
+      <div className="mt-8 text-center">
+        <Link
+          href="/shop"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[#1E150E]/25 dark:border-[#C8AD77]/45 hover:border-[#1E150E] dark:hover:border-[#C8AD77] text-xs font-semibold uppercase tracking-[0.16em] text-foreground transition-colors"
+        >
+          <span>View Full Collection</span>
+          <ArrowUpRight className="w-3.5 h-3.5" />
+        </Link>
       </div>
 
       {/* Quick View Detailed Modal */}
       {selectedProduct && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#185553]/90 backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#140E0A]/85 backdrop-blur-md animate-in fade-in duration-200"
           onClick={() => setSelectedProduct(null)}
         >
           <div
-            className="bg-card rounded-3xl p-6 sm:p-9 max-w-3xl w-full border border-[#C8AD77]/40 relative shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto"
+            className="bg-card rounded-xl p-6 sm:p-9 max-w-3xl w-full border border-[#C8AD77]/40 relative shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Ambient modal glow */}
-            <div className="absolute top-0 right-0 w-96 h-96 bg-[#C8AD77]/10 rounded-full blur-3xl pointer-events-none" />
-
             <button
               onClick={() => setSelectedProduct(null)}
               aria-label="Close details"
@@ -386,7 +400,7 @@ export default function ProductCatalog() {
                         : 'mix-blend-multiply dark:mix-blend-normal'
                     }`}
                   />
-                  <div className="absolute bottom-3 left-3 bg-background/80 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-bold text-foreground uppercase tracking-wider border border-[#C8AD77]/30 flex items-center gap-1.5">
+                  <div className="absolute bottom-3 left-3 bg-background/85 px-3 py-1 rounded-full text-[10px] font-bold text-foreground uppercase tracking-wider border border-[#C8AD77]/30 flex items-center gap-1.5">
                     <ShieldCheck className="w-3 h-3 text-[#C8AD77]" /> 100% Sealed Original
                   </div>
                 </div>
@@ -445,7 +459,7 @@ export default function ProductCatalog() {
                   </div>
 
                   <span className="text-xs font-bold text-[#10B981] dark:text-[#A8E6CF] flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" /> In Stock
+                    <span className="w-2 h-2 rounded-full bg-[#10B981]" /> In Stock
                   </span>
                 </div>
 
@@ -455,7 +469,7 @@ export default function ProductCatalog() {
 
                 <div className="space-y-2 pt-3 border-t border-[#C8AD77]/20">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#C8AD77]">
-                    Signature Olfactory Pyramid
+                    Key Scent Notes
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {selectedProduct.notes.map((n, i) => (
@@ -472,11 +486,11 @@ export default function ProductCatalog() {
                 <div className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 border-t border-[#C8AD77]/20">
                   <div>
                     <span className="font-display text-3xl font-extrabold text-foreground block">
-                      {formatINR(selectedProduct.price)}
+                      {formatINR(getActiveVariant(selectedProduct)?.price ?? selectedProduct.price)}
                     </span>
-                    {selectedProduct.originalPrice && (
+                    {(getActiveVariant(selectedProduct)?.mrp ?? selectedProduct.originalPrice) && (
                       <span className="text-xs text-muted-foreground line-through block">
-                        {formatINR(selectedProduct.originalPrice)}
+                        {formatINR((getActiveVariant(selectedProduct)?.mrp ?? selectedProduct.originalPrice)!)}
                       </span>
                     )}
                   </div>
@@ -484,18 +498,18 @@ export default function ProductCatalog() {
                   <div className="flex items-center gap-3">
                     <Link
                       href={`/product/${selectedProduct.id}`}
-                      className="px-5 py-3 rounded-full text-xs font-bold text-foreground hover:text-foreground bg-foreground/[0.06] hover:bg-foreground/10 border border-[#C8AD77]/40 text-center transition-all"
+                      className="px-5 py-3 rounded-sm text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground border border-[#1E150E]/25 dark:border-[#C8AD77]/45 hover:border-[#1E150E] dark:hover:border-[#DFCDA4] text-center transition-colors"
                     >
-                      Full Details &amp; Radar →
+                      Full Details →
                     </Link>
                     <button
                       onClick={() => {
-                        handleAdd(selectedProduct)
+                        handleAdd(selectedProduct, getActiveVariant(selectedProduct))
                         setSelectedProduct(null)
                       }}
-                      className="gold-button px-7 py-3 rounded-full text-xs font-extrabold uppercase tracking-wider cursor-pointer shadow-lg shadow-[#C8AD77]/25 flex items-center justify-center gap-2"
+                      className="bg-[#1E150E] dark:bg-[#C8AD77] text-[#FAF7F2] dark:text-[#16100C] hover:bg-[#332419] dark:hover:bg-[#DFCDA4] px-7 py-3 rounded-sm text-[11px] font-semibold uppercase tracking-[0.16em] cursor-pointer flex items-center justify-center gap-2 transition-colors"
                     >
-                      <ShoppingBag className="w-4 h-4 text-[#103D3C]" />
+                      <ShoppingBag className="w-4 h-4" />
                       <span>Add to Bag</span>
                     </button>
                   </div>

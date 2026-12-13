@@ -15,8 +15,16 @@ import {
   ShoppingBag,
   Eye,
   MessageSquare,
+  ShieldBan,
 } from 'lucide-react'
-import { CustomerProfile, Order, saveStoredCustomer } from '@/lib/services/storeService'
+import {
+  BlockedIdentifier,
+  CustomerProfile,
+  Order,
+  blockIdentifier,
+  normalizeIdentifierValue,
+  saveStoredCustomer,
+} from '@/lib/services/storeService'
 import { Product, PRODUCTS, formatINR } from '@/data/fragrances'
 import { SimpleMonthlyBarChart, MonthlyCountPoint } from '@/components/admin/AnalyticsCharts'
 
@@ -24,7 +32,9 @@ interface CustomersTabProps {
   customers: CustomerProfile[]
   orders?: Order[]
   products?: Product[]
+  blockedList?: BlockedIdentifier[]
   onCustomersUpdated?: (updated: CustomerProfile[]) => void
+  onBlockedUpdated?: (updated: BlockedIdentifier[]) => void
 }
 
 function resolveCustomerMonthKey(c: CustomerProfile): string {
@@ -54,7 +64,9 @@ export default function CustomersTab({
   customers,
   orders = [],
   products = PRODUCTS,
+  blockedList = [],
   onCustomersUpdated,
+  onBlockedUpdated,
 }: CustomersTabProps) {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<'all' | 'Active' | 'Suspended'>('all')
@@ -154,6 +166,63 @@ export default function CustomersTab({
     onCustomersUpdated?.(updatedList)
     if (selectedCustomer?.id === customer.id) {
       setSelectedCustomer(updatedCustomer)
+    }
+  }
+
+  const blockedNormalizedSet = useMemo(() => {
+    const set = new Set<string>()
+    blockedList.forEach((b) => {
+      set.add(`${b.identifierType}:${normalizeIdentifierValue(b.identifier, b.identifierType)}`)
+    })
+    return set
+  }, [blockedList])
+
+  const isCustomerBlocked = (c: CustomerProfile): boolean => {
+    const phoneKey = c.phone ? `phone:${normalizeIdentifierValue(c.phone, 'phone')}` : ''
+    const emailKey = c.email ? `email:${normalizeIdentifierValue(c.email, 'email')}` : ''
+    const acctKey = `account:${normalizeIdentifierValue(c.email || c.name, 'account')}`
+    return (
+      (phoneKey !== '' && blockedNormalizedSet.has(phoneKey)) ||
+      (emailKey !== '' && blockedNormalizedSet.has(emailKey)) ||
+      blockedNormalizedSet.has(acctKey)
+    )
+  }
+
+  const handleBlockCustomer = async (customer: CustomerProfile, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation()
+    const reasonInput = window.prompt(
+      `Block ${customer.name} (${customer.phone || customer.email}) from checkout? Enter block reason:`,
+      'Fake COD / RTO Abuser'
+    )
+    if (reasonInput === null) return
+    const reason = reasonInput.trim() || 'Fake COD / RTO Abuser'
+
+    let latestBlocked = blockedList
+    if (customer.phone && customer.phone.trim()) {
+      latestBlocked = await blockIdentifier({
+        identifier: customer.phone.trim(),
+        identifierType: 'phone',
+        customerName: customer.name,
+        reason,
+      })
+    }
+    if (customer.email && customer.email.trim()) {
+      latestBlocked = await blockIdentifier({
+        identifier: customer.email.trim(),
+        identifierType: 'email',
+        customerName: customer.name,
+        reason,
+      })
+    }
+    onBlockedUpdated?.(latestBlocked)
+
+    if ((customer.status || 'Active') !== 'Suspended') {
+      const updatedCustomer: CustomerProfile = { ...customer, status: 'Suspended' }
+      const updatedCustomers = await saveStoredCustomer(updatedCustomer)
+      onCustomersUpdated?.(updatedCustomers)
+      if (selectedCustomer?.id === customer.id) {
+        setSelectedCustomer(updatedCustomer)
+      }
     }
   }
 
@@ -258,6 +327,7 @@ export default function CustomersTab({
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filtered.map((c) => {
           const isSuspended = (c.status || 'Active') === 'Suspended'
+          const isBlocked = isCustomerBlocked(c)
           return (
             <div
               key={c.id}
@@ -290,6 +360,11 @@ export default function CustomersTab({
                   >
                     {isSuspended ? 'Suspended' : 'Active'}
                   </span>
+                  {isBlocked && (
+                    <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-900 text-white">
+                      Blocked at Checkout
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -328,7 +403,7 @@ export default function CustomersTab({
                   className="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" />
-                  <span>Profile, Orders &amp; Wishlist</span>
+                  <span>Profile &amp; Orders</span>
                 </button>
                 <button
                   type="button"
@@ -336,10 +411,23 @@ export default function CustomersTab({
                   className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer border ${
                     isSuspended
                       ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                      : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                      : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
                   }`}
                 >
                   {isSuspended ? 'Reactivate' : 'Suspend'}
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => handleBlockCustomer(c, e)}
+                  title={isBlocked ? 'Already in checkout blocklist (click to update/re-block)' : 'Block phone & email from checkout'}
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer border inline-flex items-center gap-1 ${
+                    isBlocked
+                      ? 'bg-rose-900 text-white border-rose-900'
+                      : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                  }`}
+                >
+                  <ShieldBan className="w-3 h-3" />
+                  <span>{isBlocked ? 'Blocked' : 'Block'}</span>
                 </button>
               </div>
             </div>
@@ -380,6 +468,17 @@ export default function CustomersTab({
                 </p>
               </div>
               <div className="flex items-center gap-2">
+                <button
+                  onClick={() => handleBlockCustomer(selectedCustomer)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer border ${
+                    isCustomerBlocked(selectedCustomer)
+                      ? 'bg-rose-900 text-white border-rose-900'
+                      : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                  }`}
+                >
+                  <ShieldBan className="w-3.5 h-3.5" />
+                  <span>{isCustomerBlocked(selectedCustomer) ? 'Blocked at Checkout' : 'Block Phone & Email'}</span>
+                </button>
                 <button
                   onClick={() => handleToggleStatus(selectedCustomer)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer border ${

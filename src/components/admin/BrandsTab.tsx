@@ -1,11 +1,13 @@
 'use client'
 
 import React, { useState } from 'react'
-import { Crown, Plus, Trash2, Edit2, Star, CheckCircle2 } from 'lucide-react'
+import { Crown, Plus, Trash2, Edit2, Star, CheckCircle2, X, Search, AlertCircle, RefreshCw } from 'lucide-react'
 import {
   BrandPartner,
   saveStoredBrand,
   deleteStoredBrand,
+  resetStoredBrandsToOfficial,
+  getDatabaseSyncReport,
 } from '@/lib/services/storeService'
 import ImageDropzoneField from '@/components/admin/ImageDropzoneField'
 
@@ -14,87 +16,140 @@ interface BrandsTabProps {
   onBrandsUpdated: (list: BrandPartner[]) => void
 }
 
+const EMPTY_FORM: Partial<BrandPartner> = {
+  name: '',
+  origin: 'Dubai · UAE',
+  specialty: '',
+  link: '',
+  tier: 'Middle Eastern',
+  logoUrl: '',
+  featured: false,
+  showInHeader: true,
+  showInHero: true,
+  active: true,
+}
+
 export default function BrandsTab({ brands, onBrandsUpdated }: BrandsTabProps) {
+  const [addForm, setAddForm] = useState<Partial<BrandPartner>>(EMPTY_FORM)
   const [editingBrand, setEditingBrand] = useState<BrandPartner | null>(null)
-  const [form, setForm] = useState<Partial<BrandPartner>>({
-    name: '',
-    origin: 'Dubai · UAE',
-    specialty: '',
-    link: '',
-    tier: 'Middle Eastern',
-    logoUrl: '',
-    featured: false,
-    showInHeader: true,
-    showInHero: true,
-    active: true,
-  })
-  const [notice, setNotice] = useState<string | null>(null)
+  const [editForm, setEditForm] = useState<Partial<BrandPartner>>(EMPTY_FORM)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
+  const [notice, setNotice] = useState<{ type: 'ok' | 'warn'; text: string } | null>(null)
 
-  const notify = (msg: string) => {
-    setNotice(msg)
-    setTimeout(() => setNotice(null), 3500)
+  const notify = (text: string, type: 'ok' | 'warn' = 'ok') => {
+    setNotice({ type, text })
+    setTimeout(() => setNotice(null), 4000)
   }
 
-  const resetForm = () => {
-    setEditingBrand(null)
-    setForm({
-      name: '',
-      origin: 'Dubai · UAE',
-      specialty: '',
-      link: '',
-      tier: 'Middle Eastern',
-      logoUrl: '',
-      featured: false,
-      showInHeader: true,
-      showInHero: true,
-      active: true,
-    })
+  const reportBrandSaveResult = (successMsg: string) => {
+    const sync = getDatabaseSyncReport().find((s) => s.table === 'brand_partners')
+    if (sync && !sync.ok && sync.error) {
+      notify(`${successMsg} (Saved locally — Supabase warning: ${sync.error})`, 'warn')
+    } else {
+      notify(successMsg, 'ok')
+    }
   }
 
-  const handleEditClick = (brand: BrandPartner) => {
-    setEditingBrand(brand)
-    setForm({ ...brand })
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!form.name?.trim()) return
-    const slugQuery = form.name.trim().toLowerCase().replace(/\s+/g, '+')
+    if (!addForm.name?.trim()) return
+    setIsSaving(true)
+    const slugQuery = addForm.name.trim().toLowerCase().replace(/\s+/g, '+')
     const brandObj: BrandPartner = {
-      id: editingBrand ? editingBrand.id : `br-${Date.now()}`,
-      name: form.name.trim(),
-      origin: form.origin?.trim() || 'Dubai · UAE',
-      specialty: form.specialty?.trim() || 'Authentic Full-Size Luxury Extrait',
-      link: form.link?.trim() || `/shop?q=${slugQuery}`,
-      tier: (form.tier as BrandPartner['tier']) || 'Middle Eastern',
-      logoUrl: form.logoUrl?.trim() || undefined,
-      featured: !!form.featured,
-      showInHeader: form.showInHeader !== false,
-      showInHero: !!form.showInHero,
-      active: form.active !== false,
+      id: `br-${Date.now()}`,
+      name: addForm.name.trim(),
+      origin: addForm.origin?.trim() || 'Dubai · UAE',
+      specialty: addForm.specialty?.trim() || 'Authentic Full-Size Luxury Extrait',
+      link: addForm.link?.trim() || `/shop?q=${slugQuery}`,
+      tier: (addForm.tier as BrandPartner['tier']) || 'Middle Eastern',
+      logoUrl: addForm.logoUrl?.trim() || undefined,
+      featured: !!addForm.featured,
+      showInHeader: addForm.showInHeader !== false,
+      showInHero: !!addForm.showInHero,
+      active: addForm.active !== false,
     }
     const updated = await saveStoredBrand(brandObj)
     onBrandsUpdated(updated)
-    notify(editingBrand ? `Updated "${brandObj.name}".` : `Added "${brandObj.name}" to storefront & header.`)
-    resetForm()
+    setIsSaving(false)
+    setAddForm(EMPTY_FORM)
+    reportBrandSaveResult(`Added "${brandObj.name}" to storefront & header.`)
+  }
+
+  const handleOpenEdit = (brand: BrandPartner) => {
+    setEditingBrand(brand)
+    setEditForm({ ...brand })
+  }
+
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingBrand || !editForm.name?.trim()) return
+    setIsSaving(true)
+    const slugQuery = editForm.name.trim().toLowerCase().replace(/\s+/g, '+')
+    const updatedBrand: BrandPartner = {
+      id: editingBrand.id,
+      name: editForm.name.trim(),
+      origin: editForm.origin?.trim() || 'Dubai · UAE',
+      specialty: editForm.specialty?.trim() || 'Authentic Full-Size Luxury Extrait',
+      link: editForm.link?.trim() || `/shop?q=${slugQuery}`,
+      tier: (editForm.tier as BrandPartner['tier']) || 'Middle Eastern',
+      logoUrl: editForm.logoUrl?.trim() || undefined,
+      featured: !!editForm.featured,
+      showInHeader: editForm.showInHeader !== false,
+      showInHero: !!editForm.showInHero,
+      active: editForm.active !== false,
+    }
+    const updated = await saveStoredBrand(updatedBrand)
+    onBrandsUpdated(updated)
+    setIsSaving(false)
+    setEditingBrand(null)
+    reportBrandSaveResult(`Updated "${updatedBrand.name}" cleanly.`)
   }
 
   const handleToggleFlag = async (
     brand: BrandPartner,
-    field: 'featured' | 'showInHeader' | 'showInHero' | 'active'
+    field: 'featured' | 'showInHeader' | 'active'
   ) => {
     const updated = await saveStoredBrand({ ...brand, [field]: !brand[field] })
     onBrandsUpdated(updated)
-    notify(`Updated "${brand.name}".`)
+    reportBrandSaveResult(`Updated "${brand.name}".`)
   }
 
-  const handleDelete = async (id: string) => {
-    if (confirm('Remove this fragrance brand from header dropdown & Browse Brands?')) {
+  const handleDelete = async (id: string, name: string) => {
+    if (confirm(`Remove "${name}" from header dropdown & Browse Brands?`)) {
       const updated = await deleteStoredBrand(id)
       onBrandsUpdated(updated)
-      if (editingBrand?.id === id) resetForm()
+      if (editingBrand?.id === id) setEditingBrand(null)
+      reportBrandSaveResult(`Removed "${name}".`)
     }
   }
+
+  const handleSyncOfficialBrands = async () => {
+    if (
+      !confirm(
+        'Replace existing brand partners with the 10 curated Official Houses & verified logos (Ahmed Al Maghribi, Afnan, Rayhaan, Armaf, Lattafa, Rasasi, Parfums de Marly, Christian Dior, Giorgio Armani, Paco Rabanne)?'
+      )
+    ) {
+      return
+    }
+    setIsSaving(true)
+    const updated = await resetStoredBrandsToOfficial()
+    onBrandsUpdated(updated)
+    setIsSaving(false)
+    setEditingBrand(null)
+    reportBrandSaveResult('Replaced brands with Official 10 Fragrance Houses & verified logos.')
+  }
+
+  const filteredBrands = brands.filter((b) => {
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return true
+    return (
+      b.name.toLowerCase().includes(q) ||
+      b.origin.toLowerCase().includes(q) ||
+      b.tier.toLowerCase().includes(q) ||
+      b.specialty.toLowerCase().includes(q)
+    )
+  })
 
   return (
     <div className="space-y-6 text-xs">
@@ -105,37 +160,43 @@ export default function BrandsTab({ brands, onBrandsUpdated }: BrandsTabProps) {
             <span>Fragrance Houses &amp; Brands Manager ({brands.length})</span>
           </h2>
           <p className="text-xs text-slate-500">
-            Upload brand logos, set origin country &amp; classification, toggle Featured status, and assign directly to the Header dropdown, Hero strip, and Browse Brands grid.
+            Upload brand logos, edit existing houses, toggle Featured status, Header dropdown visibility, and Active storefront listing.
           </p>
         </div>
+        <button
+          type="button"
+          onClick={handleSyncOfficialBrands}
+          disabled={isSaving}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300/80 text-amber-950 font-bold text-xs transition-colors shrink-0 disabled:opacity-50"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${isSaving ? 'animate-spin' : ''}`} />
+          <span>Sync Official Houses &amp; Logos</span>
+        </button>
       </div>
 
       {notice && (
-        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>{notice}</span>
+        <div
+          className={`p-3 rounded-xl border font-semibold flex items-center gap-2 ${
+            notice.type === 'warn'
+              ? 'bg-amber-50 border-amber-200 text-amber-900'
+              : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+          }`}
+        >
+          {notice.type === 'warn' ? (
+            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+          ) : (
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          )}
+          <span>{notice.text}</span>
         </div>
       )}
 
-      {/* Add / Edit Brand Card */}
+      {/* Add New Brand Card */}
       <form
-        onSubmit={handleSubmit}
+        onSubmit={handleCreateSubmit}
         className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4"
       >
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-slate-900">
-            {editingBrand ? `Edit Brand: ${editingBrand.name}` : 'Add New Fragrance House / Brand'}
-          </h3>
-          {editingBrand && (
-            <button
-              type="button"
-              onClick={resetForm}
-              className="text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer"
-            >
-              Cancel Edit
-            </button>
-          )}
-        </div>
+        <h3 className="text-sm font-bold text-slate-900">Add New Fragrance House / Brand</h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           <div>
@@ -143,8 +204,8 @@ export default function BrandsTab({ brands, onBrandsUpdated }: BrandsTabProps) {
             <input
               type="text"
               required
-              value={form.name || ''}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              value={addForm.name || ''}
+              onChange={(e) => setAddForm({ ...addForm, name: e.target.value })}
               placeholder="e.g. Initio Parfums Prives"
               className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 outline-none focus:border-[#0E3231]"
             />
@@ -153,8 +214,8 @@ export default function BrandsTab({ brands, onBrandsUpdated }: BrandsTabProps) {
             <label className="font-bold text-slate-700 block mb-1">Origin / Country *</label>
             <input
               type="text"
-              value={form.origin || ''}
-              onChange={(e) => setForm({ ...form, origin: e.target.value })}
+              value={addForm.origin || ''}
+              onChange={(e) => setAddForm({ ...addForm, origin: e.target.value })}
               placeholder="Dubai · UAE or Paris · France"
               className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 outline-none focus:border-[#0E3231]"
             />
@@ -162,8 +223,8 @@ export default function BrandsTab({ brands, onBrandsUpdated }: BrandsTabProps) {
           <div>
             <label className="font-bold text-slate-700 block mb-1">Classification</label>
             <select
-              value={form.tier || 'Middle Eastern'}
-              onChange={(e) => setForm({ ...form, tier: e.target.value as BrandPartner['tier'] })}
+              value={addForm.tier || 'Middle Eastern'}
+              onChange={(e) => setAddForm({ ...addForm, tier: e.target.value as BrandPartner['tier'] })}
               className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 outline-none"
             >
               <option value="Middle Eastern">Middle Eastern</option>
@@ -176,8 +237,8 @@ export default function BrandsTab({ brands, onBrandsUpdated }: BrandsTabProps) {
             <label className="font-bold text-slate-700 block mb-1">Storefront Route Link</label>
             <input
               type="text"
-              value={form.link || ''}
-              onChange={(e) => setForm({ ...form, link: e.target.value })}
+              value={addForm.link || ''}
+              onChange={(e) => setAddForm({ ...addForm, link: e.target.value })}
               placeholder="/shop?q=lattafa (auto if blank)"
               className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 outline-none"
             />
@@ -190,8 +251,8 @@ export default function BrandsTab({ brands, onBrandsUpdated }: BrandsTabProps) {
               <label className="font-bold text-slate-700 block mb-1">Signature Specialty / Blurb</label>
               <input
                 type="text"
-                value={form.specialty || ''}
-                onChange={(e) => setForm({ ...form, specialty: e.target.value })}
+                value={addForm.specialty || ''}
+                onChange={(e) => setAddForm({ ...addForm, specialty: e.target.value })}
                 placeholder="Rare Aged Cambodian Agarwood & Royal Amber"
                 className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 outline-none focus:border-[#0E3231]"
               />
@@ -201,8 +262,8 @@ export default function BrandsTab({ brands, onBrandsUpdated }: BrandsTabProps) {
               <label className="flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={!!form.featured}
-                  onChange={(e) => setForm({ ...form, featured: e.target.checked })}
+                  checked={!!addForm.featured}
+                  onChange={(e) => setAddForm({ ...addForm, featured: e.target.checked })}
                   className="rounded text-amber-600"
                 />
                 <span>Featured Brand Highlight</span>
@@ -210,8 +271,8 @@ export default function BrandsTab({ brands, onBrandsUpdated }: BrandsTabProps) {
               <label className="flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={form.showInHeader !== false}
-                  onChange={(e) => setForm({ ...form, showInHeader: e.target.checked })}
+                  checked={addForm.showInHeader !== false}
+                  onChange={(e) => setAddForm({ ...addForm, showInHeader: e.target.checked })}
                   className="rounded text-[#0E3231]"
                 />
                 <span>Show in Header Nav Dropdown</span>
@@ -219,11 +280,11 @@ export default function BrandsTab({ brands, onBrandsUpdated }: BrandsTabProps) {
               <label className="flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={!!form.showInHero}
-                  onChange={(e) => setForm({ ...form, showInHero: e.target.checked })}
-                  className="rounded text-[#0E3231]"
+                  checked={addForm.active !== false}
+                  onChange={(e) => setAddForm({ ...addForm, active: e.target.checked })}
+                  className="rounded text-emerald-700"
                 />
-                <span>Show in Hero Strip</span>
+                <span>Active on Storefront</span>
               </label>
             </div>
           </div>
@@ -231,8 +292,8 @@ export default function BrandsTab({ brands, onBrandsUpdated }: BrandsTabProps) {
           <ImageDropzoneField
             label="Brand Crest / Logo (Optional)"
             folder="cms"
-            value={form.logoUrl || ''}
-            onChange={(url) => setForm({ ...form, logoUrl: url })}
+            value={addForm.logoUrl || ''}
+            onChange={(url) => setAddForm({ ...addForm, logoUrl: url })}
             placeholder="https://... or upload logo PNG/WebP"
           />
         </div>
@@ -240,16 +301,33 @@ export default function BrandsTab({ brands, onBrandsUpdated }: BrandsTabProps) {
         <div className="flex justify-end pt-1">
           <button
             type="submit"
-            className="px-5 py-2.5 rounded-xl bg-[#0E3231] hover:bg-[#174E4C] text-[#F0E2C8] font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
+            disabled={isSaving}
+            className="px-5 py-2.5 rounded-xl bg-[#0E3231] hover:bg-[#174E4C] text-[#F0E2C8] font-bold flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50"
           >
             <Plus className="w-4 h-4 text-[#C8AD77]" />
-            <span>{editingBrand ? 'Save Brand Changes' : 'Add Brand to Storefront'}</span>
+            <span>{isSaving ? 'Saving...' : 'Add Brand to Storefront'}</span>
           </button>
         </div>
       </form>
 
       {/* Brands Registry Table */}
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+        <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
+          <span className="font-bold text-slate-800 text-xs">
+            Existing Fragrance Houses ({filteredBrands.length})
+          </span>
+          <div className="relative w-full sm:w-64">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Filter brands..."
+              className="w-full bg-white border border-slate-200 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-900 outline-none focus:border-[#0E3231]"
+            />
+          </div>
+        </div>
+
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead className="bg-slate-50 text-[10px] uppercase font-bold text-slate-700 border-b border-slate-200">
@@ -258,21 +336,23 @@ export default function BrandsTab({ brands, onBrandsUpdated }: BrandsTabProps) {
                 <th className="py-3 px-4">Origin / Classification</th>
                 <th className="py-3 px-4">Featured</th>
                 <th className="py-3 px-4">Header Nav</th>
-                <th className="py-3 px-4">Hero Strip</th>
+                <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {brands.map((b) => (
+              {filteredBrands.map((b) => (
                 <tr key={b.id} className="hover:bg-slate-50/70">
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-3">
                       {b.logoUrl ? (
-                        <img
-                          src={b.logoUrl}
-                          alt={b.name}
-                          className="w-9 h-9 rounded-lg object-contain border border-slate-200 bg-slate-50 p-1 shrink-0"
-                        />
+                        <div className="w-14 h-9 rounded-lg border border-slate-200 bg-[#FAF8F4] px-1.5 py-1 flex items-center justify-center shrink-0">
+                          <img
+                            src={b.logoUrl}
+                            alt={b.name}
+                            className="max-h-full max-w-full object-contain mix-blend-multiply"
+                          />
+                        </div>
                       ) : (
                         <div className="w-9 h-9 rounded-lg bg-[#0E3231] text-[#F0E2C8] font-bold flex items-center justify-center shrink-0">
                           {b.name.slice(0, 2).toUpperCase()}
@@ -282,6 +362,9 @@ export default function BrandsTab({ brands, onBrandsUpdated }: BrandsTabProps) {
                         <span className="font-bold text-slate-900 block">{b.name}</span>
                         <span className="text-[10px] text-slate-500 line-clamp-1">
                           {b.specialty}
+                        </span>
+                        <span className="text-[10px] text-slate-400 font-mono block">
+                          {b.link}
                         </span>
                       </div>
                     </div>
@@ -322,29 +405,30 @@ export default function BrandsTab({ brands, onBrandsUpdated }: BrandsTabProps) {
                   <td className="py-3 px-4">
                     <button
                       type="button"
-                      onClick={() => handleToggleFlag(b, 'showInHero')}
+                      onClick={() => handleToggleFlag(b, 'active')}
                       className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase cursor-pointer border ${
-                        b.showInHero
-                          ? 'bg-blue-100 text-blue-800 border-blue-300'
-                          : 'bg-slate-100 text-slate-500 border-slate-200'
+                        b.active !== false
+                          ? 'bg-slate-900 text-[#F0E2C8] border-slate-900'
+                          : 'bg-rose-50 text-rose-700 border-rose-200'
                       }`}
                     >
-                      {b.showInHero ? 'In Hero ✓' : 'Hidden'}
+                      {b.active !== false ? 'Active ✓' : 'Paused'}
                     </button>
                   </td>
                   <td className="py-3 px-4 text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       <button
                         type="button"
-                        onClick={() => handleEditClick(b)}
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+                        onClick={() => handleOpenEdit(b)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer transition-colors"
                         title="Edit Brand"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
+                        <span>Edit</span>
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDelete(b.id)}
+                        onClick={() => handleDelete(b.id, b.name)}
                         className="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
                         title="Delete Brand"
                       >
@@ -358,6 +442,151 @@ export default function BrandsTab({ brands, onBrandsUpdated }: BrandsTabProps) {
           </table>
         </div>
       </div>
+
+      {/* Focused Edit Brand Modal (opens immediately in center viewport) */}
+      {editingBrand && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs animate-in fade-in duration-150"
+          onClick={() => setEditingBrand(null)}
+        >
+          <div
+            className="bg-white rounded-2xl w-full max-w-2xl border border-slate-200 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-amber-700">
+                  Update Existing Brand Partner
+                </span>
+                <h3 className="text-base font-bold text-slate-900">
+                  Edit Brand: {editingBrand.name}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingBrand(null)}
+                className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleEditSubmit} className="p-6 space-y-4 overflow-y-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Brand / House Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editForm.name || ''}
+                    onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 outline-none focus:border-[#0E3231]"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Origin / Country *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editForm.origin || ''}
+                    onChange={(e) => setEditForm({ ...editForm, origin: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 outline-none focus:border-[#0E3231]"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Classification</label>
+                  <select
+                    value={editForm.tier || 'Middle Eastern'}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm, tier: e.target.value as BrandPartner['tier'] })
+                    }
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 outline-none"
+                  >
+                    <option value="Middle Eastern">Middle Eastern</option>
+                    <option value="French">French</option>
+                    <option value="Niche">Niche</option>
+                    <option value="Designer">Designer</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Storefront Route Link</label>
+                  <input
+                    type="text"
+                    value={editForm.link || ''}
+                    onChange={(e) => setEditForm({ ...editForm, link: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Signature Specialty / Blurb</label>
+                <input
+                  type="text"
+                  value={editForm.specialty || ''}
+                  onChange={(e) => setEditForm({ ...editForm, specialty: e.target.value })}
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 outline-none focus:border-[#0E3231]"
+                />
+              </div>
+
+              <ImageDropzoneField
+                label="Brand Crest / Logo (Optional)"
+                folder="cms"
+                value={editForm.logoUrl || ''}
+                onChange={(url) => setEditForm({ ...editForm, logoUrl: url })}
+                placeholder="https://... or upload logo PNG/WebP"
+              />
+
+              <div className="flex flex-wrap items-center gap-5 pt-2 border-t border-slate-100">
+                <label className="flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={!!editForm.featured}
+                    onChange={(e) => setEditForm({ ...editForm, featured: e.target.checked })}
+                    className="rounded text-amber-600"
+                  />
+                  <span>Featured Highlight</span>
+                </label>
+                <label className="flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={editForm.showInHeader !== false}
+                    onChange={(e) => setEditForm({ ...editForm, showInHeader: e.target.checked })}
+                    className="rounded text-[#0E3231]"
+                  />
+                  <span>Show in Header Nav</span>
+                </label>
+                <label className="flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={editForm.active !== false}
+                    onChange={(e) => setEditForm({ ...editForm, active: e.target.checked })}
+                    className="rounded text-emerald-700"
+                  />
+                  <span>Active on Storefront</span>
+                </label>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => setEditingBrand(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-50 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSaving}
+                  className="px-5 py-2.5 rounded-xl bg-[#0E3231] hover:bg-[#174E4C] text-[#F0E2C8] font-bold cursor-pointer shadow-xs disabled:opacity-50"
+                >
+                  {isSaving ? 'Saving Changes...' : 'Save Brand Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

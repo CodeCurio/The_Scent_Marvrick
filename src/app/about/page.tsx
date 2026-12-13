@@ -87,7 +87,7 @@ export default function AboutPage() {
                   className="gold-button inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-xs font-extrabold uppercase tracking-wider shadow-lg shadow-[#C8AD77]/25 hover:scale-105 transition-transform"
                 >
                   <span>Explore The Vault Masterpieces</span>
-                  <ArrowRight className="w-4 h-4 text-[#103D3C]" />
+                  <ArrowRight className="w-4 h-4 text-[#16100C]" />
                 </Link>
               </div>
             </div>
@@ -102,7 +102,7 @@ export default function AboutPage() {
                   className="object-cover group-hover:scale-105 transition-transform duration-700"
                   priority
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#103D3C] via-transparent to-transparent opacity-80" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#140E0A] via-transparent to-transparent opacity-80" />
                 
                 {/* Floating Badge in Photo */}
                 <div className="absolute bottom-6 left-6 right-6 p-4 rounded-2xl bg-background/85 backdrop-blur-md border border-[#C8AD77]/40 flex items-center justify-between">
@@ -165,7 +165,7 @@ export default function AboutPage() {
                   fill
                   className="object-cover group-hover:scale-105 transition-transform duration-700"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#103D3C] via-transparent to-transparent opacity-60" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#140E0A] via-transparent to-transparent opacity-60" />
                 <div className="absolute bottom-4 left-4 text-xs font-bold text-[#F7F2E7] bg-black/70 backdrop-blur-md px-4 py-1.5 rounded-full border border-[#C8AD77]/30">
                   ⚡ Heavy Amber & Resin Formulations
                 </div>
@@ -188,7 +188,7 @@ export default function AboutPage() {
                   fill
                   className="object-cover group-hover:scale-105 transition-transform duration-700"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#103D3C] via-transparent to-transparent opacity-60" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#140E0A] via-transparent to-transparent opacity-60" />
                 <div className="absolute bottom-4 left-4 text-xs font-bold text-[#F7F2E7] bg-black/70 backdrop-blur-md px-4 py-1.5 rounded-full border border-[#C8AD77]/30">
                   🌿 Aged Cambodian Oud & Persian Saffron
                 </div>
@@ -218,7 +218,7 @@ export default function AboutPage() {
                 When fused with the precision and crystalline beauty of French niche houses (Grasse lavender, Bourbon vanilla, and Italian citrus), a whole new genre of beast-mode luxury was born.
               </p>
 
-              <div className="p-4 rounded-2xl bg-gradient-to-r from-[#17161E] to-[#174947] border border-[#C8AD77]/30 text-xs text-[#F7F2E7] font-semibold leading-relaxed">
+              <div className="p-4 rounded-xl bg-gradient-to-r from-[#1D150F] to-[#261C14] border border-[#C8AD77]/30 text-xs text-[#F6F0E6] font-semibold leading-relaxed">
                 👑 <strong className="text-[#C8AD77]">The Result:</strong> Scents that don&apos;t just linger on your collar, but fill entire rooms and leave unforgettable impressions long after you leave.
               </div>
             </div>
@@ -288,7 +288,7 @@ export default function AboutPage() {
                   fill
                   className="object-cover group-hover:scale-105 transition-transform duration-700"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#103D3C] via-transparent to-transparent opacity-60" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#140E0A] via-transparent to-transparent opacity-60" />
                 <div className="absolute bottom-4 left-4 text-xs font-bold text-[#F7F2E7] bg-black/70 backdrop-blur-md px-4 py-1.5 rounded-full border border-[#C8AD77]/30">
                   💎 100% Sealed Factory Bottles Only
                 </div>
@@ -370,15 +370,15 @@ export default function AboutPage() {
 
         {/* ── 6. CONCIERGE & FINAL ACTION CTA ── */}
         <section className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
-          <div className="rounded-3xl p-8 sm:p-14 bg-gradient-to-r from-[#181822] via-[#174947] to-[#181822] border border-[#C8AD77]/40 shadow-2xl flex flex-col lg:flex-row items-center justify-between gap-8 text-left">
+          <div className="rounded-xl p-8 sm:p-14 bg-gradient-to-r from-[#1D150F] via-[#261C14] to-[#1D150F] border border-[#C8AD77]/40 shadow-2xl flex flex-col lg:flex-row items-center justify-between gap-8 text-left">
             <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#103D3C]/90 text-[#F0E2C8] border border-[#C8AD77]/50 text-[10px] uppercase font-bold tracking-widest">
+              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-sm bg-[#140E0A]/90 text-[#F0E2C8] border border-[#C8AD77]/50 text-[10px] uppercase font-bold tracking-widest">
                 <Sparkles className="w-3 h-3 text-[#C8AD77]" /> VIP Concierge
               </div>
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#F7F2E7]">
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#F6F0E6]">
                 Ready to Claim Your Signature Weapon?
               </h2>
-              <p className="text-xs sm:text-sm text-[#CAD8D5] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#B9AB99] leading-relaxed">
                 Explore our curated inventory of sealed Extrait masterpieces or speak directly with our private fragrance concierge for custom layering advice.
               </p>
             </div>

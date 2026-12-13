@@ -14,13 +14,17 @@ import {
   PieChart,
   Database,
   CheckCircle2,
+  ShoppingBag,
+  Calculator,
 } from 'lucide-react'
 import {
   Order,
   TableSyncStatus,
+  WholesaleExpense,
   isOrderExcludedFromRevenue,
   getOrderGrossEligibleAmount,
   getOrderNetRealizedRevenue,
+  computeOrdersCogsAndProfit,
 } from '@/lib/services/storeService'
 import { Product, formatINR } from '@/data/fragrances'
 import {
@@ -33,6 +37,7 @@ import {
 interface ReportsTabProps {
   orders: Order[]
   products: Product[]
+  expenses?: WholesaleExpense[]
   dbStatus?: TableSyncStatus[]
   onRefreshData?: () => Promise<void>
   isRefreshing?: boolean
@@ -125,6 +130,7 @@ function isPrepaidOrder(order: Order): boolean {
 export default function ReportsTab({
   orders,
   products,
+  expenses = [],
   dbStatus = [],
   onRefreshData,
   isRefreshing = false,
@@ -265,6 +271,92 @@ export default function ReportsTab({
       aov,
     }
   }, [filteredOrders])
+
+  // Auto-Calculated COGS & Gross Profit for Active Window
+  const cogsMetrics = useMemo(
+    () => computeOrdersCogsAndProfit(filteredOrders, products),
+    [filteredOrders, products]
+  )
+
+  const totalWholesaleSpend = useMemo(
+    () => expenses.reduce((acc, e) => acc + Number(e.amountPaid || 0), 0),
+    [expenses]
+  )
+
+  // Total Orders Snapshot (This Week · This Month · Overall All-Time)
+  const periodOrderSummaries = useMemo(() => {
+    const thisWeekStart = getMondayKey(todayIst)
+    const thisMonthKey = todayIst.slice(0, 7)
+
+    const summarize = (list: Order[]) => {
+      const totalOrders = list.length
+      const validOrders = list.filter((o) => !isOrderExcludedFromRevenue(o))
+      const excludedCount = totalOrders - validOrders.length
+      const netSales = validOrders.reduce((acc, o) => acc + getOrderNetRealizedRevenue(o), 0)
+      return { totalOrders, validCount: validOrders.length, excludedCount, netSales }
+    }
+
+    const weekOrders = indexedOrders
+      .filter(({ istKey }) => istKey >= thisWeekStart && istKey <= todayIst)
+      .map((x) => x.order)
+    const monthOrders = indexedOrders
+      .filter(({ istKey }) => istKey.slice(0, 7) === thisMonthKey)
+      .map((x) => x.order)
+
+    return {
+      week: summarize(weekOrders),
+      month: summarize(monthOrders),
+      overall: summarize(orders),
+      thisWeekStart,
+      thisMonthLabel: new Date(
+        Date.UTC(Number(thisMonthKey.slice(0, 4)), Number(thisMonthKey.slice(5, 7)) - 1, 1)
+      ).toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' }),
+    }
+  }, [indexedOrders, orders, todayIst])
+
+  // Individual Monthly Sales & COGS Track (All Individual Months from DB Orders)
+  const monthlyTrackRows = useMemo(() => {
+    const monthBuckets = new Map<string, Order[]>()
+    const currentMonthKey = todayIst.slice(0, 7)
+    monthBuckets.set(currentMonthKey, [])
+
+    indexedOrders.forEach(({ order, istKey }) => {
+      const mKey = istKey.slice(0, 7)
+      const list = monthBuckets.get(mKey) || []
+      list.push(order)
+      monthBuckets.set(mKey, list)
+    })
+
+    return Array.from(monthBuckets.entries())
+      .sort(([a], [b]) => b.localeCompare(a))
+      .map(([monthKey, monthOrders]) => {
+        const [y, m] = monthKey.split('-').map(Number)
+        const monthLabel = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('en-IN', {
+          month: 'long',
+          year: 'numeric',
+          timeZone: 'UTC',
+        })
+        const cogs = computeOrdersCogsAndProfit(monthOrders, products)
+        const grossRevenue = monthOrders.reduce(
+          (acc, o) => acc + getOrderGrossEligibleAmount(o),
+          0
+        )
+        const excludedOrders = monthOrders.length - cogs.validOrdersCount
+        return {
+          monthKey,
+          monthLabel,
+          totalOrders: monthOrders.length,
+          validOrders: cogs.validOrdersCount,
+          excludedOrders,
+          unitsSold: cogs.unitsSold,
+          grossRevenue,
+          totalCogs: cogs.totalCogs,
+          grossProfit: cogs.grossProfit,
+          marginPct: cogs.grossMarginPct,
+          netSales: cogs.netRevenue,
+        }
+      })
+  }, [indexedOrders, products, todayIst])
 
   // Real Chart Series strictly aggregated from filteredEntries in IST
   const chartSeries = useMemo<TrendPoint[]>(() => {
@@ -572,11 +664,19 @@ export default function ReportsTab({
     const rows: (string | number)[][] = [
       ['Summary', `Range (${rangeStartKey} to ${rangeEndKey} IST)`, filteredOrders.length, 'Orders in active filter'],
       ['Summary', 'Gross Sales (excl Cancelled)', metrics.grossSales, `AOV ${metrics.aov}`],
+      ['Summary', 'Auto-Calculated COGS', cogsMetrics.totalCogs, `Gross Profit ${cogsMetrics.grossProfit} (${cogsMetrics.grossMarginPct}% margin)`],
       ['Summary', 'Total Refunded', metrics.totalRefunded, 'Customer refunds & RTO credits'],
       ['Summary', 'Net Sales', metrics.netSales, 'Gross minus Refunds'],
+      ['Summary', 'Total Orders (Week / Month / Overall)', periodOrderSummaries.overall.totalOrders, `This Week: ${periodOrderSummaries.week.totalOrders} | This Month: ${periodOrderSummaries.month.totalOrders} | Overall: ${periodOrderSummaries.overall.totalOrders}`],
       ['Summary', 'Prepaid Revenue', metrics.prepaidVolume, `${metrics.prepaidCount} Prepaid orders`],
       ['Summary', 'COD Revenue', metrics.codVolume, `${metrics.codCount} COD orders`],
       ['Summary', 'RTO Logistics Burn', metrics.rtoShippingLoss, `${metrics.rtoRate}% RTO rate (${metrics.rtoOrders.length} orders)`],
+      ...monthlyTrackRows.map((mr) => [
+        'Monthly Track',
+        `"${mr.monthLabel}"`,
+        mr.netSales,
+        `Orders ${mr.totalOrders} (${mr.validOrders} valid) | Units ${mr.unitsSold} | COGS ${mr.totalCogs} | GP ${mr.grossProfit} (${mr.marginPct}%)`,
+      ]),
       ...chartSeries.map((pt) => [
         `Series (${granularity})`,
         `"${pt.fullLabel}"`,
@@ -780,6 +880,75 @@ export default function ReportsTab({
         </div>
       </div>
 
+      {/* Total Orders Tracker (This Week / This Month / Overall) + Gross Profit & Margin % */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+              Total Orders · This Week
+            </span>
+            <ShoppingBag className="w-3.5 h-3.5 text-[#0E3231]" />
+          </div>
+          <span className="text-2xl font-black text-slate-900 block">
+            {periodOrderSummaries.week.totalOrders}
+          </span>
+          <p className="text-[11px] text-slate-500">
+            {periodOrderSummaries.week.validCount} valid · {formatINR(periodOrderSummaries.week.netSales)}
+          </p>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+              Total Orders · This Month
+            </span>
+            <Calendar className="w-3.5 h-3.5 text-blue-600" />
+          </div>
+          <span className="text-2xl font-black text-slate-900 block">
+            {periodOrderSummaries.month.totalOrders}
+          </span>
+          <p className="text-[11px] text-slate-500">
+            {periodOrderSummaries.thisMonthLabel} · {formatINR(periodOrderSummaries.month.netSales)}
+          </p>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+              Total Orders · Overall (All-Time)
+            </span>
+            <ShoppingBag className="w-3.5 h-3.5 text-amber-600" />
+          </div>
+          <span className="text-2xl font-black text-slate-900 block">
+            {periodOrderSummaries.overall.totalOrders}
+          </span>
+          <p className="text-[11px] text-slate-500">
+            {periodOrderSummaries.overall.validCount} active · {formatINR(periodOrderSummaries.overall.netSales)}
+          </p>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 shadow-xs space-y-1">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800">
+              Gross Profit &amp; Margin %
+            </span>
+            <Calculator className="w-3.5 h-3.5 text-emerald-700" />
+          </div>
+          <div className="flex items-baseline gap-2">
+            <span className="text-2xl font-black text-emerald-900">
+              {formatINR(cogsMetrics.grossProfit)}
+            </span>
+            <span className="text-xs font-black px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900">
+              {cogsMetrics.grossMarginPct}%
+            </span>
+          </div>
+          <p className="text-[11px] text-emerald-800/80">
+            Auto COGS: {formatINR(cogsMetrics.totalCogs)}
+            {totalWholesaleSpend > 0 ? ` · Stock Spend ${formatINR(totalWholesaleSpend)}` : ''}
+          </p>
+        </div>
+      </div>
+
       {/* Interactive Main Sales & Revenue SVG Graph */}
       <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -873,6 +1042,75 @@ export default function ReportsTab({
           chartType={chartType}
           metricMode={metricMode}
         />
+      </div>
+
+      {/* Individual Monthly Sales & Gross Profit Track */}
+      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+        <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-[#0E3231]" />
+              <span>Individual Monthly Sales, Orders &amp; Profit Track (IST)</span>
+            </h3>
+            <p className="text-[11px] text-slate-500">
+              Month-by-month tracking of Total Orders, Bottles Sold, Auto-COGS, Gross Profit, Margin %, and Net Sales.
+            </p>
+          </div>
+          <span className="text-[10px] font-black uppercase px-2.5 py-1 rounded-lg bg-slate-900 text-white self-start sm:self-auto">
+            {monthlyTrackRows.length} Months Tracked
+          </span>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50/70 text-slate-700 uppercase font-semibold text-[10px]">
+                <th className="py-3 px-4">Month</th>
+                <th className="py-3 px-4">Total Orders</th>
+                <th className="py-3 px-4">Bottles Sold</th>
+                <th className="py-3 px-4">Gross Sales</th>
+                <th className="py-3 px-4">Auto COGS</th>
+                <th className="py-3 px-4">Gross Profit &amp; Margin</th>
+                <th className="py-3 px-4 text-right">Net Realized Sales</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {monthlyTrackRows.map((row) => (
+                <tr key={row.monthKey} className="hover:bg-slate-50/80">
+                  <td className="py-3 px-4">
+                    <span className="font-bold text-slate-900 block">{row.monthLabel}</span>
+                    <span className="text-[10px] font-mono text-slate-400">{row.monthKey}</span>
+                  </td>
+                  <td className="py-3 px-4">
+                    <span className="font-black text-slate-900">{row.totalOrders} Orders</span>
+                    <span className="text-[10px] text-slate-500 block">
+                      {row.validOrders} valid
+                      {row.excludedOrders > 0 ? ` · ${row.excludedOrders} cancelled/RTO` : ''}
+                    </span>
+                  </td>
+                  <td className="py-3 px-4 font-bold text-slate-700">{row.unitsSold}</td>
+                  <td className="py-3 px-4 font-semibold text-slate-800">
+                    {formatINR(row.grossRevenue)}
+                  </td>
+                  <td className="py-3 px-4 font-semibold text-amber-800">
+                    {formatINR(row.totalCogs)}
+                  </td>
+                  <td className="py-3 px-4">
+                    <span className="font-black text-emerald-700 mr-1.5">
+                      {formatINR(row.grossProfit)}
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">
+                      {row.marginPct}%
+                    </span>
+                  </td>
+                  <td className="py-3 px-4 text-right font-black text-[#0E3231]">
+                    {formatINR(row.netSales)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Interactive Payment Split & Fulfillment Health Donuts */}

@@ -161,7 +161,7 @@ CREATE TABLE IF NOT EXISTS public.store_settings (
   registered_address TEXT DEFAULT 'Unit 402, Trade Square, Senapati Bapat Marg, Lower Parel, Mumbai, Maharashtra 400013',
   porter_auto_dispatch BOOLEAN DEFAULT TRUE,
   logo_light_url TEXT DEFAULT '/images/logo.png',
-  logo_dark_url TEXT DEFAULT '/images/logo.png',
+  logo_dark_url TEXT DEFAULT '/images/logo-dark.png',
   admin_session_timeout_minutes NUMERIC DEFAULT 30,
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -173,8 +173,13 @@ ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS hsn_code TEXT DEFAULT
 ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS registered_address TEXT DEFAULT 'Unit 402, Trade Square, Senapati Bapat Marg, Lower Parel, Mumbai, Maharashtra 400013';
 ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS porter_auto_dispatch BOOLEAN DEFAULT TRUE;
 ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS logo_light_url TEXT DEFAULT '/images/logo.png';
-ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS logo_dark_url TEXT DEFAULT '/images/logo.png';
+ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS logo_dark_url TEXT DEFAULT '/images/logo-dark.png';
 ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS admin_session_timeout_minutes NUMERIC DEFAULT 30;
+ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS social_instagram TEXT DEFAULT 'https://instagram.com/thescentmaverick';
+ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS social_facebook TEXT DEFAULT '';
+ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS social_youtube TEXT DEFAULT '';
+ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS social_whatsapp TEXT DEFAULT 'https://wa.me/918858984994';
+ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS social_twitter TEXT DEFAULT '';
 
 -- 8. COUPONS TABLE
 CREATE TABLE IF NOT EXISTS public.coupons (
@@ -308,6 +313,45 @@ CREATE TABLE IF NOT EXISTS public.homepage_sections (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- 16. STOREFRONT REELS & VIDEO MANAGER TABLE
+CREATE TABLE IF NOT EXISTS public.storefront_reels (
+  id TEXT PRIMARY KEY,
+  caption TEXT NOT NULL,
+  handle TEXT DEFAULT '@thescentmaverick',
+  views TEXT DEFAULT '10k',
+  video_url TEXT,
+  embed_url TEXT,
+  thumbnail_url TEXT,
+  linked_product_id TEXT,
+  linked_sku TEXT,
+  display_order INT DEFAULT 1,
+  active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 17. BLOCKED IDENTIFIERS TABLE (User Account, Phone Number & Email Blocklist)
+CREATE TABLE IF NOT EXISTS public.blocked_identifiers (
+  id TEXT PRIMARY KEY,
+  identifier TEXT UNIQUE NOT NULL,
+  identifier_type TEXT NOT NULL CHECK (identifier_type IN ('phone', 'email', 'account')),
+  customer_name TEXT,
+  reason TEXT NOT NULL,
+  blocked_date TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 18. WHOLESALE EXPENSES & P&L LEDGER TABLE
+CREATE TABLE IF NOT EXISTS public.wholesale_expenses (
+  id TEXT PRIMARY KEY,
+  supplier_name TEXT NOT NULL,
+  invoice_batch TEXT NOT NULL,
+  amount_paid NUMERIC NOT NULL,
+  purchase_date TEXT NOT NULL,
+  payment_mode TEXT DEFAULT 'Bank Transfer',
+  notes TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- Atomic Postgres row-level stock reservation & decrement (prevents overselling last unit)
 CREATE OR REPLACE FUNCTION public.reserve_and_decrement_stock(
   p_product_id TEXT,
@@ -316,6 +360,8 @@ CREATE OR REPLACE FUNCTION public.reserve_and_decrement_stock(
   p_order_id TEXT
 ) RETURNS JSONB
 LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
 AS $$
 DECLARE
   v_prod RECORD;
@@ -346,22 +392,31 @@ BEGIN
   END IF;
 
   v_variants := v_prod.variants;
+  -- First pass: exact SKU match
   FOR v_idx IN 0 .. jsonb_array_length(v_variants) - 1 LOOP
     v_item := v_variants -> v_idx;
-    IF upper(v_item->>'sku') = upper(p_variant_sku) OR v_idx = 0 THEN
+    IF upper(v_item->>'sku') = upper(p_variant_sku) THEN
       v_found := TRUE;
-      v_on_hand := COALESCE((v_item->>'stock_on_hand')::numeric, 0);
-      v_avail := COALESCE((v_item->>'stock_available')::numeric, v_on_hand);
-      IF v_avail < p_qty THEN
-        RETURN jsonb_build_object('ok', false, 'error', format('Only %s bottle(s) remaining for %s.', v_avail, v_item->>'sku'));
-      END IF;
-      v_new_balance := GREATEST(0, v_on_hand - p_qty);
-      v_item := jsonb_set(v_item, '{stock_on_hand}', to_jsonb(v_new_balance));
-      v_item := jsonb_set(v_item, '{stock_available}', to_jsonb(GREATEST(0, v_avail - p_qty)));
-      v_variants := jsonb_set(v_variants, ARRAY[v_idx::text], v_item);
       EXIT;
     END IF;
   END LOOP;
+
+  -- Fallback to first variant only when exact SKU was not found
+  IF NOT v_found THEN
+    v_idx := 0;
+    v_item := v_variants -> 0;
+    v_found := TRUE;
+  END IF;
+
+  v_on_hand := COALESCE((v_item->>'stock_on_hand')::numeric, 0);
+  v_avail := COALESCE((v_item->>'stock_available')::numeric, v_on_hand);
+  IF v_avail < p_qty THEN
+    RETURN jsonb_build_object('ok', false, 'error', format('Only %s bottle(s) remaining for %s.', v_avail, v_item->>'sku'));
+  END IF;
+  v_new_balance := GREATEST(0, v_on_hand - p_qty);
+  v_item := jsonb_set(v_item, '{stock_on_hand}', to_jsonb(v_new_balance));
+  v_item := jsonb_set(v_item, '{stock_available}', to_jsonb(GREATEST(0, v_avail - p_qty)));
+  v_variants := jsonb_set(v_variants, ARRAY[v_idx::text], v_item);
 
   UPDATE public.products
   SET variants = v_variants,
@@ -406,8 +461,171 @@ CREATE TABLE IF NOT EXISTS public.blog_articles (
 );
 
 -- ==============================================================================
--- ROW LEVEL SECURITY (RLS) POLICIES
+-- PRODUCTION ROW LEVEL SECURITY (RLS) HELPERS, RPCS & STRICT POLICIES
 -- ==============================================================================
+
+-- Admin role checker (checks Supabase Auth metadata OR public.profiles.role)
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+STABLE
+SET search_path = public
+AS $$
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RETURN FALSE;
+  END IF;
+  IF lower(COALESCE(auth.jwt()->'app_metadata'->>'role', '')) = 'admin'
+     OR lower(COALESCE(auth.jwt()->'user_metadata'->>'role', '')) = 'admin' THEN
+    RETURN TRUE;
+  END IF;
+  RETURN EXISTS (
+    SELECT 1 FROM public.profiles
+    WHERE id = auth.uid() AND lower(role) = 'admin'
+  );
+END;
+$$;
+
+-- Safe checkout blocklist check without exposing blocked_identifiers/customers tables publicly
+CREATE OR REPLACE FUNCTION public.check_checkout_blocked(
+  p_phone TEXT,
+  p_email TEXT DEFAULT ''
+) RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_phone TEXT;
+  v_email TEXT;
+  v_blk RECORD;
+  v_cust RECORD;
+BEGIN
+  v_phone := regexp_replace(COALESCE(p_phone, ''), '\D', '', 'g');
+  IF length(v_phone) >= 10 THEN
+    v_phone := right(v_phone, 10);
+  END IF;
+  v_email := lower(trim(COALESCE(p_email, '')));
+
+  SELECT reason INTO v_blk
+  FROM public.blocked_identifiers
+  WHERE (v_phone <> '' AND right(regexp_replace(identifier, '\D', '', 'g'), 10) = v_phone AND identifier_type = 'phone')
+     OR (v_email <> '' AND lower(trim(identifier)) = v_email AND identifier_type IN ('email', 'account'))
+  LIMIT 1;
+
+  IF FOUND THEN
+    RETURN jsonb_build_object('blocked', true, 'reason', COALESCE(v_blk.reason, 'This phone/email has been restricted from ordering.'));
+  END IF;
+
+  SELECT status INTO v_cust
+  FROM public.customers
+  WHERE status = 'Suspended'
+    AND (
+      (v_email <> '' AND lower(trim(email)) = v_email)
+      OR (v_phone <> '' AND right(regexp_replace(phone, '\D', '', 'g'), 10) = v_phone)
+    )
+  LIMIT 1;
+
+  IF FOUND THEN
+    RETURN jsonb_build_object('blocked', true, 'reason', 'Customer account suspended due to order policy violation.');
+  END IF;
+
+  RETURN jsonb_build_object('blocked', false);
+END;
+$$;
+
+-- Safe coupon usage increment from storefront checkout
+CREATE OR REPLACE FUNCTION public.increment_coupon_usage(p_coupon_id TEXT)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  UPDATE public.coupons
+  SET used_count = COALESCE(used_count, 0) + 1
+  WHERE id = p_coupon_id;
+END;
+$$;
+
+-- Safe storefront customer review submission (appends to products.reviews & recalculates average rating)
+CREATE OR REPLACE FUNCTION public.submit_product_review(
+  p_product_id TEXT,
+  p_author TEXT,
+  p_location TEXT,
+  p_rating NUMERIC,
+  p_comment TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_existing JSONB;
+  v_new_review JSONB;
+  v_merged JSONB;
+  v_count INTEGER;
+  v_avg NUMERIC;
+  v_clean_rating NUMERIC;
+BEGIN
+  IF p_product_id IS NULL OR trim(p_product_id) = '' THEN
+    RAISE EXCEPTION 'Product ID is required';
+  END IF;
+  IF p_author IS NULL OR trim(p_author) = '' THEN
+    RAISE EXCEPTION 'Reviewer name is required';
+  END IF;
+  IF p_comment IS NULL OR trim(p_comment) = '' THEN
+    RAISE EXCEPTION 'Review comment is required';
+  END IF;
+
+  v_clean_rating := LEAST(5, GREATEST(1, ROUND(COALESCE(p_rating, 5))));
+
+  SELECT COALESCE(reviews, '[]'::jsonb)
+  INTO v_existing
+  FROM public.products
+  WHERE id = p_product_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Product not found in catalog';
+  END IF;
+
+  v_new_review := jsonb_build_object(
+    'id', 'rev-' || extract(epoch from now())::bigint::text,
+    'author', trim(p_author),
+    'location', COALESCE(NULLIF(trim(p_location), ''), 'India'),
+    'rating', v_clean_rating,
+    'date', to_char(now() AT TIME ZONE 'Asia/Kolkata', 'DD Mon YYYY'),
+    'comment', trim(p_comment),
+    'verified', true
+  );
+
+  v_merged := jsonb_build_array(v_new_review) || v_existing;
+  v_count := jsonb_array_length(v_merged);
+
+  SELECT COALESCE(ROUND(AVG((elem->>'rating')::numeric), 1), v_clean_rating)
+  INTO v_avg
+  FROM jsonb_array_elements(v_merged) AS elem;
+
+  UPDATE public.products
+  SET
+    reviews = v_merged,
+    reviews_count = v_count,
+    rating = v_avg
+  WHERE id = p_product_id;
+
+  RETURN jsonb_build_object(
+    'ok', true,
+    'reviews', v_merged,
+    'reviews_count', v_count,
+    'rating', v_avg
+  );
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.submit_product_review(TEXT, TEXT, TEXT, NUMERIC, TEXT) TO anon, authenticated;
 
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
@@ -424,28 +642,126 @@ ALTER TABLE public.hero_banners ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.brand_partners ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.stock_reservations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.homepage_sections ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.storefront_reels ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.blocked_identifiers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.wholesale_expenses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.policy_pages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.blog_articles ENABLE ROW LEVEL SECURITY;
 
+-- Drop legacy wide-open policies if upgrading from evaluation schema
 DO $$
 DECLARE
   tbl TEXT;
-  pol TEXT;
 BEGIN
   FOR tbl IN
     SELECT unnest(ARRAY[
       'profiles', 'products', 'orders', 'inquiries', 'categories', 'notes',
       'store_settings', 'coupons', 'customers', 'returns', 'inventory_ledger',
       'hero_banners', 'brand_partners', 'stock_reservations', 'homepage_sections',
-      'policy_pages', 'blog_articles'
+      'storefront_reels', 'blocked_identifiers', 'wholesale_expenses', 'policy_pages', 'blog_articles'
     ])
   LOOP
-    pol := 'Allow full access on ' || tbl;
-    IF NOT EXISTS (
-      SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = tbl AND policyname = pol
-    ) THEN
-      EXECUTE format('CREATE POLICY %I ON public.%I FOR ALL USING (true) WITH CHECK (true)', pol, tbl);
-    END IF;
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', 'Allow full access on ' || tbl, tbl);
+  END LOOP;
+END $$;
+
+-- 1) Public-read / Admin-write Catalog & CMS tables
+DO $$
+DECLARE
+  tbl TEXT;
+BEGIN
+  FOR tbl IN
+    SELECT unnest(ARRAY[
+      'products', 'categories', 'notes', 'store_settings', 'coupons',
+      'hero_banners', 'brand_partners', 'homepage_sections',
+      'storefront_reels', 'policy_pages', 'blog_articles'
+    ])
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', 'Public read ' || tbl, tbl);
+    EXECUTE format('CREATE POLICY %I ON public.%I FOR SELECT USING (true)', 'Public read ' || tbl, tbl);
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', 'Admin write ' || tbl, tbl);
+    EXECUTE format('CREATE POLICY %I ON public.%I FOR ALL TO authenticated USING (public.is_admin()) WITH CHECK (public.is_admin())', 'Admin write ' || tbl, tbl);
+  END LOOP;
+END $$;
+
+-- 2) Profiles (own read/insert, admins full access)
+DROP POLICY IF EXISTS "Profiles own or admin" ON public.profiles;
+CREATE POLICY "Profiles own or admin" ON public.profiles
+  FOR SELECT TO authenticated
+  USING (auth.uid() = id OR public.is_admin());
+
+DROP POLICY IF EXISTS "Profiles self insert customer" ON public.profiles;
+CREATE POLICY "Profiles self insert customer" ON public.profiles
+  FOR INSERT TO authenticated
+  WITH CHECK (auth.uid() = id AND (role = 'customer' OR public.is_admin()));
+
+DROP POLICY IF EXISTS "Profiles admin manage" ON public.profiles;
+CREATE POLICY "Profiles admin manage" ON public.profiles
+  FOR ALL TO authenticated
+  USING (public.is_admin()) WITH CHECK (public.is_admin());
+
+-- 3) Orders (Checkout insert allowed; only Admins or order owner read; only Admins mutate/delete)
+DROP POLICY IF EXISTS "Orders checkout insert" ON public.orders;
+CREATE POLICY "Orders checkout insert" ON public.orders
+  FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Orders admin or owner read" ON public.orders;
+CREATE POLICY "Orders admin or owner read" ON public.orders
+  FOR SELECT USING (
+    public.is_admin()
+    OR (auth.uid() IS NOT NULL AND lower(email) = lower(COALESCE(auth.jwt()->>'email', '')))
+  );
+
+DROP POLICY IF EXISTS "Orders admin update delete" ON public.orders;
+CREATE POLICY "Orders admin update delete" ON public.orders
+  FOR UPDATE TO authenticated USING (public.is_admin()) WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS "Orders admin delete" ON public.orders;
+CREATE POLICY "Orders admin delete" ON public.orders
+  FOR DELETE TO authenticated USING (public.is_admin());
+
+-- 4) Customers (Checkout upsert / owner read / Admin full control)
+DROP POLICY IF EXISTS "Customers checkout insert" ON public.customers;
+CREATE POLICY "Customers checkout insert" ON public.customers
+  FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Customers owner or admin select" ON public.customers;
+CREATE POLICY "Customers owner or admin select" ON public.customers
+  FOR SELECT USING (
+    public.is_admin()
+    OR (auth.uid() IS NOT NULL AND lower(email) = lower(COALESCE(auth.jwt()->>'email', '')))
+  );
+
+DROP POLICY IF EXISTS "Customers admin manage" ON public.customers;
+CREATE POLICY "Customers admin manage" ON public.customers
+  FOR UPDATE TO authenticated USING (public.is_admin()) WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS "Customers admin delete" ON public.customers;
+CREATE POLICY "Customers admin delete" ON public.customers
+  FOR DELETE TO authenticated USING (public.is_admin());
+
+-- 5) Inquiries (Contact/Newsletter public submit; Admin-only read/update/delete)
+DROP POLICY IF EXISTS "Inquiries public insert" ON public.inquiries;
+CREATE POLICY "Inquiries public insert" ON public.inquiries
+  FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Inquiries admin manage" ON public.inquiries;
+CREATE POLICY "Inquiries admin manage" ON public.inquiries
+  FOR ALL TO authenticated USING (public.is_admin()) WITH CHECK (public.is_admin());
+
+-- 6) Strictly Admin-Only Operations & Financial Tables
+DO $$
+DECLARE
+  tbl TEXT;
+BEGIN
+  FOR tbl IN
+    SELECT unnest(ARRAY[
+      'returns', 'inventory_ledger', 'stock_reservations',
+      'blocked_identifiers', 'wholesale_expenses'
+    ])
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', 'Admin only ' || tbl, tbl);
+    EXECUTE format('CREATE POLICY %I ON public.%I FOR ALL TO authenticated USING (public.is_admin()) WITH CHECK (public.is_admin())', 'Admin only ' || tbl, tbl);
   END LOOP;
 END $$;
 
@@ -465,19 +781,12 @@ ON CONFLICT (id) DO NOTHING;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'Public read store-media'
-  ) THEN
-    CREATE POLICY "Public read store-media" ON storage.objects FOR SELECT USING (bucket_id = 'store-media');
-  END IF;
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'Allow upload store-media'
-  ) THEN
-    CREATE POLICY "Allow upload store-media" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'store-media');
-  END IF;
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'Allow update store-media'
-  ) THEN
-    CREATE POLICY "Allow update store-media" ON storage.objects FOR UPDATE USING (bucket_id = 'store-media');
-  END IF;
+  DROP POLICY IF EXISTS "Public read store-media" ON storage.objects;
+  CREATE POLICY "Public read store-media" ON storage.objects FOR SELECT USING (bucket_id = 'store-media');
+
+  DROP POLICY IF EXISTS "Allow upload store-media" ON storage.objects;
+  CREATE POLICY "Allow upload store-media" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'store-media' AND public.is_admin());
+
+  DROP POLICY IF EXISTS "Allow update store-media" ON storage.objects;
+  CREATE POLICY "Allow update store-media" ON storage.objects FOR UPDATE TO authenticated USING (bucket_id = 'store-media' AND public.is_admin());
 END $$;

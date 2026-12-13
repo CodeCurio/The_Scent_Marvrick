@@ -3,14 +3,12 @@ import HomeAuthWrapper from '@/components/HomeAuthWrapper'
 import HeroSection from '@/components/HeroSection'
 import TrustPillars from '@/components/TrustPillars'
 import ShopByAvatarCategory from '@/components/ShopByAvatarCategory'
-import FragranceForYourDay from '@/components/FragranceForYourDay'
+import CustomerTrustSection from '@/components/CustomerTrustSection'
 import ShopByLifeStage from '@/components/ShopByLifeStage'
 import BrandSpotlight from '@/components/BrandSpotlight'
 import ShopByOccasion from '@/components/ShopByOccasion'
 import ShopByCategory from '@/components/ShopByCategory'
-import ShopByNotes from '@/components/ShopByNotes'
 import ProductCatalog from '@/components/ProductCatalog'
-import SeasonPicker from '@/components/SeasonPicker'
 import ScentReels from '@/components/ScentReels'
 import EditorialJournal from '@/components/EditorialJournal'
 import CartDrawer from '@/components/CartDrawer'
@@ -33,8 +31,11 @@ export default function HomePage() {
         {/* Shop by Category Circular Avatars - No Attar, No Gifts (Client PDF Screenshot 1) */}
         <ShopByAvatarCategory />
 
-        {/* A Fragrance for Your Kind of Day (Client PDF Screenshot 1) */}
-        <FragranceForYourDay />
+        {/* Discover Scents: Clean Filterable Product Grid (Right below Shop by Collection) */}
+        <ProductCatalog />
+
+        {/* Our Promises & Verified Customer Reviews */}
+        <CustomerTrustSection />
 
         {/* Shop by Life Stage: Teens, Young Professionals, Gen-Z, Newlyweds (Client PDF Screenshot 1) */}
         <ShopByLifeStage />
@@ -48,19 +49,10 @@ export default function HomePage() {
         {/* 4 Classification Collections: Middle Eastern, French Niche, Designer, Beast Extraits */}
         <ShopByCategory />
 
-        {/* Shop By Olfactory Notes Scrolling Showcase */}
-        <ShopByNotes />
-
-        {/* Find Your Signature Scent (Client PDF Screenshot 2) */}
-        <SeasonPicker />
-
-        {/* Featured Full-Size Catalog with Filters */}
-        <ProductCatalog />
-
-        {/* Community Video Reels */}
+        {/* Community Video Reviews */}
         <ScentReels />
 
-        {/* Editorial Journal & Scent Guides */}
+        {/* Fragrance Guides */}
         <EditorialJournal />
       </main>
 

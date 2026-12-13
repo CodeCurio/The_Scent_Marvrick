@@ -58,15 +58,15 @@ export default function ShopByNotes() {
   }
 
   return (
-    <section id="notes" className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 scroll-mt-20 select-none">
+    <section id="notes" className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-12 lg:py-18 scroll-mt-20 select-none">
       {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#C8AD77]/15">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full gold-badge text-[9px] sm:text-[10px] uppercase font-bold tracking-[0.25em]">
-            <Droplets className="w-3 h-3 text-[#C8AD77]" />
-            <span>Raw Alchemy</span>
-          </div>
-          <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E5DDD0] dark:border-[#36291E]">
+        <div className="space-y-1.5">
+          <p className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] uppercase font-semibold tracking-[0.26em] text-[#8C6D3F] dark:text-[#C8AD77]">
+            <Droplets className="w-3.5 h-3.5" />
+            <span>RAW ALCHEMY</span>
+          </p>
+          <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-semibold text-foreground tracking-tight">
             Shop by Olfactory Notes
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground max-w-xl font-normal leading-relaxed">
@@ -75,25 +75,25 @@ export default function ShopByNotes() {
         </div>
 
         {/* Carousel Arrow Controls */}
-        <div className="flex items-center gap-1.5 self-start sm:self-auto shrink-0">
+        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
           <button
             onClick={() => handleScroll('left')}
             aria-label="Scroll Notes Left"
-            className="p-2 sm:p-2.5 rounded-xl bg-secondary text-foreground hover:text-[#C8AD77] border border-[#C8AD77]/30 hover:border-[#C8AD77] transition-all cursor-pointer shadow-md hover:scale-105 active:scale-95"
+            className="w-10 h-10 bg-card text-foreground hover:text-[#8C6D3F] dark:hover:text-[#DFCDA4] border border-[#E5DDD0] dark:border-[#36291E] hover:border-[#C8AD77] transition-colors cursor-pointer flex items-center justify-center"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <button
             onClick={() => handleScroll('right')}
             aria-label="Scroll Notes Right"
-            className="p-2 sm:p-2.5 rounded-xl bg-secondary text-foreground hover:text-[#C8AD77] border border-[#C8AD77]/30 hover:border-[#C8AD77] transition-all cursor-pointer shadow-md hover:scale-105 active:scale-95"
+            className="w-10 h-10 bg-card text-foreground hover:text-[#8C6D3F] dark:hover:text-[#DFCDA4] border border-[#E5DDD0] dark:border-[#36291E] hover:border-[#C8AD77] transition-colors cursor-pointer flex items-center justify-center"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* ── Compact Multi-Card Mobile & Desktop Carousel (Shows 2-3 Cards in Frame on Mobile) ── */}
+      {/* ── Compact Multi-Card Mobile & Desktop Carousel ── */}
       <div
         ref={scrollRef}
         onMouseEnter={() => setIsPaused(true)}
@@ -106,7 +106,7 @@ export default function ShopByNotes() {
           <Link
             key={note.id}
             href="/#catalog"
-            className="group relative w-[140px] xs:w-[155px] sm:w-[210px] md:w-[250px] h-[210px] xs:h-[230px] sm:h-[300px] md:h-[340px] shrink-0 snap-start rounded-2xl sm:rounded-3xl overflow-hidden border border-[#C8AD77]/25 hover:border-[#C8AD77] shadow-lg hover:shadow-[0_15px_40px_rgba(0,0,0,0.85),0_0_25px_rgba(200, 173, 119,0.2)] transition-all duration-300 flex flex-col justify-between p-3 sm:p-5 cursor-pointer"
+            className="group relative w-[140px] xs:w-[155px] sm:w-[210px] md:w-[250px] h-[210px] xs:h-[230px] sm:h-[300px] md:h-[340px] shrink-0 snap-start rounded-xl overflow-hidden border border-[#C8AD77]/25 hover:border-[#C8AD77] shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between p-3 sm:p-5 cursor-pointer"
           >
             {/* Background Photography */}
             <Image
@@ -118,16 +118,16 @@ export default function ShopByNotes() {
               sizes="(max-width: 640px) 160px, 250px"
             />
 
-            {/* Dark Vignette Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#103D3C] via-[#103D3C]/65 to-[#0E3231]/30 group-hover:via-[#103D3C]/50 transition-colors duration-300" />
+            {/* Warm Espresso Vignette Overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#16100C] via-[#16100C]/65 to-[#16100C]/25 group-hover:via-[#16100C]/50 transition-colors duration-300" />
 
             {/* Top Family Pill & Arrow */}
             <div className="relative z-10 flex items-center justify-between gap-1">
-              <span className="text-[8px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-[#103D3C]/85 border border-[#C8AD77]/50 text-[#F0E2C8] px-2 sm:px-2.5 py-0.5 rounded-full backdrop-blur-md truncate">
+              <span className="text-[8px] sm:text-[10px] font-semibold uppercase tracking-[0.16em] bg-[#1E150E]/90 border border-[#C8AD77]/45 text-[#F0E2C8] px-2 sm:px-2.5 py-0.5 rounded-sm backdrop-blur-md truncate">
                 {note.family}
               </span>
 
-              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#185553]/65 backdrop-blur-md border border-white/20 text-white group-hover:bg-[#C8AD77] group-hover:text-[#103D3C] flex items-center justify-center transition-all shrink-0">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#1E150E]/75 backdrop-blur-md border border-white/20 text-white group-hover:bg-[#C8AD77] group-hover:text-[#16100C] flex items-center justify-center transition-all shrink-0">
                 <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
               </div>
             </div>

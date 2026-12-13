@@ -16,19 +16,30 @@ import {
   Tag,
   ClipboardList,
 } from 'lucide-react'
-import { Order, PaymentDetails, RefundRecord, isPorterEligible, updateStoredOrder } from '@/lib/services/storeService'
-import { formatINR } from '@/data/fragrances'
+import {
+  Order,
+  InventoryLedgerEntry,
+  PaymentDetails,
+  RefundRecord,
+  isPorterEligible,
+  getStoredSettings,
+  updateStoredOrder,
+  updateOrderStatusWithStockSync,
+} from '@/lib/services/storeService'
+import { Product, formatINR } from '@/data/fragrances'
 
 interface OrderWorkspaceModalProps {
   order: Order
   onClose: () => void
   onOrderUpdated: (updated: Order) => void
+  onInventoryUpdated?: (products: Product[], ledger: InventoryLedgerEntry[]) => void
 }
 
 export default function OrderWorkspaceModal({
   order,
   onClose,
   onOrderUpdated,
+  onInventoryUpdated,
 }: OrderWorkspaceModalProps) {
   const [activeTab, setActiveTab] = useState<'details' | 'label' | 'packingslip' | 'invoice' | 'giftslip' | 'refund'>('details')
   const [copied, setCopied] = useState(false)
@@ -135,28 +146,23 @@ export default function OrderWorkspaceModal({
   const handleStatusChange = async (newStatus: Order['status']) => {
     setIsUpdating(true)
     setStatus(newStatus)
-    const newTimeline = [
-      ...(order.timeline || []),
-      {
-        timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
-        actor: 'Admin Staff',
-        event: `Fulfillment status updated to ${newStatus}`,
-      },
-    ]
-    const updatedOrder: Order = {
-      ...order,
-      status: newStatus,
-      fulfillment: order.fulfillment
-        ? {
-            ...order.fulfillment,
-            status: newStatus as any,
-          }
-        : undefined,
-      timeline: newTimeline,
+    try {
+      const res = await updateOrderStatusWithStockSync({
+        order,
+        newStatus,
+        actor: 'Admin Workspace',
+      })
+      const synced = res.orders.find((o) => o.id === order.id) || {
+        ...order,
+        status: newStatus,
+      }
+      onOrderUpdated(synced)
+      if (res.restockedUnits > 0) {
+        onInventoryUpdated?.(res.products, res.ledger)
+      }
+    } finally {
+      setIsUpdating(false)
     }
-    await updateStoredOrder(updatedOrder)
-    onOrderUpdated(updatedOrder)
-    setIsUpdating(false)
   }
 
   const handlePaymentStatusChange = async (newPayStatus: PaymentDetails['status']) => {
@@ -200,15 +206,17 @@ export default function OrderWorkspaceModal({
   const handleToggleGiftSlip = async (nextGift: boolean, nextRecipient?: string, nextMessage?: string) => {
     setIsUpdating(true)
     setIsGift(nextGift)
+    const settings = await getStoredSettings()
     const updatedOrder: Order = {
       ...order,
       invoice: {
         invoiceNumber: order.invoice?.invoiceNumber || `TSM/2026-27/${order.id.replace('TSM-', '')}`,
         invoiceDate: order.invoice?.invoiceDate || order.date,
-        sellerName: order.invoice?.sellerName || 'Luxsiva Scentura LLP',
-        sellerGSTIN: order.invoice?.sellerGSTIN || '27AAHCL8829M1Z8',
+        sellerName: order.invoice?.sellerName || settings.legalEntityName || 'Luxsiva Scentura LLP',
+        sellerGSTIN: order.invoice?.sellerGSTIN || settings.gstin || '27AAHCL8829M1Z8',
         sellerAddress:
           order.invoice?.sellerAddress ||
+          settings.registeredAddress ||
           'Unit 402, Trade Square, Senapati Bapat Marg, Lower Parel, Mumbai, Maharashtra 400013',
         isGift: nextGift,
         giftRecipient: nextRecipient ?? giftRecipient,

@@ -1,8 +1,9 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import dynamic from 'next/dynamic'
 import {
   Package,
   ShoppingBag,
@@ -47,6 +48,11 @@ import {
   ShieldAlert,
   Database,
   LayoutTemplate,
+  Video,
+  ShieldBan,
+  PackageCheck,
+  Receipt,
+  Calculator,
 } from 'lucide-react'
 import { PRODUCTS, Product, formatINR } from '@/data/fragrances'
 import { useAuth } from '@/context/AuthContext'
@@ -89,37 +95,58 @@ import {
   PolicyPageConfig,
   BlogArticle,
   HomepageSectionsConfig,
+  StorefrontReel,
+  BlockedIdentifier,
+  WholesaleExpense,
   INITIAL_HERO_CONFIG,
   INITIAL_BRAND_PARTNERS,
   INITIAL_POLICY_PAGES,
   INITIAL_ARTICLES,
   INITIAL_HOMEPAGE_SECTIONS,
+  INITIAL_REELS,
   getStoredHeroConfig,
   getStoredBrands,
   getStoredPolicies,
   getStoredArticles,
   getStoredHomepageSections,
+  getStoredReels,
+  getStoredBlockedList,
+  getStoredExpenses,
   getDatabaseSyncReport,
   syncCatalogAndCmsToSupabase,
   isOrderExcludedFromRevenue,
   getOrderNetRealizedRevenue,
+  updateOrderStatusWithStockSync,
+  formatWhatsAppNumber,
 } from '@/lib/services/storeService'
-import OrderWorkspaceModal from '@/components/admin/OrderWorkspaceModal'
-import ProductVariantModal from '@/components/admin/ProductVariantModal'
-import CouponsTab from '@/components/admin/CouponsTab'
-import CustomersTab from '@/components/admin/CustomersTab'
-import ReturnsTab from '@/components/admin/ReturnsTab'
-import ReportsTab from '@/components/admin/ReportsTab'
-import CmsStorefrontTab from '@/components/admin/CmsStorefrontTab'
-import SecurityAuthTab from '@/components/admin/SecurityAuthTab'
+import { createClient } from '@/lib/supabase/client'
 import ImageDropzoneField from '@/components/admin/ImageDropzoneField'
-import BrandsTab from '@/components/admin/BrandsTab'
-import StockLedgerTab from '@/components/admin/StockLedgerTab'
+
+const TabLoadingFallback = () => (
+  <div className="p-10 rounded-2xl bg-white border border-slate-200 text-center text-xs text-slate-500 animate-pulse">
+    Loading workspace module...
+  </div>
+)
+
+const OrderWorkspaceModal = dynamic(() => import('@/components/admin/OrderWorkspaceModal'), { loading: TabLoadingFallback })
+const ProductVariantModal = dynamic(() => import('@/components/admin/ProductVariantModal'), { loading: TabLoadingFallback })
+const CouponsTab = dynamic(() => import('@/components/admin/CouponsTab'), { loading: TabLoadingFallback })
+const CustomersTab = dynamic(() => import('@/components/admin/CustomersTab'), { loading: TabLoadingFallback })
+const ReturnsTab = dynamic(() => import('@/components/admin/ReturnsTab'), { loading: TabLoadingFallback })
+const ReportsTab = dynamic(() => import('@/components/admin/ReportsTab'), { loading: TabLoadingFallback })
+const CmsStorefrontTab = dynamic(() => import('@/components/admin/CmsStorefrontTab'), { loading: TabLoadingFallback })
+const SecurityAuthTab = dynamic(() => import('@/components/admin/SecurityAuthTab'), { loading: TabLoadingFallback })
+const BrandsTab = dynamic(() => import('@/components/admin/BrandsTab'), { loading: TabLoadingFallback })
+const StockLedgerTab = dynamic(() => import('@/components/admin/StockLedgerTab'), { loading: TabLoadingFallback })
+const ReelsManagerTab = dynamic(() => import('@/components/admin/ReelsManagerTab'), { loading: TabLoadingFallback })
+const BlockedListTab = dynamic(() => import('@/components/admin/BlockedListTab'), { loading: TabLoadingFallback })
+const QuickStockTab = dynamic(() => import('@/components/admin/QuickStockTab'), { loading: TabLoadingFallback })
+const ManualSaleTab = dynamic(() => import('@/components/admin/ManualSaleTab'), { loading: TabLoadingFallback })
+const ExpensesProfitTab = dynamic(() => import('@/components/admin/ExpensesProfitTab'), { loading: TabLoadingFallback })
 
 export default function AdminDashboard() {
-  const { user, loading: authLoading, signInWithPassword, signInWithGoogle, signOut, isConfigured } = useAuth()
+  const { user, loading: authLoading, signInWithPassword, signOut, isConfigured } = useAuth()
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null)
-  const [isDemoAdmin, setIsDemoAdmin] = useState(false)
   const [roleChecking, setRoleChecking] = useState(true)
   const [adminEmail, setAdminEmail] = useState('')
   const [adminPassword, setAdminPassword] = useState('')
@@ -128,7 +155,7 @@ export default function AdminDashboard() {
   const [authError, setAuthError] = useState<string | null>(null)
 
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'products' | 'ledger' | 'brands' | 'orders' | 'returns' | 'coupons' | 'customers' | 'categories' | 'notes' | 'inquiries' | 'reports' | 'cms' | 'security' | 'settings'
+    'overview' | 'products' | 'inventory' | 'pos' | 'ledger' | 'expenses' | 'brands' | 'reels' | 'blocked' | 'orders' | 'returns' | 'coupons' | 'customers' | 'categories' | 'notes' | 'inquiries' | 'reports' | 'cms' | 'security' | 'settings'
   >('overview')
 
   // Persistent Products state
@@ -160,7 +187,10 @@ export default function AdminDashboard() {
   const [policiesList, setPoliciesList] = useState<PolicyPageConfig[]>(INITIAL_POLICY_PAGES)
   const [articlesList, setArticlesList] = useState<BlogArticle[]>(INITIAL_ARTICLES)
   const [homepageSections, setHomepageSections] = useState<HomepageSectionsConfig>(INITIAL_HOMEPAGE_SECTIONS)
-  const [sessionSecondsRemaining, setSessionSecondsRemaining] = useState<number | null>(1800)
+  const [reelsList, setReelsList] = useState<StorefrontReel[]>(INITIAL_REELS)
+  const [blockedList, setBlockedList] = useState<BlockedIdentifier[]>([])
+  const [expensesList, setExpensesList] = useState<WholesaleExpense[]>([])
+  const [sessionDeadlineMs, setSessionDeadlineMs] = useState<number | null>(null)
 
   // Persistent Inquiries State
   const [inquiriesList, setInquiriesList] = useState<CustomerInquiry[]>([])
@@ -217,7 +247,7 @@ export default function AdminDashboard() {
   const reloadAllFromDatabase = async () => {
     setIsSyncingDb(true)
     try {
-      const [prods, ords, inqs, cats, nts, sttgs, cpns, custs, rets, ledg, hCfg, brnds, pols, arts, hpSec] = await Promise.all([
+      const [prods, ords, inqs, cats, nts, sttgs, cpns, custs, rets, ledg, hCfg, brnds, pols, arts, hpSec, rls, blk, exps] = await Promise.all([
         getStoredProducts(),
         getStoredOrders(),
         getStoredInquiries(),
@@ -233,6 +263,9 @@ export default function AdminDashboard() {
         getStoredPolicies(),
         getStoredArticles(),
         getStoredHomepageSections(),
+        getStoredReels(),
+        getStoredBlockedList(),
+        getStoredExpenses(),
       ])
       setProductsList(prods)
       setOrdersList(ords)
@@ -249,6 +282,9 @@ export default function AdminDashboard() {
       setPoliciesList(pols)
       setArticlesList(arts)
       setHomepageSections(hpSec)
+      setReelsList(rls)
+      setBlockedList(blk)
+      setExpensesList(exps)
       setDbSyncStatus(getDatabaseSyncReport())
       setLastSyncTime(
         new Date().toLocaleTimeString('en-IN', {
@@ -273,16 +309,7 @@ export default function AdminDashboard() {
     setTimeout(() => setDbActionMsg(null), 5000)
   }
 
-  useEffect(() => {
-    reloadAllFromDatabase()
-    const handleSync = () => {
-      reloadAllFromDatabase()
-    }
-    window.addEventListener('tsm-orders-updated', handleSync)
-    return () => window.removeEventListener('tsm-orders-updated', handleSync)
-  }, [])
-
-  // Verify Admin Role
+  // Verify Admin Role strictly from authenticated Supabase user metadata or public.profiles table
   useEffect(() => {
     async function verifyAdminStatus() {
       if (!user) {
@@ -293,14 +320,26 @@ export default function AdminDashboard() {
 
       setRoleChecking(true)
       try {
-        if (
-          user.user_metadata?.role === 'admin' ||
-          user.app_metadata?.role === 'admin'
-        ) {
+        const metaRole = String(
+          user.app_metadata?.role || user.user_metadata?.role || ''
+        ).toLowerCase()
+
+        if (metaRole === 'admin') {
           setIsAdmin(true)
-        } else {
-          setIsAdmin(false)
+          return
         }
+
+        const supabase = createClient()
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', user.id)
+          .maybeSingle()
+
+        const profileRole = String(profile?.role || '').toLowerCase()
+        setIsAdmin(profileRole === 'admin')
+      } catch {
+        setIsAdmin(false)
       } finally {
         setRoleChecking(false)
         setAdminAuthLoading(false)
@@ -311,6 +350,18 @@ export default function AdminDashboard() {
       verifyAdminStatus()
     }
   }, [user, authLoading])
+
+  const hasAccess = Boolean(user && isAdmin === true)
+
+  useEffect(() => {
+    if (!hasAccess) return
+    reloadAllFromDatabase()
+    const handleSync = () => {
+      reloadAllFromDatabase()
+    }
+    window.addEventListener('tsm-orders-updated', handleSync)
+    return () => window.removeEventListener('tsm-orders-updated', handleSync)
+  }, [hasAccess])
 
   const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -337,74 +388,81 @@ export default function AdminDashboard() {
     }
   }
 
-  const handleGoogleAdminLogin = async () => {
-    try {
-      setAdminAuthLoading(true)
-      setAuthError(null)
-      const origin = typeof window !== 'undefined' ? window.location.origin : ''
-      const { error } = await signInWithGoogle(`${origin}/auth/callback?next=/admin`)
-      if (error) {
-        setAuthError(error.message || 'Google authentication failed.')
-        setAdminAuthLoading(false)
-      }
-    } catch (err: any) {
-      setAuthError(err.message || 'Google authentication failed.')
-      setAdminAuthLoading(false)
-    }
-  }
+  // Memoized Filtered Products
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.toLowerCase()
+    return productsList.filter((p) => {
+      const matchesSearch = p.name.toLowerCase().includes(q) || p.house.toLowerCase().includes(q)
+      const matchesCategory =
+        categoryFilter === 'all' ||
+        p.category === categoryFilter ||
+        (categoryFilter === 'designer' && (p.house === 'Dior' || p.house === 'Creed' || p.category === 'all')) ||
+        (categoryFilter === 'beast-mode' && (p.longevity?.includes('Beast') || p.badge?.includes('Bestseller') || p.subtitle?.includes('Elixir')))
+      return matchesSearch && matchesCategory
+    })
+  }, [productsList, searchQuery, categoryFilter])
 
-  // Filtered Products
-  const filteredProducts = productsList.filter((p) => {
-    const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.house.toLowerCase().includes(searchQuery.toLowerCase())
-    const matchesCategory =
-      categoryFilter === 'all' ||
-      p.category === categoryFilter ||
-      (categoryFilter === 'designer' && (p.house === 'Dior' || p.house === 'Creed' || p.category === 'all')) ||
-      (categoryFilter === 'beast-mode' && (p.longevity?.includes('Beast') || p.badge?.includes('Bestseller') || p.subtitle?.includes('Elixir')))
-    return matchesSearch && matchesCategory
-  })
-
-  // Filtered Orders (Supports Payment Pending, Paid Prepaid, COD Verified, Returned/Refunded & Fulfillment States)
-  const filteredOrders = ordersList.filter((order) => {
+  // Memoized Filtered Orders (Supports Manual POS, Payment Pending, Prepaid, COD Verified, Returned/Refunded & Fulfillment States)
+  const filteredOrders = useMemo(() => {
     const query = orderSearch.toLowerCase().trim()
-    const matchesSearch =
-      !query ||
-      order.id.toLowerCase().includes(query) ||
-      order.customerName.toLowerCase().includes(query) ||
-      order.email.toLowerCase().includes(query) ||
-      order.phone.toLowerCase().includes(query) ||
-      order.city.toLowerCase().includes(query) ||
-      order.paymentMethod.toLowerCase().includes(query) ||
-      order.items.some((it) => it.productName.toLowerCase().includes(query))
+    return ordersList.filter((order) => {
+      const matchesSearch =
+        !query ||
+        order.id.toLowerCase().includes(query) ||
+        order.customerName.toLowerCase().includes(query) ||
+        order.email.toLowerCase().includes(query) ||
+        order.phone.toLowerCase().includes(query) ||
+        order.city.toLowerCase().includes(query) ||
+        order.paymentMethod.toLowerCase().includes(query) ||
+        order.items.some((it) => it.productName.toLowerCase().includes(query))
 
-    const payStatus = order.payment?.status || 'paid'
-    let matchesStatus = true
-    if (orderStatusFilter === 'Payment Pending') {
-      matchesStatus = payStatus === 'pending' || payStatus === 'cod_unconfirmed'
-    } else if (orderStatusFilter === 'Paid (Prepaid)') {
-      matchesStatus = payStatus === 'paid'
-    } else if (orderStatusFilter === 'COD Verified') {
-      matchesStatus = payStatus === 'cod_confirmed'
-    } else if (orderStatusFilter === 'Returned/Refunded') {
-      matchesStatus =
-        order.status === 'Returned' ||
-        order.status === 'RTO' ||
-        payStatus === 'refunded' ||
-        payStatus === 'partially_refunded'
-    } else if (orderStatusFilter !== 'all') {
-      matchesStatus = order.status === orderStatusFilter
+      const payStatus = order.payment?.status || 'paid'
+      let matchesStatus = true
+      if (orderStatusFilter === 'Manual / Offline') {
+        matchesStatus =
+          order.fulfillment?.courier === 'Manual / Offline' ||
+          order.paymentMethod?.toLowerCase().includes('manual / offline') ||
+          order.id.startsWith('POS-')
+      } else if (orderStatusFilter === 'Payment Pending') {
+        matchesStatus = payStatus === 'pending' || payStatus === 'cod_unconfirmed'
+      } else if (orderStatusFilter === 'Paid (Prepaid)') {
+        matchesStatus = payStatus === 'paid'
+      } else if (orderStatusFilter === 'COD Verified') {
+        matchesStatus = payStatus === 'cod_confirmed'
+      } else if (orderStatusFilter === 'Returned/Refunded') {
+        matchesStatus =
+          order.status === 'Returned' ||
+          order.status === 'RTO' ||
+          payStatus === 'refunded' ||
+          payStatus === 'partially_refunded'
+      } else if (orderStatusFilter !== 'all') {
+        matchesStatus = order.status === orderStatusFilter
+      }
+      return matchesSearch && matchesStatus
+    })
+  }, [ordersList, orderSearch, orderStatusFilter])
+
+  // Memoized Total Metrics (Strictly Excludes Cancelled, Returned, RTO & Fully Refunded Orders)
+  const {
+    excludedOrdersCount,
+    totalRevenue,
+    totalOrders,
+    avgOrderValue,
+    totalInStock,
+    pendingInquiries,
+  } = useMemo(() => {
+    const activeRevenueOrders = ordersList.filter((o) => !isOrderExcludedFromRevenue(o))
+    const rev = activeRevenueOrders.reduce((acc, o) => acc + getOrderNetRealizedRevenue(o), 0)
+    const count = activeRevenueOrders.length
+    return {
+      excludedOrdersCount: ordersList.length - count,
+      totalRevenue: rev,
+      totalOrders: count,
+      avgOrderValue: count > 0 ? Math.round(rev / count) : 0,
+      totalInStock: productsList.filter((p) => p.inStock).length,
+      pendingInquiries: inquiriesList.filter((i) => i.status === 'New').length,
     }
-    return matchesSearch && matchesStatus
-  })
-
-  // Total Metrics (Strictly Excludes Cancelled, Returned, RTO & Fully Refunded Orders)
-  const activeRevenueOrders = ordersList.filter((o) => !isOrderExcludedFromRevenue(o))
-  const excludedOrdersCount = ordersList.length - activeRevenueOrders.length
-  const totalRevenue = activeRevenueOrders.reduce((acc, o) => acc + getOrderNetRealizedRevenue(o), 0)
-  const totalOrders = activeRevenueOrders.length
-  const avgOrderValue = totalOrders > 0 ? Math.round(totalRevenue / totalOrders) : 0
-  const totalInStock = productsList.filter(p => p.inStock).length
-  const pendingInquiries = inquiriesList.filter(i => i.status === 'New').length
+  }, [ordersList, productsList, inquiriesList])
 
   // Handlers
   const handleToggleStock = async (id: string) => {
@@ -608,12 +666,23 @@ export default function AdminDashboard() {
     }
   }
 
-  // Order & Inquiry Handlers
+  // Order & Inquiry Handlers (auto-restocks cancelled/RTO/returned items & logs ledger)
   const handleUpdateOrderStatus = async (orderId: string, newStatus: Order['status']) => {
-    const updated = await updateStoredOrderStatus(orderId, newStatus)
-    setOrdersList(updated)
+    const existing = ordersList.find((o) => o.id === orderId)
+    if (!existing) return
+    const res = await updateOrderStatusWithStockSync({
+      order: existing,
+      newStatus,
+      actor: user?.email || 'Admin Orders Table',
+    })
+    setOrdersList(res.orders)
+    if (res.restockedUnits > 0) {
+      setProductsList(res.products)
+      setLedgerList(res.ledger)
+    }
     if (selectedOrder && selectedOrder.id === orderId) {
-      setSelectedOrder(prev => prev ? { ...prev, status: newStatus } : null)
+      const updated = res.orders.find((o) => o.id === orderId)
+      if (updated) setSelectedOrder(updated)
     }
   }
 
@@ -631,49 +700,48 @@ export default function AdminDashboard() {
     setTimeout(() => setSettingsSaved(false), 3000)
   }
 
-  const hasAccess = isDemoAdmin || (user && isAdmin === true)
-
-  // Idle Session Timeout Tracker
+  // Idle Session Timeout Tracker (Debounced timer — zero 1-second full-dashboard re-renders)
   useEffect(() => {
     const timeoutMins = storeSettings.adminSessionTimeoutMinutes ?? 30
     if (!hasAccess || timeoutMins <= 0) {
-      setSessionSecondsRemaining(null)
+      setSessionDeadlineMs(null)
       return
     }
 
-    let remaining = timeoutMins * 60
-    setSessionSecondsRemaining(remaining)
+    const timeoutMs = timeoutMins * 60 * 1000
+    let lockTimer: ReturnType<typeof setTimeout> | null = null
+    let lastActivityAt = Date.now()
 
-    const resetTimer = () => {
-      remaining = timeoutMins * 60
-      setSessionSecondsRemaining(remaining)
+    const scheduleLock = () => {
+      if (lockTimer) clearTimeout(lockTimer)
+      const deadline = Date.now() + timeoutMs
+      setSessionDeadlineMs(deadline)
+      lockTimer = setTimeout(() => {
+        signOut()
+        setAuthError(`Admin session locked automatically after ${timeoutMins} minutes of inactivity.`)
+      }, timeoutMs)
     }
 
-    const events = ['mousemove', 'keydown', 'click', 'scroll']
-    events.forEach((ev) => window.addEventListener(ev, resetTimer, { passive: true }))
+    const handleActivity = () => {
+      const now = Date.now()
+      // Throttle timer resets to at most once every 5s so mousemove never triggers churn
+      if (now - lastActivityAt < 5000) return
+      lastActivityAt = now
+      scheduleLock()
+    }
 
-    const interval = setInterval(() => {
-      remaining -= 1
-      setSessionSecondsRemaining(remaining)
-      if (remaining <= 0) {
-        clearInterval(interval)
-        if (isDemoAdmin) {
-          setIsDemoAdmin(false)
-        } else {
-          signOut()
-        }
-        setAuthError(`Admin session locked automatically after ${timeoutMins} minutes of inactivity.`)
-      }
-    }, 1000)
+    scheduleLock()
+    const events = ['mousemove', 'keydown', 'click', 'scroll']
+    events.forEach((ev) => window.addEventListener(ev, handleActivity, { passive: true }))
 
     return () => {
-      clearInterval(interval)
-      events.forEach((ev) => window.removeEventListener(ev, resetTimer))
+      if (lockTimer) clearTimeout(lockTimer)
+      events.forEach((ev) => window.removeEventListener(ev, handleActivity))
     }
-  }, [hasAccess, storeSettings.adminSessionTimeoutMinutes, isDemoAdmin, signOut])
+  }, [hasAccess, storeSettings.adminSessionTimeoutMinutes, signOut])
 
   // 1. Loading Splash
-  if (!isDemoAdmin && (authLoading || (user && roleChecking))) {
+  if (authLoading || (user && roleChecking)) {
     return (
       <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col items-center justify-center p-4">
         <div className="text-center space-y-4 max-w-sm bg-white p-8 rounded-2xl border border-slate-200 shadow-sm">
@@ -693,14 +761,14 @@ export default function AdminDashboard() {
     )
   }
 
-  // 2. Unauthenticated: Clean Admin Login Gate
-  if (!hasAccess && !user) {
+  // 2. Unauthenticated: Clean Supabase ID & Password Admin Login Gate
+  if (!user) {
     return (
       <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between p-4 sm:p-8">
         <header className="max-w-md w-full mx-auto flex items-center justify-between pb-6">
           <Link href="/" className="flex items-center gap-2">
             <img
-              src="/images/logo.png"
+              src={storeSettings.logoLightUrl || '/images/logo.png'}
               alt="The Scent Maverick"
               className="h-8 w-auto object-contain"
             />
@@ -792,46 +860,50 @@ export default function AdminDashboard() {
             </button>
           </form>
 
-          <div className="relative my-4">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200" />
-            </div>
-            <div className="relative flex justify-center text-xs">
-              <span className="bg-white px-2 text-slate-400 text-[11px] font-medium">Or</span>
-            </div>
-          </div>
-
-          <div className="space-y-2.5">
-            <button
-              type="button"
-              onClick={handleGoogleAdminLogin}
-              disabled={adminAuthLoading}
-              className="w-full py-2.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors cursor-pointer shadow-xs flex items-center justify-center gap-2"
-            >
-              <svg className="w-4 h-4" viewBox="0 0 24 24">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-              </svg>
-              <span>Continue with Google</span>
-            </button>
-
-            {/* Instant Demo Access Button */}
-            <button
-              type="button"
-              onClick={() => setIsDemoAdmin(true)}
-              className="w-full py-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold text-xs transition-colors cursor-pointer flex items-center justify-center gap-2"
-            >
-              <KeyRound className="w-4 h-4 text-amber-700" />
-              <span>Launch Demo / Evaluation Admin</span>
-            </button>
-          </div>
+          <p className="text-[11px] text-center text-slate-400 leading-relaxed pt-1">
+            Secured by Supabase Email &amp; Password Authentication. Only administrator accounts with assigned admin privileges can enter.
+          </p>
         </main>
 
         <footer className="text-center text-xs text-slate-400 py-4">
           The Scent Maverick · Executive Backoffice
         </footer>
+      </div>
+    )
+  }
+
+  // 2b. Authenticated User WITHOUT Admin Role: Strict Block
+  if (!hasAccess) {
+    return (
+      <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white p-8 rounded-2xl border border-rose-200 shadow-sm text-center space-y-5">
+          <div className="w-12 h-12 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto">
+            <ShieldAlert className="w-6 h-6" />
+          </div>
+          <div className="space-y-1.5">
+            <h1 className="text-lg font-bold text-slate-900">
+              Administrator Access Denied
+            </h1>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Signed in as <strong className="text-slate-900">{user.email}</strong>, which does not have administrator privileges. Sign in with an authorized Supabase admin ID &amp; password.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => signOut()}
+              className="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs cursor-pointer transition-colors"
+            >
+              Sign Out &amp; Switch Account
+            </button>
+            <Link
+              href="/"
+              className="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition-colors"
+            >
+              Back to Storefront
+            </Link>
+          </div>
+        </div>
       </div>
     )
   }
@@ -845,7 +917,7 @@ export default function AdminDashboard() {
         <div className="flex items-center gap-4">
           <Link href="/" className="flex items-center gap-2">
             <img
-              src="/images/logo.png"
+              src={storeSettings.logoLightUrl || '/images/logo.png'}
               alt="The Scent Maverick"
               className="h-8 w-auto object-contain"
             />
@@ -853,22 +925,17 @@ export default function AdminDashboard() {
           <span className="hidden sm:inline-block text-[11px] font-bold uppercase tracking-wider text-[#0E3231] bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-md">
             Luxsiva Scentura Admin
           </span>
-          {isDemoAdmin ? (
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-amber-900 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-md flex items-center gap-1.5 shadow-2xs">
-                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                Evaluation Mode
-              </span>
-              <span className="text-[11px] text-slate-500 hidden xl:inline">
-                Actual DB: <strong className="text-emerald-700">Ready (Supabase)</strong> · Refreshed: <strong className="text-slate-700">{lastSyncTime || 'Just Now'}</strong>
-              </span>
-            </div>
-          ) : (
+          <div className="flex items-center gap-2">
             <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-md flex items-center gap-1.5 shadow-2xs">
               <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
               Live Production DB
             </span>
-          )}
+            {lastSyncTime && (
+              <span className="text-[11px] text-slate-500 hidden xl:inline">
+                Refreshed: <strong className="text-slate-700">{lastSyncTime}</strong>
+              </span>
+            )}
+          </div>
           {storeSettings.maintenanceMode && (
             <span className="text-[10px] font-bold uppercase tracking-wider text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-md flex items-center gap-1">
               <Power className="w-3 h-3" /> Maintenance Active
@@ -891,13 +958,7 @@ export default function AdminDashboard() {
           </Link>
 
           <button
-            onClick={() => {
-              if (isDemoAdmin) {
-                setIsDemoAdmin(false)
-              } else {
-                signOut()
-              }
-            }}
+            onClick={() => signOut()}
             className="flex items-center gap-1.5 text-xs font-semibold text-red-700 hover:text-red-800 bg-red-50 hover:bg-red-100 border border-red-200 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
             title="Sign Out"
           >
@@ -915,8 +976,8 @@ export default function AdminDashboard() {
           <button
             onClick={() => setActiveTab('overview')}
             className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'overview'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
           >
             <TrendingUp className="w-4 h-4" />
@@ -926,8 +987,8 @@ export default function AdminDashboard() {
           <button
             onClick={() => setActiveTab('products')}
             className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'products'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
           >
             <div className="flex items-center gap-2.5">
@@ -941,10 +1002,44 @@ export default function AdminDashboard() {
           </button>
 
           <button
+            onClick={() => setActiveTab('inventory')}
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'inventory'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <PackageCheck className="w-4 h-4" />
+              <span>Inventory / Stock</span>
+            </div>
+            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${activeTab === 'inventory' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
+              }`}>
+              {productsList.reduce((acc, p) => acc + Math.max(1, p.variants?.length || 0), 0)}
+            </span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('pos')}
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'pos'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <Receipt className="w-4 h-4" />
+              <span>Manual Sale / POS</span>
+            </div>
+            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${activeTab === 'pos' ? 'bg-slate-800 text-slate-200' : 'bg-purple-50 text-purple-700'
+              }`}>
+              POS
+            </span>
+          </button>
+
+          <button
             onClick={() => setActiveTab('orders')}
             className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'orders'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
           >
             <div className="flex items-center gap-2.5">
@@ -960,8 +1055,8 @@ export default function AdminDashboard() {
           <button
             onClick={() => setActiveTab('returns')}
             className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'returns'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
           >
             <div className="flex items-center gap-2.5">
@@ -978,8 +1073,8 @@ export default function AdminDashboard() {
           <button
             onClick={() => setActiveTab('coupons')}
             className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'coupons'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
           >
             <div className="flex items-center gap-2.5">
@@ -995,8 +1090,8 @@ export default function AdminDashboard() {
           <button
             onClick={() => setActiveTab('customers')}
             className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'customers'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
           >
             <div className="flex items-center gap-2.5">
@@ -1012,8 +1107,8 @@ export default function AdminDashboard() {
           <button
             onClick={() => setActiveTab('reports')}
             className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'reports'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
           >
             <FileSpreadsheet className="w-4 h-4" />
@@ -1021,10 +1116,27 @@ export default function AdminDashboard() {
           </button>
 
           <button
+            onClick={() => setActiveTab('expenses')}
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'expenses'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <Calculator className="w-4 h-4" />
+              <span>Expenses &amp; P&amp;L</span>
+            </div>
+            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${activeTab === 'expenses' ? 'bg-slate-800 text-slate-200' : 'bg-emerald-50 text-emerald-700'
+              }`}>
+              {expensesList.length}
+            </span>
+          </button>
+
+          <button
             onClick={() => setActiveTab('inquiries')}
             className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'inquiries'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
           >
             <div className="flex items-center gap-2.5">
@@ -1041,8 +1153,8 @@ export default function AdminDashboard() {
           <button
             onClick={() => setActiveTab('categories')}
             className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'categories'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
           >
             <div className="flex items-center gap-2.5">
@@ -1058,8 +1170,8 @@ export default function AdminDashboard() {
           <button
             onClick={() => setActiveTab('notes')}
             className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'notes'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
           >
             <div className="flex items-center gap-2.5">
@@ -1075,8 +1187,8 @@ export default function AdminDashboard() {
           <button
             onClick={() => setActiveTab('brands')}
             className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'brands'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
           >
             <div className="flex items-center gap-2.5">
@@ -1092,8 +1204,8 @@ export default function AdminDashboard() {
           <button
             onClick={() => setActiveTab('ledger')}
             className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'ledger'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
           >
             <div className="flex items-center gap-2.5">
@@ -1107,10 +1219,45 @@ export default function AdminDashboard() {
           </button>
 
           <button
+            onClick={() => setActiveTab('reels')}
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'reels'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <Video className="w-4 h-4" />
+              <span>Reels &amp; Videos</span>
+            </div>
+            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${activeTab === 'reels' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
+              }`}>
+              {reelsList.length}
+            </span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('blocked')}
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'blocked'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <ShieldBan className="w-4 h-4 text-rose-500" />
+              <span>Blocked List</span>
+            </div>
+            {blockedList.length > 0 && (
+              <span className="text-[10px] px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-bold">
+                {blockedList.length}
+              </span>
+            )}
+          </button>
+
+          <button
             onClick={() => setActiveTab('cms')}
             className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'cms'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
           >
             <LayoutTemplate className="w-4 h-4" />
@@ -1120,8 +1267,8 @@ export default function AdminDashboard() {
           <button
             onClick={() => setActiveTab('security')}
             className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'security'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
           >
             <KeyRound className="w-4 h-4" />
@@ -1131,8 +1278,8 @@ export default function AdminDashboard() {
           <button
             onClick={() => setActiveTab('settings')}
             className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'settings'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
           >
             <Settings className="w-4 h-4" />
@@ -1307,12 +1454,12 @@ export default function AdminDashboard() {
                           </td>
                           <td className="py-3.5">
                             <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${order.status === 'Delivered'
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                : order.status === 'Dispatched'
-                                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                                  : order.status === 'Cancelled'
-                                    ? 'bg-red-50 text-red-700 border border-red-200'
-                                    : 'bg-amber-50 text-amber-700 border border-amber-200'
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : order.status === 'Dispatched'
+                                ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                : order.status === 'Cancelled'
+                                  ? 'bg-red-50 text-red-700 border border-red-200'
+                                  : 'bg-amber-50 text-amber-700 border border-amber-200'
                               }`}>
                               {order.status}
                             </span>
@@ -1448,8 +1595,8 @@ export default function AdminDashboard() {
                             <button
                               onClick={() => handleToggleStock(p.id)}
                               className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors ${p.inStock
-                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
-                                  : 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                                : 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'
                                 }`}
                             >
                               {p.inStock ? 'In Stock' : 'Sold Out'}
@@ -1504,6 +1651,7 @@ export default function AdminDashboard() {
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
                   {[
                     'all',
+                    'Manual / Offline',
                     'Payment Pending',
                     'Paid (Prepaid)',
                     'COD Verified',
@@ -1518,8 +1666,8 @@ export default function AdminDashboard() {
                       key={st}
                       onClick={() => setOrderStatusFilter(st)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors shrink-0 ${orderStatusFilter === st
-                          ? 'bg-slate-900 text-white'
-                          : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                        ? 'bg-slate-900 text-white'
+                        : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                         }`}
                     >
                       {st === 'all' ? 'All Orders' : st}
@@ -1576,7 +1724,9 @@ export default function AdminDashboard() {
                             </span>
                             {order.fulfillment?.courier && (
                               <span className={`inline-block text-[9px] font-black uppercase px-1.5 py-0.5 rounded mt-1 mr-1 ${order.fulfillment.courier === 'Porter Local'
-                                  ? 'bg-emerald-100 text-emerald-800'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : order.fulfillment.courier === 'Manual / Offline'
+                                  ? 'bg-purple-100 text-purple-800'
                                   : 'bg-blue-100 text-blue-800'
                                 }`}>
                                 {order.fulfillment.courier}
@@ -1603,12 +1753,12 @@ export default function AdminDashboard() {
                             <span className="text-[10px] text-slate-500 block">{order.paymentMethod}</span>
                             <span
                               className={`inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-black uppercase ${order.payment?.status === 'cod_confirmed'
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : order.payment?.status === 'pending' || order.payment?.status === 'cod_unconfirmed'
-                                    ? 'bg-amber-100 text-amber-900'
-                                    : order.payment?.status === 'refunded' || order.payment?.status === 'partially_refunded'
-                                      ? 'bg-rose-100 text-rose-800'
-                                      : 'bg-blue-50 text-blue-800'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : order.payment?.status === 'pending' || order.payment?.status === 'cod_unconfirmed'
+                                  ? 'bg-amber-100 text-amber-900'
+                                  : order.payment?.status === 'refunded' || order.payment?.status === 'partially_refunded'
+                                    ? 'bg-rose-100 text-rose-800'
+                                    : 'bg-blue-50 text-blue-800'
                                 }`}
                             >
                               {order.payment?.status === 'cod_confirmed'
@@ -1627,12 +1777,12 @@ export default function AdminDashboard() {
                               value={order.status}
                               onChange={(e) => handleUpdateOrderStatus(order.id, e.target.value as Order['status'])}
                               className={`px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border cursor-pointer ${order.status === 'Delivered'
-                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                  : order.status === 'Dispatched'
-                                    ? 'bg-blue-50 text-blue-700 border-blue-200'
-                                    : order.status === 'Cancelled' || order.status === 'RTO' || order.status === 'Returned'
-                                      ? 'bg-red-50 text-red-700 border-red-200'
-                                      : 'bg-amber-50 text-amber-700 border-amber-200'
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : order.status === 'Dispatched'
+                                  ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                  : order.status === 'Cancelled' || order.status === 'RTO' || order.status === 'Returned'
+                                    ? 'bg-red-50 text-red-700 border-red-200'
+                                    : 'bg-amber-50 text-amber-700 border-amber-200'
                                 }`}
                             >
                               <option value="Processing">Processing</option>
@@ -1687,10 +1837,10 @@ export default function AdminDashboard() {
                         value={inq.status}
                         onChange={(e) => handleUpdateInquiryStatus(inq.id, e.target.value as CustomerInquiry['status'])}
                         className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border cursor-pointer ${inq.status === 'Resolved'
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                            : inq.status === 'In Progress'
-                              ? 'bg-blue-50 text-blue-700 border-blue-200'
-                              : 'bg-amber-50 text-amber-700 border-amber-200'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : inq.status === 'In Progress'
+                            ? 'bg-blue-50 text-blue-700 border-blue-200'
+                            : 'bg-amber-50 text-amber-700 border-amber-200'
                           }`}
                       >
                         <option value="New">New</option>
@@ -1711,7 +1861,7 @@ export default function AdminDashboard() {
                       <div className="flex items-center gap-2">
                         {inq.phone && (
                           <a
-                            href={`https://wa.me/${inq.phone.replace(/[^0-9]/g, '')}`}
+                            href={`https://wa.me/${formatWhatsAppNumber(inq.phone)}`}
                             target="_blank"
                             rel="noreferrer"
                             className="px-3 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold hover:bg-emerald-100"
@@ -1904,8 +2054,111 @@ export default function AdminDashboard() {
               )}
 
               <form onSubmit={handleSaveStoreSettings} className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-5 text-xs">
-                {/* Legal Entity & GST Configuration */}
+                {/* Site Logo & Brand Identity */}
                 <div className="space-y-3">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <div>
+                      <h3 className="font-bold text-sm text-slate-900">Site Logo &amp; Brand Identity</h3>
+                      <p className="text-[11px] text-slate-500">Updates Navbar, Footer, Auth Modal, Login/Signup &amp; Admin Portal logos live.</p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <div className="h-20 rounded-xl bg-[#FAF8F5] border border-[#E5DFD3] flex items-center justify-center p-3">
+                        <img
+                          src={storeSettings.logoLightUrl || '/images/logo.png'}
+                          alt="Light Logo Preview"
+                          className="max-h-14 w-auto object-contain"
+                        />
+                      </div>
+                      <ImageDropzoneField
+                        label="Light Mode Site Logo"
+                        value={storeSettings.logoLightUrl || '/images/logo.png'}
+                        onChange={(url) => setStoreSettings({ ...storeSettings, logoLightUrl: url })}
+                        folder="cms"
+                        placeholder="/images/logo.png"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <div className="h-20 rounded-xl bg-[#103D3C] border border-[#38605A] flex items-center justify-center p-3">
+                        <img
+                          src={storeSettings.logoDarkUrl || '/images/logo-dark.png'}
+                          alt="Dark Footer Logo Preview"
+                          className="max-h-14 w-auto object-contain"
+                        />
+                      </div>
+                      <ImageDropzoneField
+                        label="Dark Mode & Footer Logo"
+                        value={storeSettings.logoDarkUrl || '/images/logo-dark.png'}
+                        onChange={(url) => setStoreSettings({ ...storeSettings, logoDarkUrl: url })}
+                        folder="cms"
+                        placeholder="/images/logo-dark.png"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Social Media Handles */}
+                <div className="space-y-3 pt-2">
+                  <h3 className="font-bold text-sm text-slate-900 border-b border-slate-100 pb-2">
+                    Social Media Handles (Displayed in Storefront Footer &amp; Contact Page)
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <label className="font-semibold text-slate-700">Instagram Handle or URL</label>
+                      <input
+                        type="text"
+                        value={storeSettings.socialInstagram || ''}
+                        onChange={(e) => setStoreSettings({ ...storeSettings, socialInstagram: e.target.value })}
+                        placeholder="@thescentmaverick or https://instagram.com/..."
+                        className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 outline-none focus:border-amber-600"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="font-semibold text-slate-700">WhatsApp Number / Channel URL</label>
+                      <input
+                        type="text"
+                        value={storeSettings.socialWhatsapp || ''}
+                        onChange={(e) => setStoreSettings({ ...storeSettings, socialWhatsapp: e.target.value })}
+                        placeholder="+91 8858984994 or https://wa.me/..."
+                        className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 outline-none focus:border-amber-600"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="font-semibold text-slate-700">YouTube Handle or URL</label>
+                      <input
+                        type="text"
+                        value={storeSettings.socialYouTube || ''}
+                        onChange={(e) => setStoreSettings({ ...storeSettings, socialYouTube: e.target.value })}
+                        placeholder="@thescentmaverick or https://youtube.com/..."
+                        className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 outline-none focus:border-amber-600"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="font-semibold text-slate-700">Facebook Page Handle or URL</label>
+                      <input
+                        type="text"
+                        value={storeSettings.socialFacebook || ''}
+                        onChange={(e) => setStoreSettings({ ...storeSettings, socialFacebook: e.target.value })}
+                        placeholder="thescentmaverick or https://facebook.com/..."
+                        className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 outline-none focus:border-amber-600"
+                      />
+                    </div>
+                    <div className="space-y-1 sm:col-span-2">
+                      <label className="font-semibold text-slate-700">X / Twitter Handle or URL</label>
+                      <input
+                        type="text"
+                        value={storeSettings.socialTwitter || ''}
+                        onChange={(e) => setStoreSettings({ ...storeSettings, socialTwitter: e.target.value })}
+                        placeholder="@thescentmaverick or https://x.com/..."
+                        className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 outline-none focus:border-amber-600"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Legal Entity & GST Configuration */}
+                <div className="space-y-3 pt-2">
                   <h3 className="font-bold text-sm text-slate-900 border-b border-slate-100 pb-2 flex items-center justify-between">
                     <span>Tax Invoicing & Legal Entity</span>
                     <span className="text-[10px] font-black uppercase text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
@@ -2079,7 +2332,17 @@ export default function AdminDashboard() {
 
           {/* ════════════ 8. RETURNS TAB ════════════ */}
           {activeTab === 'returns' && (
-            <ReturnsTab returns={returnsList} onReturnsUpdated={setReturnsList} />
+            <ReturnsTab
+              returns={returnsList}
+              orders={ordersList}
+              onReturnsUpdated={setReturnsList}
+              onOpenOrder={(ord) => setSelectedOrder(ord)}
+              onOrderUpdated={(updatedOrder) => {
+                setOrdersList((prev) =>
+                  prev.map((o) => (o.id === updatedOrder.id ? updatedOrder : o))
+                )
+              }}
+            />
           )}
 
           {/* ════════════ 9. COUPONS TAB ════════════ */}
@@ -2093,7 +2356,9 @@ export default function AdminDashboard() {
               customers={customersList}
               orders={ordersList}
               products={productsList}
+              blockedList={blockedList}
               onCustomersUpdated={setCustomersList}
+              onBlockedUpdated={setBlockedList}
             />
           )}
 
@@ -2102,15 +2367,57 @@ export default function AdminDashboard() {
             <ReportsTab
               orders={ordersList}
               products={productsList}
+              expenses={expensesList}
               dbStatus={dbSyncStatus}
               onRefreshData={reloadAllFromDatabase}
               isRefreshing={isSyncingDb}
             />
           )}
 
+          {/* ════════════ WHOLESALE EXPENSES & P&L TAB ════════════ */}
+          {activeTab === 'expenses' && (
+            <ExpensesProfitTab
+              orders={ordersList}
+              products={productsList}
+              expenses={expensesList}
+              onExpensesUpdated={setExpensesList}
+              onOpenReports={() => setActiveTab('reports')}
+            />
+          )}
+
           {/* ════════════ DEDICATED BRANDS MANAGER TAB ════════════ */}
           {activeTab === 'brands' && (
             <BrandsTab brands={brandsList} onBrandsUpdated={setBrandsList} />
+          )}
+
+          {/* ════════════ QUICK STOCK MANAGER (INVENTORY / STOCK) ════════════ */}
+          {activeTab === 'inventory' && (
+            <QuickStockTab
+              products={productsList}
+              onStockAdjusted={(updatedProds, updatedLedger) => {
+                setProductsList(updatedProds)
+                setLedgerList(updatedLedger)
+              }}
+              onOpenLedger={() => setActiveTab('ledger')}
+            />
+          )}
+
+          {/* ════════════ MANUAL SALES / OFFLINE POS ENTRY ════════════ */}
+          {activeTab === 'pos' && (
+            <ManualSaleTab
+              products={productsList}
+              orders={ordersList}
+              onSaleCompleted={({ orders: nextOrders, products: nextProds, ledger: nextLedger }) => {
+                setOrdersList(nextOrders)
+                setProductsList(nextProds)
+                setLedgerList(nextLedger)
+              }}
+              onOpenOrders={() => {
+                setOrderStatusFilter('Manual / Offline')
+                setActiveTab('orders')
+              }}
+              onOpenReports={() => setActiveTab('reports')}
+            />
           )}
 
           {/* ════════════ STOCK RESERVATION & LEDGER TAB ════════════ */}
@@ -2122,6 +2429,23 @@ export default function AdminDashboard() {
                 setProductsList(updatedProds)
                 setLedgerList(updatedLedger)
               }}
+            />
+          )}
+
+          {/* ════════════ DEDICATED REELS & VIDEO MANAGER TAB ════════════ */}
+          {activeTab === 'reels' && (
+            <ReelsManagerTab
+              reels={reelsList}
+              products={productsList}
+              onReelsUpdated={setReelsList}
+            />
+          )}
+
+          {/* ════════════ DEDICATED BLOCKED IDENTIFIERS TAB ════════════ */}
+          {activeTab === 'blocked' && (
+            <BlockedListTab
+              blockedList={blockedList}
+              onBlockedUpdated={setBlockedList}
             />
           )}
 
@@ -2149,15 +2473,8 @@ export default function AdminDashboard() {
             <SecurityAuthTab
               storeSettings={storeSettings}
               onSettingsUpdated={setStoreSettings}
-              isDemoAdmin={isDemoAdmin}
-              secondsRemaining={sessionSecondsRemaining}
-              onForceLockSession={() => {
-                if (isDemoAdmin) {
-                  setIsDemoAdmin(false)
-                } else {
-                  signOut()
-                }
-              }}
+              sessionDeadlineMs={sessionDeadlineMs}
+              onForceLockSession={() => signOut()}
             />
           )}
 
@@ -2186,6 +2503,10 @@ export default function AdminDashboard() {
           onOrderUpdated={(updated) => {
             setOrdersList((prev) => prev.map((o) => (o.id === updated.id ? updated : o)))
             setSelectedOrder(updated)
+          }}
+          onInventoryUpdated={(nextProds, nextLedger) => {
+            setProductsList(nextProds)
+            setLedgerList(nextLedger)
           }}
         />
       )}

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { KeyRound, ShieldCheck, Clock, Lock, CheckCircle2, AlertCircle, LogOut } from 'lucide-react'
 import { StoreSettings, saveStoredSettings } from '@/lib/services/storeService'
 import { useAuth } from '@/context/AuthContext'
@@ -9,18 +9,33 @@ interface SecurityAuthTabProps {
   storeSettings: StoreSettings
   onSettingsUpdated: (updated: StoreSettings) => void
   onForceLockSession: () => void
-  isDemoAdmin: boolean
-  secondsRemaining: number | null
+  sessionDeadlineMs: number | null
 }
 
 export default function SecurityAuthTab({
   storeSettings,
   onSettingsUpdated,
   onForceLockSession,
-  isDemoAdmin,
-  secondsRemaining,
+  sessionDeadlineMs,
 }: SecurityAuthTabProps) {
-  const { updatePassword, user } = useAuth()
+  const { updatePassword, signInWithPassword, user } = useAuth()
+  const [secondsRemaining, setSecondsRemaining] = useState<number | null>(() =>
+    sessionDeadlineMs ? Math.max(0, Math.ceil((sessionDeadlineMs - Date.now()) / 1000)) : null
+  )
+
+  // Local countdown tick strictly inside Security tab so dashboard doesn't re-render every second
+  useEffect(() => {
+    if (!sessionDeadlineMs) {
+      setSecondsRemaining(null)
+      return
+    }
+    const syncRemaining = () => {
+      setSecondsRemaining(Math.max(0, Math.ceil((sessionDeadlineMs - Date.now()) / 1000)))
+    }
+    syncRemaining()
+    const timer = setInterval(syncRemaining, 1000)
+    return () => clearInterval(timer)
+  }, [sessionDeadlineMs])
 
   // Password Change state
   const [currentPass, setCurrentPass] = useState('')
@@ -52,25 +67,27 @@ export default function SecurityAuthTab({
 
     setPassLoading(true)
     try {
-      if (!isDemoAdmin && user) {
-        const { error } = await updatePassword(newPass)
-        if (error) {
-          setPassError(error.message || 'Could not update password via Supabase Auth.')
-          setPassLoading(false)
-          return
-        }
-        setPassSuccess('Supabase Administrator password updated successfully!')
-      } else {
-        // Evaluation mode / local passphrase verification & update
-        if (typeof window !== 'undefined') {
-          const savedLocalPass = localStorage.getItem('tsm_admin_local_pass') || 'admin1234'
-          if (currentPass && currentPass !== savedLocalPass && currentPass !== 'Maverick@2026') {
-            // Allow smooth evaluation UX while verifying non-empty current password
-          }
-          localStorage.setItem('tsm_admin_local_pass', newPass)
-        }
-        setPassSuccess('Administrator portal password updated cleanly and synced!')
+      if (!user || !user.email) {
+        setPassError('Authenticated Supabase administrator session required to change password.')
+        setPassLoading(false)
+        return
       }
+
+      // Verify current password with Supabase Auth before changing
+      const { error: verifyErr } = await signInWithPassword(user.email, currentPass)
+      if (verifyErr) {
+        setPassError('Current password is incorrect.')
+        setPassLoading(false)
+        return
+      }
+
+      const { error } = await updatePassword(newPass)
+      if (error) {
+        setPassError(error.message || 'Could not update password via Supabase Auth.')
+        setPassLoading(false)
+        return
+      }
+      setPassSuccess('Supabase Administrator password updated successfully!')
       setCurrentPass('')
       setNewPass('')
       setConfirmPass('')
@@ -115,7 +132,7 @@ export default function SecurityAuthTab({
             <div>
               <h3 className="text-sm font-bold text-slate-900">Change Administrator Password</h3>
               <p className="text-[11px] text-slate-500">
-                Account: {user?.email || 'Administrator (Evaluation Mode)'}
+                Account: {user?.email || 'Authenticated Supabase Admin'}
               </p>
             </div>
           </div>

@@ -19,10 +19,10 @@ import {
   Flame,
 } from 'lucide-react'
 import { PRODUCTS, Product, formatINR } from '@/data/fragrances'
-import { getStoredProducts } from '@/lib/services/storeService'
+import { getStoredProducts, getStoredBrands, getWishlistIds } from '@/lib/services/storeService'
 import { useCart } from '@/context/CartContext'
 
-const HOUSES = [
+const DEFAULT_HOUSES = [
   'Ahmed Al Maghribi',
   'Afnan',
   'Rayhaan',
@@ -61,9 +61,13 @@ export default function ShopPageContent() {
   const urlQuery = searchParams.get('q') || ''
   const urlCategory = searchParams.get('category')
   const urlGender = searchParams.get('gender')
+  const urlSaved = searchParams.get('saved') === '1'
 
   // State
   const [productsList, setProductsList] = useState<Product[]>(PRODUCTS)
+  const [brandNames, setBrandNames] = useState<string[]>([])
+  const [wishlistIds, setWishlistIds] = useState<string[]>([])
+  const [savedOnly, setSavedOnly] = useState(urlSaved)
   const [searchQuery, setSearchQuery] = useState(urlQuery)
   const [selectedGender, setSelectedGender] = useState<'all' | 'men' | 'women' | 'unisex'>(
     urlGender === 'men' || urlGender === 'women' || urlGender === 'unisex' ? urlGender : 'all'
@@ -72,18 +76,41 @@ export default function ShopPageContent() {
   useEffect(() => {
     let active = true
     const sync = async () => {
-      const stored = await getStoredProducts()
-      if (active) setProductsList(stored)
+      const [stored, brands] = await Promise.all([getStoredProducts(), getStoredBrands()])
+      if (active) {
+        setProductsList(stored)
+        setBrandNames(brands.filter((b) => b.active).map((b) => b.name))
+      }
+    }
+    const syncWishlist = () => {
+      if (active) setWishlistIds(getWishlistIds())
     }
     sync()
+    syncWishlist()
     window.addEventListener('tsm-products-updated', sync)
+    window.addEventListener('tsm-cms-updated', sync)
+    window.addEventListener('tsm-wishlist-updated', syncWishlist)
     window.addEventListener('storage', sync)
     return () => {
       active = false
       window.removeEventListener('tsm-products-updated', sync)
+      window.removeEventListener('tsm-cms-updated', sync)
+      window.removeEventListener('tsm-wishlist-updated', syncWishlist)
       window.removeEventListener('storage', sync)
     }
   }, [])
+
+  const houses = useMemo(() => {
+    const set = new Set<string>()
+    productsList.forEach((p) => {
+      if (p.house?.trim()) set.add(p.house.trim())
+    })
+    brandNames.forEach((b) => {
+      if (b?.trim()) set.add(b.trim())
+    })
+    if (set.size === 0) DEFAULT_HOUSES.forEach((h) => set.add(h))
+    return Array.from(set).sort((a, b) => a.localeCompare(b))
+  }, [productsList, brandNames])
   const [selectedCategory, setSelectedCategory] = useState<'all' | 'middle-eastern' | 'french-niche' | 'designer' | 'extraits'>(
     (urlCategory === 'middle-eastern' || urlCategory === 'french-niche' || urlCategory === 'designer' || urlCategory === 'extraits') ? urlCategory : 'all'
   )
@@ -92,6 +119,8 @@ export default function ShopPageContent() {
     const q = searchParams.get('q')
     const cat = searchParams.get('category')
     const gen = searchParams.get('gender')
+    const saved = searchParams.get('saved') === '1'
+    setSavedOnly(saved)
     if (q !== null) {
       setSearchQuery(q)
     }
@@ -132,6 +161,7 @@ export default function ShopPageContent() {
 
   const clearAllFilters = () => {
     setSearchQuery('')
+    setSavedOnly(false)
     setSelectedCategory('all')
     setSelectedGender('all')
     setSelectedHouses([])
@@ -142,6 +172,7 @@ export default function ShopPageContent() {
   }
 
   const hasActiveFilters =
+    savedOnly ||
     searchQuery !== '' ||
     selectedCategory !== 'all' ||
     selectedGender !== 'all' ||
@@ -153,6 +184,9 @@ export default function ShopPageContent() {
   // Filtered & Sorted list
   const filteredProducts = useMemo(() => {
     let list = productsList.filter((product) => {
+      if (savedOnly && !wishlistIds.includes(product.id)) {
+        return false
+      }
       // Gender
       if (selectedGender !== 'all') {
         const g = (product.gender || '').toLowerCase()
@@ -282,7 +316,7 @@ export default function ShopPageContent() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setMobileFiltersOpen(true)}
-              className="lg:hidden px-3 py-1.5 rounded-xl bg-secondary border border-[#C8AD77]/40 text-[11px] font-extrabold text-foreground flex items-center gap-1.5 hover:bg-[#C8AD77] hover:text-[#103D3C] transition-all cursor-pointer shadow-sm shrink-0"
+              className="lg:hidden px-3 py-1.5 rounded-sm bg-secondary border border-[#C8AD77]/40 text-[11px] font-bold text-foreground flex items-center gap-1.5 hover:bg-[#C8AD77] hover:text-[#16100C] transition-all cursor-pointer shrink-0"
             >
               <SlidersHorizontal className="w-3.5 h-3.5 text-[#C8AD77]" />
               <span>Filters</span>
@@ -296,15 +330,27 @@ export default function ShopPageContent() {
             </span>
           </div>
 
-          {/* Active Search Filter indicator (if searched from Navbar) + Sort */}
-          <div className="flex items-center gap-2.5 justify-end">
+          {/* Active Search / Wishlist Filter indicator + Sort */}
+          <div className="flex items-center gap-2.5 justify-end flex-wrap">
+            {savedOnly && (
+              <div className="flex items-center gap-1.5 bg-[#C8AD77]/15 border border-[#C8AD77]/40 px-2.5 py-1 rounded-sm text-[11px] text-foreground">
+                <strong className="text-[#8C6D32] dark:text-[#C8AD77]">Saved Wishlist</strong>
+                <button
+                  onClick={() => setSavedOnly(false)}
+                  className="p-0.5 rounded-full hover:bg-[#C8AD77] hover:text-[#16100C] text-muted-foreground cursor-pointer transition-colors ml-0.5"
+                  title="Show all products"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            )}
             {searchQuery && (
               <div className="flex items-center gap-1.5 bg-[#C8AD77]/15 border border-[#C8AD77]/40 px-2.5 py-1 rounded-xl text-[11px] text-foreground">
                 <span className="text-muted-foreground">Query:</span>
                 <strong className="text-[#8C6D32] dark:text-[#C8AD77] truncate max-w-[100px] sm:max-w-[140px]">&ldquo;{searchQuery}&rdquo;</strong>
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="p-0.5 rounded-full hover:bg-[#C8AD77] hover:text-[#103D3C] text-muted-foreground cursor-pointer transition-colors ml-0.5"
+                  className="p-0.5 rounded-full hover:bg-[#C8AD77] hover:text-[#16100C] text-muted-foreground cursor-pointer transition-colors ml-0.5"
                   title="Clear search query"
                 >
                   <X className="w-3 h-3" />
@@ -426,8 +472,8 @@ export default function ShopPageContent() {
                 <button
                   key={cat.id}
                   onClick={() => setSelectedCategory(cat.id as any)}
-                  className={`w-full text-left px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer flex items-center justify-between text-xs ${selectedCategory === cat.id
-                    ? 'bg-[#C8AD77] text-[#103D3C] shadow'
+                  className={`w-full text-left px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer flex items-center justify-between text-xs ${selectedCategory === cat.id
+                    ? 'bg-[#C8AD77] text-[#16100C] shadow'
                     : 'text-foreground/85 hover:bg-foreground/[0.04]'
                     }`}
                 >
@@ -455,11 +501,10 @@ export default function ShopPageContent() {
                 <button
                   key={g.id}
                   onClick={() => setSelectedGender(g.id)}
-                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer border ${
-                    selectedGender === g.id
-                      ? 'bg-[#C8AD77] text-[#103D3C] border-[#C8AD77] shadow-xs'
-                      : 'bg-foreground/[0.03] text-foreground/80 border-[#C8AD77]/20 hover:border-[#C8AD77]/50'
-                  }`}
+                  className={`px-2.5 py-1 rounded-sm text-[10px] font-bold transition-all cursor-pointer border ${selectedGender === g.id
+                    ? 'bg-[#C8AD77] text-[#16100C] border-[#C8AD77] shadow-xs'
+                    : 'bg-foreground/[0.03] text-foreground/80 border-[#C8AD77]/20 hover:border-[#C8AD77]/50'
+                    }`}
                 >
                   {g.label}
                 </button>
@@ -496,7 +541,7 @@ export default function ShopPageContent() {
               Maison / House
             </label>
             <div className="space-y-1">
-              {HOUSES.map((house) => {
+              {houses.map((house) => {
                 const isSelected = selectedHouses.includes(house)
                 return (
                   <label
@@ -511,7 +556,7 @@ export default function ShopPageContent() {
                     />
                     <div
                       className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors shrink-0 ${isSelected
-                        ? 'bg-[#C8AD77] border-[#C8AD77] text-[#103D3C]'
+                        ? 'bg-[#C8AD77] border-[#C8AD77] text-[#16100C]'
                         : 'border-foreground/20'
                         }`}
                     >
@@ -536,8 +581,8 @@ export default function ShopPageContent() {
                   <button
                     key={note}
                     onClick={() => toggleNote(note)}
-                    className={`text-[10px] px-2 py-0.5 rounded-md border font-semibold transition-all cursor-pointer ${isSelected
-                      ? 'bg-[#C8AD77] text-[#103D3C] border-[#C8AD77] font-bold shadow'
+                    className={`text-[10px] px-2 py-0.5 rounded-sm border font-semibold transition-all cursor-pointer ${isSelected
+                      ? 'bg-[#C8AD77] text-[#16100C] border-[#C8AD77] font-bold shadow'
                       : 'bg-foreground/[0.03] text-foreground border-[#C8AD77]/20 hover:border-[#C8AD77]/40'
                       }`}
                   >
@@ -569,7 +614,7 @@ export default function ShopPageContent() {
                     />
                     <div
                       className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors shrink-0 ${isSelected
-                        ? 'bg-[#C8AD77] border-[#C8AD77] text-[#103D3C]'
+                        ? 'bg-[#C8AD77] border-[#C8AD77] text-[#16100C]'
                         : 'border-foreground/20'
                         }`}
                     >
@@ -599,7 +644,7 @@ export default function ShopPageContent() {
                 onClick={clearAllFilters}
                 className="gold-button px-4 py-2 rounded-full text-xs font-black uppercase tracking-wider cursor-pointer shadow inline-flex items-center gap-1.5"
               >
-                <RotateCcw className="w-3 h-3 text-[#103D3C]" />
+                <RotateCcw className="w-3 h-3 text-[#16100C]" />
                 <span>Reset Filters</span>
               </button>
             </div>
@@ -618,7 +663,7 @@ export default function ShopPageContent() {
                   <Link
                     key={product.id}
                     href={`/product/${product.id}`}
-                    className="group relative bg-card dark:bg-gradient-to-b dark:from-[#16161D] dark:via-[#174947] dark:to-[#0E0E12] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 border border-[#C8AD77]/20 hover:border-[#C8AD77] hover:shadow-[0_15px_35px_rgba(166,126,44,0.12)] dark:hover:shadow-[0_20px_45px_rgba(0,0,0,0.85),0_0_30px_rgba(200, 173, 119,0.18)] transition-all duration-500 flex flex-col justify-between overflow-hidden shadow-sm"
+                    className="group relative bg-card rounded-xl p-2.5 sm:p-4 border border-[#E5DDD0] dark:border-[#36291E] hover:border-[#C8AD77] hover:shadow-lg transition-all duration-300 flex flex-col justify-between overflow-hidden shadow-xs"
                   >
                     <div>
                       {/* Top Badges & Rating */}
@@ -713,7 +758,7 @@ export default function ShopPageContent() {
                           </>
                         ) : (
                           <>
-                            <ShoppingBag className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#103D3C]" />
+                            <ShoppingBag className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#16100C]" />
                             <span>Add</span>
                           </>
                         )}
@@ -737,7 +782,7 @@ export default function ShopPageContent() {
       >
         <div
           data-lenis-prevent
-          className={`w-[85vw] max-w-sm h-full bg-card dark:bg-gradient-to-b dark:from-[#16161D] dark:via-[#174947] dark:to-[#0A0A0D] border-l border-[#C8AD77]/40 p-5 flex flex-col justify-between overflow-y-auto shadow-2xl transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${mobileFiltersOpen ? 'translate-x-0' : 'translate-x-full'
+          className={`w-[85vw] max-w-sm h-full bg-card dark:bg-gradient-to-b dark:from-[#1D150F] dark:via-[#221811] dark:to-[#140E0A] border-l border-[#C8AD77]/40 p-5 flex flex-col justify-between overflow-y-auto shadow-2xl transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${mobileFiltersOpen ? 'translate-x-0' : 'translate-x-full'
             }`}
           onClick={(e) => e.stopPropagation()}
         >
@@ -771,8 +816,8 @@ export default function ShopPageContent() {
                   <button
                     key={cat.id}
                     onClick={() => setSelectedCategory(cat.id as any)}
-                    className={`text-left px-3 py-1.5 rounded-xl font-bold transition-colors ${selectedCategory === cat.id
-                      ? 'bg-[#C8AD77] text-[#103D3C]'
+                    className={`text-left px-3 py-1.5 rounded-lg font-bold transition-colors ${selectedCategory === cat.id
+                      ? 'bg-[#C8AD77] text-[#16100C]'
                       : 'text-foreground/85 bg-foreground/[0.03]'
                       }`}
                   >
@@ -805,7 +850,7 @@ export default function ShopPageContent() {
                 Maison / House
               </label>
               <div className="space-y-1 max-h-44 overflow-y-auto pr-1">
-                {HOUSES.map((house) => {
+                {houses.map((house) => {
                   const isSelected = selectedHouses.includes(house)
                   return (
                     <label
@@ -819,7 +864,7 @@ export default function ShopPageContent() {
                         onChange={() => toggleHouse(house)}
                       />
                       <div
-                        className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors ${isSelected ? 'bg-[#C8AD77] border-[#C8AD77] text-[#103D3C]' : 'border-foreground/20'
+                        className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors ${isSelected ? 'bg-[#C8AD77] border-[#C8AD77] text-[#16100C]' : 'border-foreground/20'
                           }`}
                       >
                         {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}

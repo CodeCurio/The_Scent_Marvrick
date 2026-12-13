@@ -1,4 +1,4 @@
-import { Product, PRODUCTS } from '@/data/fragrances'
+import { Product, PRODUCTS, COMMUNITY_REELS } from '@/data/fragrances'
 import { createClient } from '@/lib/supabase/client'
 
 // ──────────────────────────────────────────────
@@ -53,7 +53,14 @@ export interface RefundRecord {
 }
 
 export interface PaymentDetails {
-  method: 'Prepaid UPI' | 'Prepaid Cards' | 'Prepaid NetBanking' | 'Cash on Delivery'
+  method:
+  | 'Prepaid UPI'
+  | 'Prepaid Cards'
+  | 'Prepaid NetBanking'
+  | 'Cash on Delivery'
+  | 'Manual / Offline (Cash)'
+  | 'Manual / Offline (UPI)'
+  | 'Manual / Offline (Bank Transfer)'
   status: 'paid' | 'pending' | 'failed' | 'cod_unconfirmed' | 'cod_confirmed' | 'partially_refunded' | 'refunded'
   razorpayOrderId?: string
   razorpayPaymentId?: string
@@ -66,7 +73,7 @@ export interface PaymentDetails {
 
 export interface FulfillmentDetails {
   status: 'Processing' | 'Ready for Dispatch' | 'Dispatched' | 'In Transit' | 'Out for Delivery' | 'Delivered' | 'Returned' | 'RTO' | 'Cancelled'
-  courier: 'Porter Local' | 'Shiprocket Bluedart' | 'Shiprocket Surface' | 'Delhivery'
+  courier: 'Porter Local' | 'Shiprocket Bluedart' | 'Shiprocket Surface' | 'Delhivery' | 'Manual / Offline'
   awb?: string
   shipmentId?: string
   trackingUrl?: string
@@ -144,13 +151,13 @@ export interface InventoryLedgerEntry {
   changeQty: number
   resultingBalance: number
   reason:
-    | 'PURCHASE'
-    | 'CANCEL_RESTOCK'
-    | 'RETURN_RESTOCK'
-    | 'DAMAGE_WRITEOFF'
-    | 'SUPPLIER_RECEIPT'
-    | 'MANUAL_SALE'
-    | 'MANUAL_ADJUSTMENT'
+  | 'PURCHASE'
+  | 'CANCEL_RESTOCK'
+  | 'RETURN_RESTOCK'
+  | 'DAMAGE_WRITEOFF'
+  | 'SUPPLIER_RECEIPT'
+  | 'MANUAL_SALE'
+  | 'MANUAL_ADJUSTMENT'
   orderId?: string
   actor: string
   timestamp: string
@@ -276,6 +283,30 @@ export interface HomepageSectionsConfig {
   occasions: OccasionCardItem[]
 }
 
+export interface StorefrontReel {
+  id: string
+  caption: string
+  handle: string
+  views: string
+  videoUrl: string
+  embedUrl?: string
+  thumbnailUrl: string
+  linkedProductId?: string
+  linkedSku?: string
+  displayOrder: number
+  active: boolean
+}
+
+export interface BlockedIdentifier {
+  id: string
+  identifier: string
+  identifierType: 'phone' | 'email' | 'account'
+  customerName?: string
+  reason: string
+  blockedDate: string
+  createdAt?: string
+}
+
 export interface PolicyPageConfig {
   slug: 'privacy' | 'terms' | 'returns' | 'shipping'
   title: string
@@ -366,6 +397,12 @@ export interface StoreSettings {
   logoLightUrl?: string
   logoDarkUrl?: string
   adminSessionTimeoutMinutes?: number
+  // Social Media Handles
+  socialInstagram?: string
+  socialFacebook?: string
+  socialYouTube?: string
+  socialWhatsapp?: string
+  socialTwitter?: string
 }
 
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
@@ -387,6 +424,11 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   logoLightUrl: '/images/logo.png',
   logoDarkUrl: '/images/logo-dark.png',
   adminSessionTimeoutMinutes: 30,
+  socialInstagram: '@thescentmaverick',
+  socialFacebook: '',
+  socialYouTube: '',
+  socialWhatsapp: '+91 8858984994',
+  socialTwitter: '',
 }
 
 // Porter Local Delivery Serviceable Postcodes (Mumbai, Thane, Navi Mumbai)
@@ -1134,27 +1176,29 @@ export const INITIAL_CUSTOMERS: CustomerProfile[] = [
 
 export const INITIAL_HERO_CONFIG: HeroBannerConfig = {
   badgeText: 'Dual Collection Launch · 2026 Edition',
-  headlinePrefix: 'Next-Gen Luxury:',
-  headlineHighlight: 'Middle Eastern Oud',
-  headlineSuffix: 'meets French Elegance.',
-  subtitle: '100% full-size luxury bottles. No decants, no testers — just complete, sealed collectible fragrance masterpieces shipped temperature-controlled across India.',
-  primaryCtaText: 'Explore Collection',
+  headlinePrefix: 'Smell Different.',
+  headlineHighlight: 'Be Unforgettable.',
+  headlineSuffix: '',
+  subtitle: 'Discover Middle Eastern, French and niche fragrances.',
+  primaryCtaText: 'EXPLORE COLLECTION',
   primaryCtaLink: '#catalog',
   secondaryCtaText: 'Find Signature Scent',
   secondaryCtaLink: '#seasons',
-  videoUrl: '/videos/hero.mp4',
+  videoUrl: '',
   featuredBrandsText: 'Rayhaan Nocturno · Ahmed Laathani · Afnan 9 PM',
 }
 
 export const INITIAL_BRAND_PARTNERS: BrandPartner[] = [
-  { id: 'br-1', name: 'Ahmed Al Maghribi', origin: 'Sharjah · UAE', specialty: 'Rare Aged Cambodian Agarwood & Taif Rose', link: '/shop?q=ahmed', tier: 'Middle Eastern', showInHeader: true, showInHero: true, active: true },
-  { id: 'br-2', name: 'Afnan Perfumes', origin: 'Dubai · UAE', specialty: 'High-Concentration Date Night Elixirs (9 PM)', link: '/shop?q=afnan', tier: 'Middle Eastern', showInHeader: true, showInHero: true, active: true },
-  { id: 'br-3', name: 'Rayhaan', origin: 'Dubai · UAE', specialty: 'Nuclear Beast-Mode Nocturnal Blends', link: '/shop?q=rayhaan', tier: 'Middle Eastern', showInHeader: true, showInHero: true, active: true },
-  { id: 'br-4', name: 'Armaf', origin: 'Dubai · UAE', specialty: 'World-Renowned Sillage & Projection Giants', link: '/shop?q=armaf', tier: 'Middle Eastern', showInHeader: true, showInHero: false, active: true },
-  { id: 'br-5', name: 'Lattafa Perfumes', origin: 'Dubai · UAE', specialty: 'Arabian Royal Amber & Velvet Woods', link: '/shop?q=lattafa', tier: 'Middle Eastern', showInHeader: true, showInHero: false, active: true },
-  { id: 'br-6', name: 'Rasasi', origin: 'Dubai · UAE', specialty: 'Pioneers of Oriental Pure Attars & Extraits', link: '/shop?q=rasasi', tier: 'Middle Eastern', showInHeader: false, showInHero: false, active: true },
-  { id: 'br-7', name: 'Parfums de Marly', origin: 'Paris · France', specialty: 'Haute Parfumerie (Layton, Pegasus)', link: '/shop?q=layton', tier: 'French', showInHeader: true, showInHero: false, active: true },
-  { id: 'br-8', name: 'Christian Dior', origin: 'Paris · France', specialty: 'Iconic Designer Haute (Sauvage Elixir)', link: '/shop?q=dior', tier: 'French', showInHeader: true, showInHero: false, active: true },
+  { id: 'br-1', name: 'Ahmed Al Maghribi', origin: 'Sharjah · UAE', specialty: 'Rare Aged Cambodian Agarwood & Taif Rose', link: '/shop?q=ahmed', tier: 'Middle Eastern', logoUrl: '/images/brands/ahmed.png', featured: true, showInHeader: true, showInHero: true, active: true },
+  { id: 'br-2', name: 'Afnan Perfumes', origin: 'Dubai · UAE', specialty: 'High-Concentration Date Night Elixirs (9 PM & Supremacy)', link: '/shop?q=afnan', tier: 'Middle Eastern', logoUrl: '/images/brands/afnan.png', featured: true, showInHeader: true, showInHero: true, active: true },
+  { id: 'br-3', name: 'Rayhaan', origin: 'Dubai · UAE', specialty: 'Nuclear Beast-Mode Nocturnal Blends', link: '/shop?q=rayhaan', tier: 'Middle Eastern', logoUrl: '/images/brands/rayhaan.jpg', featured: false, showInHeader: true, showInHero: true, active: true },
+  { id: 'br-4', name: 'Armaf', origin: 'Dubai · UAE', specialty: 'World-Renowned Sillage & Projection Giants', link: '/shop?q=armaf', tier: 'Middle Eastern', logoUrl: '/images/brands/armaf.png', featured: false, showInHeader: true, showInHero: false, active: true },
+  { id: 'br-5', name: 'Lattafa Perfumes', origin: 'Dubai · UAE', specialty: 'Arabian Royal Amber & Velvet Woods', link: '/shop?q=lattafa', tier: 'Middle Eastern', logoUrl: '/images/brands/lattafa.png', featured: false, showInHeader: true, showInHero: false, active: true },
+  { id: 'br-6', name: 'Rasasi', origin: 'Dubai · UAE', specialty: 'Pioneers of Oriental Pure Attars & Extraits', link: '/shop?q=rasasi', tier: 'Middle Eastern', logoUrl: '/images/brands/rasasi.png', featured: false, showInHeader: false, showInHero: false, active: true },
+  { id: 'br-7', name: 'Parfums de Marly', origin: 'Paris · France', specialty: 'Haute Parfumerie Royal Niche (Layton, Althaïr)', link: '/shop?q=marly', tier: 'Niche', logoUrl: '/images/brands/parfums-de-marly.png', featured: true, showInHeader: true, showInHero: false, active: true },
+  { id: 'br-8', name: 'Christian Dior', origin: 'Paris · France', specialty: 'Iconic Parisian Haute Perfumery (Sauvage Elixir)', link: '/shop?q=dior', tier: 'French', logoUrl: '/images/brands/dior.svg', featured: true, showInHeader: true, showInHero: false, active: true },
+  { id: 'br-9', name: 'Giorgio Armani', origin: 'Milan · Italy', specialty: 'Italian Sartorial Sensuality (Stronger With You)', link: '/shop?q=armani', tier: 'Designer', logoUrl: '/images/brands/giorgio-armani.svg', featured: false, showInHeader: true, showInHero: false, active: true },
+  { id: 'br-10', name: 'Paco Rabanne', origin: 'Paris · France', specialty: 'Bold Avant-Garde French Sculpted Extraits (Invictus)', link: '/shop?q=rabanne', tier: 'Designer', logoUrl: '/images/brands/paco-rabanne.svg', featured: false, showInHeader: false, showInHero: false, active: true },
 ]
 
 export const INITIAL_POLICY_PAGES: PolicyPageConfig[] = [
@@ -1351,6 +1395,9 @@ const STORAGE_KEYS = {
   POLICIES_CMS: 'tsm_db_policies_cms_v2',
   ARTICLES_CMS: 'tsm_db_articles_cms_v2',
   HOMEPAGE_CMS: 'tsm_db_homepage_sections_v2',
+  REELS_CMS: 'tsm_db_reels_v2',
+  BLOCKED_LIST: 'tsm_db_blocked_identifiers_v2',
+  WHOLESALE_EXPENSES: 'tsm_db_wholesale_expenses_v1',
 }
 
 export interface TableSyncStatus {
@@ -2020,9 +2067,14 @@ export async function saveStoredCategory(cat: FragranceCategory): Promise<Fragra
 
   try {
     const supabase = createClient()
-    await supabase.from('categories').upsert(mapCategoryToDb(cat))
-  } catch {
-    // ignore
+    const { error } = await supabase.from('categories').upsert(mapCategoryToDb(cat))
+    if (error) {
+      recordSyncStatus('categories', false, 'local', updatedList.length, error.message)
+    } else {
+      recordSyncStatus('categories', true, 'supabase', updatedList.length)
+    }
+  } catch (err: any) {
+    recordSyncStatus('categories', false, 'local', updatedList.length, err?.message)
   }
 
   return updatedList
@@ -2087,9 +2139,14 @@ export async function saveStoredNote(note: OlfactoryNote): Promise<OlfactoryNote
 
   try {
     const supabase = createClient()
-    await supabase.from('notes').upsert(note)
-  } catch {
-    // ignore
+    const { error } = await supabase.from('notes').upsert(note)
+    if (error) {
+      recordSyncStatus('notes', false, 'local', updatedList.length, error.message)
+    } else {
+      recordSyncStatus('notes', true, 'supabase', updatedList.length)
+    }
+  } catch (err: any) {
+    recordSyncStatus('notes', false, 'local', updatedList.length, err?.message)
   }
 
   return updatedList
@@ -2151,8 +2208,16 @@ export async function getStoredSettings(): Promise<StoreSettings> {
         registeredAddress: data.registered_address || DEFAULT_STORE_SETTINGS.registeredAddress,
         porterAutoDispatch: data.porter_auto_dispatch ?? DEFAULT_STORE_SETTINGS.porterAutoDispatch,
         logoLightUrl: data.logo_light_url || localParsed.logoLightUrl || DEFAULT_STORE_SETTINGS.logoLightUrl,
-        logoDarkUrl: data.logo_dark_url || localParsed.logoDarkUrl || DEFAULT_STORE_SETTINGS.logoDarkUrl,
+        logoDarkUrl:
+          !data.logo_dark_url || data.logo_dark_url === '/images/logo.png'
+            ? DEFAULT_STORE_SETTINGS.logoDarkUrl
+            : data.logo_dark_url,
         adminSessionTimeoutMinutes: data.admin_session_timeout_minutes ?? localParsed.adminSessionTimeoutMinutes ?? DEFAULT_STORE_SETTINGS.adminSessionTimeoutMinutes,
+        socialInstagram: data.social_instagram ?? localParsed.socialInstagram ?? DEFAULT_STORE_SETTINGS.socialInstagram,
+        socialFacebook: data.social_facebook ?? localParsed.socialFacebook ?? DEFAULT_STORE_SETTINGS.socialFacebook,
+        socialYouTube: data.social_youtube ?? localParsed.socialYouTube ?? DEFAULT_STORE_SETTINGS.socialYouTube,
+        socialWhatsapp: data.social_whatsapp ?? localParsed.socialWhatsapp ?? DEFAULT_STORE_SETTINGS.socialWhatsapp,
+        socialTwitter: data.social_twitter ?? localParsed.socialTwitter ?? DEFAULT_STORE_SETTINGS.socialTwitter,
       }
       recordSyncStatus('store_settings', true, 'supabase', 1)
       safeWriteLocal(STORAGE_KEYS.SETTINGS, settings)
@@ -2166,7 +2231,14 @@ export async function getStoredSettings(): Promise<StoreSettings> {
   }
 
   if (local) {
-    return { ...DEFAULT_STORE_SETTINGS, ...localParsed }
+    return {
+      ...DEFAULT_STORE_SETTINGS,
+      ...localParsed,
+      logoDarkUrl:
+        !localParsed.logoDarkUrl || localParsed.logoDarkUrl === '/images/logo.png'
+          ? DEFAULT_STORE_SETTINGS.logoDarkUrl
+          : localParsed.logoDarkUrl,
+    }
   }
   return DEFAULT_STORE_SETTINGS
 }
@@ -2202,11 +2274,20 @@ export async function saveStoredSettings(settings: Partial<StoreSettings>): Prom
       logo_light_url: updated.logoLightUrl,
       logo_dark_url: updated.logoDarkUrl,
       admin_session_timeout_minutes: updated.adminSessionTimeoutMinutes,
+      social_instagram: updated.socialInstagram ?? '',
+      social_facebook: updated.socialFacebook ?? '',
+      social_youtube: updated.socialYouTube ?? '',
+      social_whatsapp: updated.socialWhatsapp ?? '',
+      social_twitter: updated.socialTwitter ?? '',
       updated_at: new Date().toISOString(),
     })
-    if (!error) recordSyncStatus('store_settings', true, 'supabase', 1)
-  } catch {
-    // ignore
+    if (error) {
+      recordSyncStatus('store_settings', false, 'local', 1, error.message)
+    } else {
+      recordSyncStatus('store_settings', true, 'supabase', 1)
+    }
+  } catch (err: any) {
+    recordSyncStatus('store_settings', false, 'local', 1, err?.message)
   }
 
   return updated
@@ -2272,9 +2353,13 @@ export async function saveStoredCoupon(coupon: Coupon): Promise<Coupon[]> {
   try {
     const supabase = createClient()
     const { error } = await supabase.from('coupons').upsert(mapCouponToDb(coupon))
-    if (!error) recordSyncStatus('coupons', true, 'supabase', updatedList.length)
-  } catch {
-    // ignore
+    if (error) {
+      recordSyncStatus('coupons', false, 'local', updatedList.length, error.message)
+    } else {
+      recordSyncStatus('coupons', true, 'supabase', updatedList.length)
+    }
+  } catch (err: any) {
+    recordSyncStatus('coupons', false, 'local', updatedList.length, err?.message)
   }
 
   return updatedList
@@ -2339,9 +2424,13 @@ export async function saveStoredCustomer(customer: CustomerProfile): Promise<Cus
   try {
     const supabase = createClient()
     const { error } = await supabase.from('customers').upsert(mapCustomerToDb(record), { onConflict: 'email' })
-    if (!error) recordSyncStatus('customers', true, 'supabase', updatedList.length)
-  } catch {
-    // ignore
+    if (error) {
+      recordSyncStatus('customers', false, 'local', updatedList.length, error.message)
+    } else {
+      recordSyncStatus('customers', true, 'supabase', updatedList.length)
+    }
+  } catch (err: any) {
+    recordSyncStatus('customers', false, 'local', updatedList.length, err?.message)
   }
 
   return updatedList
@@ -2380,6 +2469,22 @@ export async function updateStoredReturn(ret: OrderReturn): Promise<OrderReturn[
   try {
     const supabase = createClient()
     const { error } = await supabase.from('returns').upsert(mapReturnToDb(ret))
+    if (!error) recordSyncStatus('returns', true, 'supabase', updatedList.length)
+  } catch {
+    // ignore
+  }
+
+  return updatedList
+}
+
+export async function deleteStoredReturn(id: string): Promise<OrderReturn[]> {
+  const current = await getStoredReturns()
+  const updatedList = current.filter((r) => r.id !== id)
+  safeWriteLocal(STORAGE_KEYS.RETURNS, updatedList)
+
+  try {
+    const supabase = createClient()
+    const { error } = await supabase.from('returns').delete().eq('id', id)
     if (!error) recordSyncStatus('returns', true, 'supabase', updatedList.length)
   } catch {
     // ignore
@@ -2440,17 +2545,22 @@ export async function getStoredHeroConfig(): Promise<HeroBannerConfig> {
     if (!error) {
       recordSyncStatus('hero_banners', true, 'supabase', data ? 1 : 0)
       if (data) {
+        const isLegacyDefaultCopy =
+          data.headline_prefix === 'Next-Gen Luxury:' &&
+          data.headline_highlight === 'Middle Eastern Oud'
+        const isLegacyDefaultVideo = data.video_url === '/videos/hero.mp4'
+
         const mapped: HeroBannerConfig = {
           badgeText: data.badge_text,
-          headlinePrefix: data.headline_prefix,
-          headlineHighlight: data.headline_highlight,
-          headlineSuffix: data.headline_suffix,
-          subtitle: data.subtitle,
-          primaryCtaText: data.primary_cta_text,
-          primaryCtaLink: data.primary_cta_link,
+          headlinePrefix: isLegacyDefaultCopy ? INITIAL_HERO_CONFIG.headlinePrefix : data.headline_prefix,
+          headlineHighlight: isLegacyDefaultCopy ? INITIAL_HERO_CONFIG.headlineHighlight : data.headline_highlight,
+          headlineSuffix: isLegacyDefaultCopy ? INITIAL_HERO_CONFIG.headlineSuffix : data.headline_suffix,
+          subtitle: isLegacyDefaultCopy ? INITIAL_HERO_CONFIG.subtitle : data.subtitle,
+          primaryCtaText: isLegacyDefaultCopy ? INITIAL_HERO_CONFIG.primaryCtaText : data.primary_cta_text,
+          primaryCtaLink: data.primary_cta_link || INITIAL_HERO_CONFIG.primaryCtaLink,
           secondaryCtaText: data.secondary_cta_text,
           secondaryCtaLink: data.secondary_cta_link,
-          videoUrl: data.video_url || INITIAL_HERO_CONFIG.videoUrl,
+          videoUrl: isLegacyDefaultVideo ? '' : data.video_url || '',
           desktopPosterUrl: data.desktop_poster_url || undefined,
           mobilePosterUrl: data.mobile_poster_url || undefined,
           featuredBrandsText: data.featured_brands_text || INITIAL_HERO_CONFIG.featuredBrandsText,
@@ -2470,7 +2580,26 @@ export async function getStoredHeroConfig(): Promise<HeroBannerConfig> {
   const local = localStorage.getItem(STORAGE_KEYS.HERO_CMS)
   if (local) {
     try {
-      return { ...INITIAL_HERO_CONFIG, ...JSON.parse(local) }
+      const parsed = JSON.parse(local)
+      const isLegacyLocal =
+        parsed.headlinePrefix === 'Next-Gen Luxury:' &&
+        parsed.headlineHighlight === 'Middle Eastern Oud'
+      if (isLegacyLocal) {
+        return {
+          ...parsed,
+          headlinePrefix: INITIAL_HERO_CONFIG.headlinePrefix,
+          headlineHighlight: INITIAL_HERO_CONFIG.headlineHighlight,
+          headlineSuffix: INITIAL_HERO_CONFIG.headlineSuffix,
+          subtitle: INITIAL_HERO_CONFIG.subtitle,
+          primaryCtaText: INITIAL_HERO_CONFIG.primaryCtaText,
+          videoUrl: parsed.videoUrl === '/videos/hero.mp4' ? '' : parsed.videoUrl || '',
+        }
+      }
+      return {
+        ...INITIAL_HERO_CONFIG,
+        ...parsed,
+        videoUrl: parsed.videoUrl === '/videos/hero.mp4' ? '' : parsed.videoUrl || '',
+      }
     } catch {
       // ignore
     }
@@ -2485,7 +2614,7 @@ export async function saveStoredHeroConfig(config: HeroBannerConfig): Promise<He
   }
   try {
     const supabase = createClient()
-    await supabase.from('hero_banners').upsert({
+    const { error } = await supabase.from('hero_banners').upsert({
       id: 'primary_hero',
       badge_text: config.badgeText,
       headline_prefix: config.headlinePrefix,
@@ -2504,8 +2633,13 @@ export async function saveStoredHeroConfig(config: HeroBannerConfig): Promise<He
       spotlight_label: config.spotlightLabel ?? null,
       updated_at: new Date().toISOString(),
     })
-  } catch {
-    // ignore
+    if (error) {
+      recordSyncStatus('hero_banners', false, 'local', 1, error.message)
+    } else {
+      recordSyncStatus('hero_banners', true, 'supabase', 1)
+    }
+  } catch (err: any) {
+    recordSyncStatus('hero_banners', false, 'local', 1, err?.message)
   }
   return config
 }
@@ -2543,7 +2677,14 @@ export async function getStoredBrands(): Promise<BrandPartner[]> {
   }
 
   const local = safeReadLocalArray<BrandPartner>(STORAGE_KEYS.BRANDS_CMS)
-  return local.length > 0 ? local : INITIAL_BRAND_PARTNERS
+  const isLegacyUnbrandedSeed =
+    local.length > 0 &&
+    local.every((b) => /^br-[1-8]$/.test(b.id) && !b.logoUrl)
+  if (local.length === 0 || isLegacyUnbrandedSeed) {
+    safeWriteLocal(STORAGE_KEYS.BRANDS_CMS, INITIAL_BRAND_PARTNERS)
+    return INITIAL_BRAND_PARTNERS
+  }
+  return local
 }
 
 export async function saveStoredBrand(brand: BrandPartner): Promise<BrandPartner[]> {
@@ -2557,21 +2698,33 @@ export async function saveStoredBrand(brand: BrandPartner): Promise<BrandPartner
   }
   try {
     const supabase = createClient()
-    await supabase.from('brand_partners').upsert({
-      id: brand.id,
-      name: brand.name,
-      origin: brand.origin,
-      specialty: brand.specialty,
-      link: brand.link,
-      tier: brand.tier,
-      logo_url: brand.logoUrl ?? null,
-      featured: !!brand.featured,
-      show_in_header: brand.showInHeader,
-      show_in_hero: brand.showInHero,
-      active: brand.active,
-    })
-  } catch {
-    // ignore
+    // Ensure initial catalog is not lost if Supabase brand_partners table was empty before this first edit
+    const { count } = await supabase
+      .from('brand_partners')
+      .select('id', { count: 'exact', head: true })
+
+    const rowsToUpsert = (count === 0 ? updatedList : [brand]).map((b) => ({
+      id: b.id,
+      name: b.name,
+      origin: b.origin,
+      specialty: b.specialty,
+      link: b.link,
+      tier: b.tier,
+      logo_url: b.logoUrl ?? null,
+      featured: !!b.featured,
+      show_in_header: b.showInHeader,
+      show_in_hero: !!b.showInHero,
+      active: b.active !== false,
+    }))
+
+    const { error } = await supabase.from('brand_partners').upsert(rowsToUpsert)
+    if (error) {
+      recordSyncStatus('brand_partners', false, 'local', updatedList.length, error.message)
+    } else {
+      recordSyncStatus('brand_partners', true, 'supabase', updatedList.length)
+    }
+  } catch (err: any) {
+    recordSyncStatus('brand_partners', false, 'local', updatedList.length, err?.message)
   }
   return updatedList
 }
@@ -2585,11 +2738,75 @@ export async function deleteStoredBrand(id: string): Promise<BrandPartner[]> {
   }
   try {
     const supabase = createClient()
-    await supabase.from('brand_partners').delete().eq('id', id)
-  } catch {
-    // ignore
+    const { count } = await supabase
+      .from('brand_partners')
+      .select('id', { count: 'exact', head: true })
+
+    if (count === 0 && updatedList.length > 0) {
+      await supabase.from('brand_partners').upsert(
+        updatedList.map((b) => ({
+          id: b.id,
+          name: b.name,
+          origin: b.origin,
+          specialty: b.specialty,
+          link: b.link,
+          tier: b.tier,
+          logo_url: b.logoUrl ?? null,
+          featured: !!b.featured,
+          show_in_header: b.showInHeader,
+          show_in_hero: !!b.showInHero,
+          active: b.active !== false,
+        }))
+      )
+    }
+    const { error } = await supabase.from('brand_partners').delete().eq('id', id)
+    if (error) {
+      recordSyncStatus('brand_partners', false, 'local', updatedList.length, error.message)
+    } else {
+      recordSyncStatus('brand_partners', true, 'supabase', updatedList.length)
+    }
+  } catch (err: any) {
+    recordSyncStatus('brand_partners', false, 'local', updatedList.length, err?.message)
   }
   return updatedList
+}
+
+/**
+ * Replaces the active brand_partners catalog in Supabase & local cache with the
+ * curated INITIAL_BRAND_PARTNERS (verified official logos + classifications).
+ */
+export async function resetStoredBrandsToOfficial(): Promise<BrandPartner[]> {
+  safeWriteLocal(STORAGE_KEYS.BRANDS_CMS, INITIAL_BRAND_PARTNERS)
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('tsm-cms-updated'))
+  }
+  try {
+    const supabase = createClient()
+    // Remove prior stale rows first, then insert the curated official houses
+    await supabase.from('brand_partners').delete().neq('id', '')
+    const rows = INITIAL_BRAND_PARTNERS.map((b) => ({
+      id: b.id,
+      name: b.name,
+      origin: b.origin,
+      specialty: b.specialty,
+      link: b.link,
+      tier: b.tier,
+      logo_url: b.logoUrl ?? null,
+      featured: !!b.featured,
+      show_in_header: b.showInHeader,
+      show_in_hero: !!b.showInHero,
+      active: b.active !== false,
+    }))
+    const { error } = await supabase.from('brand_partners').upsert(rows)
+    if (error) {
+      recordSyncStatus('brand_partners', false, 'local', INITIAL_BRAND_PARTNERS.length, error.message)
+    } else {
+      recordSyncStatus('brand_partners', true, 'supabase', INITIAL_BRAND_PARTNERS.length)
+    }
+  } catch (err: any) {
+    recordSyncStatus('brand_partners', false, 'local', INITIAL_BRAND_PARTNERS.length, err?.message)
+  }
+  return INITIAL_BRAND_PARTNERS
 }
 
 export async function getStoredPolicies(): Promise<PolicyPageConfig[]> {
@@ -2734,7 +2951,7 @@ export async function deleteStoredArticle(id: string): Promise<BlogArticle[]> {
 export async function syncCatalogAndCmsToSupabase(): Promise<{ ok: boolean; message: string }> {
   try {
     const supabase = createClient()
-    const [prodRes, catRes, noteRes, brandRes, polRes, artRes, heroRes] = await Promise.all([
+    const [prodRes, catRes, noteRes, brandRes, polRes, artRes, heroRes, hpRes] = await Promise.all([
       supabase.from('products').upsert(PRODUCTS.map(mapProductToDb)),
       supabase.from('categories').upsert(INITIAL_CATEGORIES.map(mapCategoryToDb)),
       supabase.from('notes').upsert(INITIAL_NOTES),
@@ -2799,7 +3016,16 @@ export async function syncCatalogAndCmsToSupabase(): Promise<{ ok: boolean; mess
       }),
     ])
 
-    const errors = [prodRes.error, catRes.error, noteRes.error, brandRes.error, polRes.error, artRes.error, heroRes.error]
+    const errors = [
+      prodRes.error,
+      catRes.error,
+      noteRes.error,
+      brandRes.error,
+      polRes.error,
+      artRes.error,
+      heroRes.error,
+      hpRes.error,
+    ]
       .filter(Boolean)
       .map((e) => e!.message)
 
@@ -2821,32 +3047,32 @@ export const INITIAL_HOMEPAGE_SECTIONS: HomepageSectionsConfig = {
       id: 'men',
       label: 'Men',
       href: '/shop?gender=men',
-      image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=85',
+      image: '/images/collections/mens-collection.avif',
     },
     {
       id: 'women',
       label: 'Women',
       href: '/shop?gender=women',
-      image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=85',
+      image: '/images/collections/women-collection.avif',
     },
     {
       id: 'unisex',
       label: 'Unisex',
       href: '/shop?gender=unisex',
-      image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=85',
+      image: '/images/collections/unisex-collection.avif',
     },
     {
       id: 'new-arrival',
       label: 'New Arrival',
       href: '/shop?category=middle-eastern',
-      image: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=400&q=85',
+      image: '/images/collections/new-arrivals.webp',
       badge: '2026 Drops',
     },
     {
       id: 'sale',
       label: 'Special Sale',
       href: '/shop?q=elixir',
-      image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=400&q=85',
+      image: '/images/collections/sale.avif',
       badge: 'Limited',
     },
   ],
@@ -2865,67 +3091,112 @@ export const INITIAL_HOMEPAGE_SECTIONS: HomepageSectionsConfig = {
   lifeStages: [
     {
       id: 'teens',
-      title: 'Teens',
-      tagline: 'Fresh, vibrant signature starters',
-      vibe: 'Crisp Apple · Sparkling Bergamot',
+      title: 'Teens & College',
+      tagline: 'Light, fresh scents for everyday wear',
+      vibe: 'Fresh & Fruity',
       href: '/shop?q=fresh',
-      image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=85',
+      image: '/images/life-stage/teen.avif',
     },
     {
       id: 'young-professionals',
-      title: 'Young Professionals',
-      tagline: 'Executive boardroom confidence',
-      vibe: 'Noble Lavender · Haitian Vetiver',
+      title: 'Working Professionals',
+      tagline: 'Clean, confident scents for office & meetings',
+      vibe: 'Clean & Woody',
       href: '/shop?category=designer',
-      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=85',
+      image: '/images/life-stage/young-professional.avif',
     },
     {
       id: 'gen-z',
       title: 'Gen-Z',
-      tagline: 'Viral beast-mode compliments',
-      vibe: 'Bourbon Vanilla · Tonka Bean',
+      tagline: 'Bold, trendy perfumes that get compliments',
+      vibe: 'Sweet & Long-Lasting',
       href: '/shop?category=extraits',
-      image: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=85',
+      image: '/images/life-stage/genz.avif',
     },
     {
       id: 'newlyweds',
-      title: 'Newlyweds',
-      tagline: 'Intimate luxury romantic aura',
-      vibe: 'Persian Saffron · Taif Rose · Aged Oud',
+      title: 'Newlyweds & Couples',
+      tagline: 'Warm, romantic fragrances for evenings together',
+      vibe: 'Rose & Warm Amber',
       href: '/shop?category=middle-eastern',
-      image: 'https://images.unsplash.com/photo-1522529599102-193c0d76b5b6?auto=format&fit=crop&w=800&q=85',
+      image: '/images/life-stage/newly-weds.avif',
     },
   ],
   occasions: [
     {
       id: 'everyday',
       title: 'Everyday',
-      desc: 'Easygoing picks for your daily routine.',
+      desc: 'Fresh, light scents made for your daily routine.',
       href: '/shop?q=fresh',
-      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=85',
+      image: '/images/occasions/everyday.avif',
     },
     {
       id: 'work-meetings',
       title: 'Work & Meetings',
-      desc: 'Subtle scents for shared spaces.',
+      desc: 'Clean, subtle perfumes for office and shared spaces.',
       href: '/shop?category=french-niche',
-      image: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=800&q=85',
+      image: '/images/occasions/work-and-meeting.avif',
     },
     {
       id: 'date-night',
       title: 'Date Night',
-      desc: 'Scents for your evening plans.',
+      desc: 'Warm, inviting fragrances for dinner and evening plans.',
       href: '/shop?q=vanilla',
-      image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=85',
+      image: '/images/occasions/day-night.avif',
     },
     {
       id: 'evenings-celebrations',
       title: 'Evenings & Celebrations',
-      desc: 'Expressive picks for special occasions.',
+      desc: 'Rich, long-lasting perfumes for weddings and parties.',
       href: '/shop?category=middle-eastern',
-      image: 'https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?auto=format&fit=crop&w=800&q=85',
+      image: '/images/occasions/evenings-and-celeberation.avif',
     },
   ],
+}
+
+function upgradeLegacyAvatarImages(list?: AvatarCategoryItem[]): AvatarCategoryItem[] {
+  if (!Array.isArray(list) || list.length === 0) return INITIAL_HOMEPAGE_SECTIONS.avatarCategories
+  const legacyMap: Record<string, string> = {
+    men: '/images/collections/mens-collection.avif',
+    women: '/images/collections/women-collection.avif',
+    unisex: '/images/collections/unisex-collection.avif',
+    'new-arrival': '/images/collections/new-arrivals.webp',
+    sale: '/images/collections/sale.avif',
+  }
+  const legacyUrls = new Set([
+    'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=85',
+    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=85',
+    'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=85',
+    'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=400&q=85',
+    'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=400&q=85',
+  ])
+  return list.map((item) =>
+    legacyMap[item.id] && (!item.image || legacyUrls.has(item.image))
+      ? { ...item, image: legacyMap[item.id] }
+      : item
+  )
+}
+
+function upgradeLegacyLifeStages(list?: LifeStageItem[]): LifeStageItem[] {
+  if (!Array.isArray(list) || list.length === 0) return INITIAL_HOMEPAGE_SECTIONS.lifeStages
+  const defaultsById = new Map(INITIAL_HOMEPAGE_SECTIONS.lifeStages.map((s) => [s.id, s]))
+  return list.map((item) => {
+    const def = defaultsById.get(item.id)
+    if (!def) return item
+    const isLegacyImage = !item.image || item.image.includes('images.unsplash.com')
+    return isLegacyImage ? def : item
+  })
+}
+
+function upgradeLegacyOccasions(list?: OccasionCardItem[]): OccasionCardItem[] {
+  if (!Array.isArray(list) || list.length === 0) return INITIAL_HOMEPAGE_SECTIONS.occasions
+  const defaultsById = new Map(INITIAL_HOMEPAGE_SECTIONS.occasions.map((o) => [o.id, o]))
+  return list.map((item) => {
+    const def = defaultsById.get(item.id)
+    if (!def) return item
+    const isLegacyImage = !item.image || item.image.includes('images.unsplash.com')
+    return isLegacyImage ? def : item
+  })
 }
 
 export async function getStoredHomepageSections(): Promise<HomepageSectionsConfig> {
@@ -2943,10 +3214,10 @@ export async function getStoredHomepageSections(): Promise<HomepageSectionsConfi
       recordSyncStatus('homepage_sections', true, 'supabase', data ? 1 : 0)
       if (data?.payload) {
         const merged: HomepageSectionsConfig = {
-          avatarCategories: data.payload.avatarCategories || INITIAL_HOMEPAGE_SECTIONS.avatarCategories,
+          avatarCategories: upgradeLegacyAvatarImages(data.payload.avatarCategories),
           kindOfDay: { ...INITIAL_HOMEPAGE_SECTIONS.kindOfDay, ...(data.payload.kindOfDay || {}) },
-          lifeStages: data.payload.lifeStages || INITIAL_HOMEPAGE_SECTIONS.lifeStages,
-          occasions: data.payload.occasions || INITIAL_HOMEPAGE_SECTIONS.occasions,
+          lifeStages: upgradeLegacyLifeStages(data.payload.lifeStages),
+          occasions: upgradeLegacyOccasions(data.payload.occasions),
         }
         safeWriteLocal(STORAGE_KEYS.HOMEPAGE_CMS, merged)
         return merged
@@ -2963,10 +3234,10 @@ export async function getStoredHomepageSections(): Promise<HomepageSectionsConfi
     try {
       const parsed = JSON.parse(local)
       return {
-        avatarCategories: parsed.avatarCategories || INITIAL_HOMEPAGE_SECTIONS.avatarCategories,
+        avatarCategories: upgradeLegacyAvatarImages(parsed.avatarCategories),
         kindOfDay: { ...INITIAL_HOMEPAGE_SECTIONS.kindOfDay, ...(parsed.kindOfDay || {}) },
-        lifeStages: parsed.lifeStages || INITIAL_HOMEPAGE_SECTIONS.lifeStages,
-        occasions: parsed.occasions || INITIAL_HOMEPAGE_SECTIONS.occasions,
+        lifeStages: upgradeLegacyLifeStages(parsed.lifeStages),
+        occasions: upgradeLegacyOccasions(parsed.occasions),
       }
     } catch {
       // ignore
@@ -2998,6 +3269,44 @@ export async function saveStoredHomepageSections(
 // ──────────────────────────────────────────────
 // 15. ATOMIC STOCK RESERVATION & IMMUTABLE LEDGER ADJUSTMENT
 // ──────────────────────────────────────────────
+export function getNormalizedProductVariants(product: Product): ProductVariant[] {
+  if (product.variants && product.variants.length > 0) {
+    return product.variants.map((v) => ({
+      ...v,
+      stock_reserved: Number(v.stock_reserved ?? 0),
+      stock_on_hand: Number(v.stock_on_hand ?? 0),
+      stock_available:
+        v.stock_available != null
+          ? Number(v.stock_available)
+          : Math.max(0, Number(v.stock_on_hand ?? 0) - Number(v.stock_reserved ?? 0)),
+      low_stock_threshold: Number(v.low_stock_threshold ?? 5),
+    }))
+  }
+
+  const parsedVol = parseInt(product.size || '100', 10)
+  const volumeMl = !Number.isNaN(parsedVol) && parsedVol > 0 ? parsedVol : 100
+  const slugCode = product.id.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase() || 'FRG'
+  const fallbackStock = product.inStock ? 25 : 0
+
+  return [
+    {
+      id: `v-${product.id}-${volumeMl}`,
+      sku: `TSM-${slugCode}-${volumeMl}`,
+      volume_ml: volumeMl,
+      concentration: product.concentration || 'Extrait de Parfum',
+      mrp: Number(product.originalPrice || product.price || 0),
+      price: Number(product.price || 0),
+      landed_cost: Math.round(Number(product.price || 0) * 0.45),
+      stock_on_hand: fallbackStock,
+      stock_reserved: 0,
+      stock_available: fallbackStock,
+      weight_grams: volumeMl >= 90 ? 450 : 280,
+      low_stock_threshold: 5,
+      is_active: true,
+    },
+  ]
+}
+
 export async function adjustProductVariantStock(params: {
   productId: string
   variantSku: string
@@ -3011,8 +3320,15 @@ export async function adjustProductVariantStock(params: {
   let newBalance = 0
 
   if (prod) {
-    const updatedVariants = (prod.variants || []).map((v) => {
-      if (v.sku.toUpperCase() !== params.variantSku.toUpperCase()) return v
+    const baseVariants = getNormalizedProductVariants(prod)
+    const hasExactSku = baseVariants.some(
+      (v) => v.sku.toUpperCase() === params.variantSku.toUpperCase()
+    )
+    const updatedVariants = baseVariants.map((v, idx) => {
+      const isMatch = hasExactSku
+        ? v.sku.toUpperCase() === params.variantSku.toUpperCase()
+        : idx === 0
+      if (!isMatch) return v
       const nextOnHand = Math.max(0, v.stock_on_hand + params.deltaQty)
       const nextAvail = Math.max(0, nextOnHand - (v.stock_reserved || 0))
       newBalance = nextOnHand
@@ -3023,14 +3339,11 @@ export async function adjustProductVariantStock(params: {
       }
     })
 
-    const nextProd: Product =
-      updatedVariants.length > 0
-        ? {
-            ...prod,
-            variants: updatedVariants,
-            inStock: updatedVariants.some((v) => v.stock_available > 0 && v.is_active !== false),
-          }
-        : prod
+    const nextProd: Product = {
+      ...prod,
+      variants: updatedVariants,
+      inStock: updatedVariants.some((v) => v.stock_available > 0 && v.is_active !== false),
+    }
 
     await saveStoredProduct(nextProd)
   }
@@ -3071,10 +3384,11 @@ export async function reserveAndCommitCartStock(
   // Pre-validate every item's available inventory before committing
   for (const item of items) {
     const prod = currentProducts.find((p) => p.id === item.productId)
-    if (prod?.variants && prod.variants.length > 0) {
+    if (prod) {
+      const normalizedVars = getNormalizedProductVariants(prod)
       const variant =
-        prod.variants.find((v) => v.sku.toUpperCase() === item.variantSku.toUpperCase()) ||
-        prod.variants[0]
+        normalizedVars.find((v) => v.sku.toUpperCase() === item.variantSku.toUpperCase()) ||
+        normalizedVars[0]
       if (variant && variant.stock_available < item.quantity) {
         return {
           ok: false,
@@ -3082,11 +3396,12 @@ export async function reserveAndCommitCartStock(
           balances,
         }
       }
-    } else if (prod && !prod.inStock) {
-      return {
-        ok: false,
-        error: `${prod.name} is currently out of stock.`,
-        balances,
+      if (!prod.inStock && (!variant || variant.stock_available <= 0)) {
+        return {
+          ok: false,
+          error: `${prod.name} is currently out of stock.`,
+          balances,
+        }
       }
     }
   }
@@ -3129,15 +3444,16 @@ export async function reserveAndCommitCartStock(
 
     if (resolvedBalance === null) {
       const prod = currentProducts.find((p) => p.id === item.productId)
-      if (prod?.variants && prod.variants.length > 0) {
+      if (prod) {
+        const normalizedVars = getNormalizedProductVariants(prod)
         const targetVar =
-          prod.variants.find((v) => v.sku.toUpperCase() === item.variantSku.toUpperCase()) ||
-          prod.variants[0]
+          normalizedVars.find((v) => v.sku.toUpperCase() === item.variantSku.toUpperCase()) ||
+          normalizedVars[0]
         const nextOnHand = Math.max(0, targetVar.stock_on_hand - item.quantity)
         const nextAvail = Math.max(0, nextOnHand - (targetVar.stock_reserved || 0))
         resolvedBalance = nextOnHand
 
-        const updatedVariants = prod.variants.map((v) =>
+        const updatedVariants = normalizedVars.map((v) =>
           v.id === targetVar.id
             ? { ...v, stock_on_hand: nextOnHand, stock_available: nextAvail }
             : v
@@ -3168,4 +3484,1169 @@ export async function reserveAndCommitCartStock(
   }
 
   return { ok: true, balances }
+}
+
+// ──────────────────────────────────────────────
+// 16. REELS & VIDEO MANAGER PERSISTENCE
+// ──────────────────────────────────────────────
+const DEFAULT_REEL_LINKS: Record<string, { thumbnail: string; productId: string; sku: string }> = {
+  'reel-middle-eastern': {
+    thumbnail: '/images/products/laathani.webp',
+    productId: 'laathani-extrait',
+    sku: 'TSM-LAA-100',
+  },
+  'reel-seduction': {
+    thumbnail: '/images/products/supremacy.webp',
+    productId: 'supremacy-not-only-intense',
+    sku: 'TSM-SUP-100',
+  },
+  'reel-fall-autumn': {
+    thumbnail: '/images/products/stronger-with-you.webp',
+    productId: '9pm-edp',
+    sku: 'TSM-9PM-100',
+  },
+  'reel-summer-fresh': {
+    thumbnail: '/images/products/sauvage-edt.webp',
+    productId: 'sauvage-elixir',
+    sku: 'TSM-SAU-60',
+  },
+  'reel-this-or-that': {
+    thumbnail: '/images/products/nocturno.webp',
+    productId: 'nocturno-elixir',
+    sku: 'TSM-NOC-100',
+  },
+  'reel-sexiest-men': {
+    thumbnail: '/images/products/sauvage-elixir.webp',
+    productId: 'sauvage-elixir',
+    sku: 'TSM-SAU-60',
+  },
+  'reel-luxury-women': {
+    thumbnail: '/images/products/oud-and-roses.webp',
+    productId: 'oud-and-roses',
+    sku: 'TSM-OUD-60',
+  },
+}
+
+export const INITIAL_REELS: StorefrontReel[] = COMMUNITY_REELS.map((r, idx) => {
+  const meta = DEFAULT_REEL_LINKS[r.id] || {
+    thumbnail: '/images/products/nocturno.webp',
+    productId: 'nocturno-elixir',
+    sku: 'TSM-NOC-100',
+  }
+  return {
+    id: r.id,
+    caption: r.caption,
+    handle: r.handle,
+    views: r.views,
+    videoUrl: r.videoUrl,
+    thumbnailUrl: meta.thumbnail,
+    linkedProductId: meta.productId,
+    linkedSku: meta.sku,
+    displayOrder: idx + 1,
+    active: true,
+  }
+})
+
+function mapReelFromDb(row: Record<string, any>): StorefrontReel {
+  return {
+    id: String(row.id),
+    caption: row.caption || '',
+    handle: row.handle || '@thescentmaverick',
+    views: row.views || '10k',
+    videoUrl: row.video_url ?? row.videoUrl ?? '',
+    embedUrl: row.embed_url ?? row.embedUrl ?? undefined,
+    thumbnailUrl: row.thumbnail_url ?? row.thumbnailUrl ?? '/images/products/nocturno.webp',
+    linkedProductId: row.linked_product_id ?? row.linkedProductId ?? undefined,
+    linkedSku: row.linked_sku ?? row.linkedSku ?? undefined,
+    displayOrder: Number(row.display_order ?? row.displayOrder ?? 1),
+    active: row.active !== false,
+  }
+}
+
+function mapReelToDb(r: StorefrontReel): Record<string, any> {
+  return {
+    id: r.id,
+    caption: r.caption,
+    handle: r.handle,
+    views: r.views,
+    video_url: r.videoUrl ?? null,
+    embed_url: r.embedUrl ?? null,
+    thumbnail_url: r.thumbnailUrl ?? null,
+    linked_product_id: r.linkedProductId ?? null,
+    linked_sku: r.linkedSku ?? null,
+    display_order: r.displayOrder,
+    active: r.active !== false,
+  }
+}
+
+export async function getStoredReels(): Promise<StorefrontReel[]> {
+  if (typeof window === 'undefined') return INITIAL_REELS
+
+  try {
+    const supabase = createClient()
+    const { data, error } = await supabase
+      .from('storefront_reels')
+      .select('*')
+      .order('display_order', { ascending: true })
+    if (!error && data) {
+      const mapped = data.map(mapReelFromDb)
+      recordSyncStatus('storefront_reels', true, 'supabase', mapped.length)
+      if (mapped.length > 0) {
+        safeWriteLocal(STORAGE_KEYS.REELS_CMS, mapped)
+        return mapped
+      }
+      const local = safeReadLocalArray<StorefrontReel>(STORAGE_KEYS.REELS_CMS)
+      return local.length > 0
+        ? local.sort((a, b) => a.displayOrder - b.displayOrder)
+        : INITIAL_REELS
+    }
+    recordSyncStatus('storefront_reels', false, 'local', INITIAL_REELS.length, error?.message)
+  } catch (err: any) {
+    recordSyncStatus('storefront_reels', false, 'local', INITIAL_REELS.length, err?.message)
+  }
+
+  const local = safeReadLocalArray<StorefrontReel>(STORAGE_KEYS.REELS_CMS)
+  return local.length > 0
+    ? local.sort((a, b) => a.displayOrder - b.displayOrder)
+    : INITIAL_REELS
+}
+
+export async function saveStoredReel(reel: StorefrontReel): Promise<StorefrontReel[]> {
+  const current = await getStoredReels()
+  const exists = current.some((r) => r.id === reel.id)
+  const updatedList = (
+    exists ? current.map((r) => (r.id === reel.id ? reel : r)) : [reel, ...current]
+  ).sort((a, b) => a.displayOrder - b.displayOrder)
+
+  safeWriteLocal(STORAGE_KEYS.REELS_CMS, updatedList)
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('tsm-cms-updated'))
+  }
+
+  try {
+    const supabase = createClient()
+    const { error } = await supabase.from('storefront_reels').upsert(mapReelToDb(reel))
+    if (!error) recordSyncStatus('storefront_reels', true, 'supabase', updatedList.length)
+  } catch {
+    // ignore
+  }
+
+  return updatedList
+}
+
+export async function deleteStoredReel(id: string): Promise<StorefrontReel[]> {
+  const current = await getStoredReels()
+  const updatedList = current.filter((r) => r.id !== id)
+  safeWriteLocal(STORAGE_KEYS.REELS_CMS, updatedList)
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('tsm-cms-updated'))
+  }
+
+  try {
+    const supabase = createClient()
+    await supabase.from('storefront_reels').delete().eq('id', id)
+  } catch {
+    // ignore
+  }
+
+  return updatedList
+}
+
+// ──────────────────────────────────────────────
+// 17. USER, PHONE NUMBER & EMAIL BLOCKLIST PERSISTENCE (ZERO MOCK DATA)
+// ──────────────────────────────────────────────
+export function normalizeIdentifierValue(
+  value: string,
+  type: BlockedIdentifier['identifierType']
+): string {
+  const trimmed = value.trim()
+  if (type === 'phone') {
+    const digits = trimmed.replace(/\D/g, '')
+    return digits.length >= 10 ? digits.slice(-10) : digits
+  }
+  return trimmed.toLowerCase()
+}
+
+function mapBlockedFromDb(row: Record<string, any>): BlockedIdentifier {
+  return {
+    id: String(row.id),
+    identifier: row.identifier || '',
+    identifierType: row.identifier_type ?? row.identifierType ?? 'phone',
+    customerName: row.customer_name ?? row.customerName ?? undefined,
+    reason: row.reason || 'Fake COD / RTO Abuser',
+    blockedDate: row.blocked_date ?? row.blockedDate ?? '',
+    createdAt: row.created_at ?? row.createdAt ?? undefined,
+  }
+}
+
+export async function getStoredBlockedList(): Promise<BlockedIdentifier[]> {
+  if (typeof window === 'undefined') return []
+
+  try {
+    const supabase = createClient()
+    const { data, error } = await supabase
+      .from('blocked_identifiers')
+      .select('*')
+      .order('created_at', { ascending: false })
+    if (!error && data) {
+      const mapped = data.map(mapBlockedFromDb)
+      recordSyncStatus('blocked_identifiers', true, 'supabase', mapped.length)
+      safeWriteLocal(STORAGE_KEYS.BLOCKED_LIST, mapped)
+      return mapped
+    }
+    recordSyncStatus('blocked_identifiers', false, 'local', 0, error?.message)
+  } catch (err: any) {
+    recordSyncStatus('blocked_identifiers', false, 'local', 0, err?.message)
+  }
+
+  return safeReadLocalArray<BlockedIdentifier>(STORAGE_KEYS.BLOCKED_LIST)
+}
+
+export async function blockIdentifier(entry: {
+  identifier: string
+  identifierType: BlockedIdentifier['identifierType']
+  customerName?: string
+  reason: string
+}): Promise<BlockedIdentifier[]> {
+  const current = await getStoredBlockedList()
+  const normalized = normalizeIdentifierValue(entry.identifier, entry.identifierType)
+  if (!normalized) return current
+
+  const nowDateLabel = new Date().toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata',
+  })
+
+  const existing = current.find(
+    (b) =>
+      normalizeIdentifierValue(b.identifier, b.identifierType) === normalized &&
+      b.identifierType === entry.identifierType
+  )
+
+  const record: BlockedIdentifier = {
+    id: existing?.id || `blk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    identifier: normalized,
+    identifierType: entry.identifierType,
+    customerName: entry.customerName?.trim() || existing?.customerName,
+    reason: entry.reason.trim() || 'Fake COD / RTO Abuser',
+    blockedDate: existing?.blockedDate || nowDateLabel,
+    createdAt: existing?.createdAt || new Date().toISOString(),
+  }
+
+  const updatedList = existing
+    ? current.map((b) => (b.id === record.id ? record : b))
+    : [record, ...current]
+
+  safeWriteLocal(STORAGE_KEYS.BLOCKED_LIST, updatedList)
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('tsm-blocked-updated'))
+  }
+
+  try {
+    const supabase = createClient()
+    const { error } = await supabase.from('blocked_identifiers').upsert(
+      {
+        id: record.id,
+        identifier: record.identifier,
+        identifier_type: record.identifierType,
+        customer_name: record.customerName ?? null,
+        reason: record.reason,
+        blocked_date: record.blockedDate,
+        created_at: record.createdAt,
+      },
+      { onConflict: 'identifier' }
+    )
+    if (!error) recordSyncStatus('blocked_identifiers', true, 'supabase', updatedList.length)
+  } catch {
+    // ignore
+  }
+
+  return updatedList
+}
+
+export async function unblockIdentifier(id: string): Promise<BlockedIdentifier[]> {
+  const current = await getStoredBlockedList()
+  const updatedList = current.filter((b) => b.id !== id)
+
+  safeWriteLocal(STORAGE_KEYS.BLOCKED_LIST, updatedList)
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('tsm-blocked-updated'))
+  }
+
+  try {
+    const supabase = createClient()
+    await supabase.from('blocked_identifiers').delete().eq('id', id)
+  } catch {
+    // ignore
+  }
+
+  return updatedList
+}
+
+export async function checkCheckoutBlocked(params: {
+  phone: string
+  email?: string
+}): Promise<{ blocked: boolean; reason?: string }> {
+  const normPhone = normalizeIdentifierValue(params.phone || '', 'phone')
+  const normEmail = normalizeIdentifierValue(params.email || '', 'email')
+
+  // Prefer server-side SECURITY DEFINER RPC (safe under strict RLS)
+  try {
+    const supabase = createClient()
+    const { data, error } = await supabase.rpc('check_checkout_blocked', {
+      p_phone: normPhone,
+      p_email: normEmail,
+    })
+    if (!error && data && typeof data.blocked === 'boolean') {
+      return {
+        blocked: data.blocked,
+        reason: data.reason || undefined,
+      }
+    }
+  } catch {
+    // Fall back to direct read if RPC is not yet provisioned
+  }
+
+  const [blockedList, customers] = await Promise.all([
+    getStoredBlockedList(),
+    getStoredCustomers(),
+  ])
+
+  const matchedBlock = blockedList.find((b) => {
+    const target = normalizeIdentifierValue(b.identifier, b.identifierType)
+    if (normPhone && b.identifierType === 'phone' && target === normPhone) return true
+    if (normEmail && (b.identifierType === 'email' || b.identifierType === 'account') && target === normEmail) {
+      return true
+    }
+    if (normPhone && target === normPhone) return true
+    return false
+  })
+
+  if (matchedBlock) {
+    return {
+      blocked: true,
+      reason: matchedBlock.reason || 'This phone/email has been restricted from placing orders.',
+    }
+  }
+
+  // Also check Suspended Customer CRM accounts
+  const suspendedCustomer = customers.find(
+    (c) =>
+      c.status === 'Suspended' &&
+      ((normEmail && c.email.toLowerCase() === normEmail) ||
+        (normPhone && normalizeIdentifierValue(c.phone, 'phone') === normPhone))
+  )
+
+  if (suspendedCustomer) {
+    return {
+      blocked: true,
+      reason: 'Customer account suspended due to order policy violation.',
+    }
+  }
+
+  return { blocked: false }
+}
+
+// ──────────────────────────────────────────────
+// 18. MANUAL / OFFLINE POS SALE CREATION (Stock Deduct + Order + CRM + Analytics)
+// ──────────────────────────────────────────────
+export interface ManualPosSaleItemInput {
+  productId: string
+  variantSku: string
+  quantity: number
+  unitSalePrice: number
+}
+
+export async function createManualPosSale(params: {
+  items: ManualPosSaleItemInput[]
+  paymentMode: 'Cash' | 'UPI' | 'Bank Transfer'
+  customerName: string
+  customerPhone: string
+  customerCity?: string
+  notes?: string
+  channelLabel?: string
+  actor?: string
+}): Promise<{
+  ok: boolean
+  error?: string
+  order?: Order
+  orders?: Order[]
+  products?: Product[]
+  ledger?: InventoryLedgerEntry[]
+}> {
+  if (!params.items || params.items.length === 0) {
+    return { ok: false, error: 'Please select at least one product and variant.' }
+  }
+
+  const [currentProducts, settings] = await Promise.all([
+    getStoredProducts(),
+    getStoredSettings(),
+  ])
+  const resolvedLines: {
+    product: Product
+    variant: ProductVariant
+    quantity: number
+    unitSalePrice: number
+    lineTotal: number
+  }[] = []
+
+  // Track requested quantity per product+sku in case the same variant appears twice
+  const requestedPerKey: Record<string, number> = {}
+
+  for (const item of params.items) {
+    const prod = currentProducts.find((p) => p.id === item.productId)
+    if (!prod) {
+      return { ok: false, error: 'Selected fragrance was not found in the catalog.' }
+    }
+    const variants = getNormalizedProductVariants(prod)
+    const variant =
+      variants.find((v) => v.sku.toUpperCase() === item.variantSku.toUpperCase()) || variants[0]
+    if (!variant) {
+      return { ok: false, error: `No active variant found for ${prod.name}.` }
+    }
+    const qty = Math.max(1, Math.floor(Number(item.quantity || 1)))
+    const unitPrice = Math.max(0, Number(item.unitSalePrice ?? variant.price))
+    const key = `${prod.id}::${variant.sku.toUpperCase()}`
+    requestedPerKey[key] = (requestedPerKey[key] || 0) + qty
+
+    if (variant.stock_available < requestedPerKey[key]) {
+      return {
+        ok: false,
+        error: `Insufficient available stock for ${prod.name} (${variant.volume_ml}ml · ${variant.sku}). Available: ${variant.stock_available}, Requested: ${requestedPerKey[key]}.`,
+      }
+    }
+
+    resolvedLines.push({
+      product: prod,
+      variant,
+      quantity: qty,
+      unitSalePrice: unitPrice,
+      lineTotal: unitPrice * qty,
+    })
+  }
+
+  const totalAmount = resolvedLines.reduce((acc, l) => acc + l.lineTotal, 0)
+  const listMrpSubtotal = resolvedLines.reduce(
+    (acc, l) => acc + (l.variant.price || l.unitSalePrice) * l.quantity,
+    0
+  )
+  const discountAmount = Math.max(0, listMrpSubtotal - totalAmount)
+  const gstTax = Math.round((totalAmount * 0.18) / 1.18)
+
+  const now = new Date()
+  const orderId = `POS-${now.getTime().toString(36).toUpperCase().slice(-4)}-${Math.floor(
+    100 + Math.random() * 900
+  )}`
+  const dateFormatted = now.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+  const invoiceNum = `POS-INV-${now.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`
+  const cleanName = params.customerName.trim() || 'Offline / DM Customer'
+  const cleanPhone = params.customerPhone.trim() || 'Not Provided'
+  const cleanCity = params.customerCity?.trim() || 'Offline / Direct Handover'
+  const channelText = params.channelLabel?.trim() || 'Manual / Offline POS'
+
+  // 1. Automatically deduct stock from each sold variant & log in immutable ledger
+  let latestProducts = currentProducts
+  let latestLedger: InventoryLedgerEntry[] = await getStoredLedger()
+  for (const line of resolvedLines) {
+    const adj = await adjustProductVariantStock({
+      productId: line.product.id,
+      variantSku: line.variant.sku,
+      deltaQty: -line.quantity,
+      reason: 'MANUAL_SALE',
+      actor: params.actor?.trim() || channelText,
+      orderId,
+    })
+    latestProducts = adj.products
+    latestLedger = adj.ledger
+  }
+
+  const combinedNoteParts: string[] = []
+  if (params.channelLabel?.trim()) combinedNoteParts.push(`[${params.channelLabel.trim()}]`)
+  if (params.notes?.trim()) combinedNoteParts.push(params.notes.trim())
+
+  const phoneDigits = cleanPhone.replace(/\D/g, '').slice(-10)
+  const customerEmail = phoneDigits
+    ? `pos.${phoneDigits}@offline.thescentmaverick.in`
+    : `pos.${Date.now()}@offline.thescentmaverick.in`
+
+  const newOrder: Order = {
+    id: orderId,
+    customerName: cleanName,
+    email: customerEmail,
+    phone: cleanPhone,
+    city: cleanCity,
+    items: resolvedLines.map((l) => ({
+      productName: `${l.product.name} (${l.variant.volume_ml}ml)`,
+      quantity: l.quantity,
+      price: l.unitSalePrice,
+    })),
+    totalAmount,
+    status: 'Delivered',
+    date: dateFormatted,
+    createdAt: now.toISOString(),
+    paymentMethod: `Manual / Offline (${params.paymentMode})`,
+    customerNote: combinedNoteParts.join(' · ') || undefined,
+    shippingAddress: {
+      fullName: cleanName,
+      street: `${channelText} Sale`,
+      city: cleanCity,
+      state: 'India',
+      postcode: '000000',
+      country: 'India',
+      phone: cleanPhone,
+    },
+    detailedItems: resolvedLines.map((l) => ({
+      variantId: l.variant.id,
+      sku: l.variant.sku,
+      productName: l.product.name,
+      size: `${l.variant.volume_ml}ml`,
+      quantity: l.quantity,
+      unitPrice: l.unitSalePrice,
+      totalPrice: l.lineTotal,
+      hsnCode: settings.hsnCode || '330300',
+      taxRate: 18,
+      taxAmount: Math.round((l.lineTotal * 0.18) / 1.18),
+    })),
+    financials: {
+      subtotal: listMrpSubtotal,
+      discountAmount,
+      cgst: Math.round(gstTax / 2),
+      sgst: Math.round(gstTax / 2),
+      igst: 0,
+      totalTax: gstTax,
+      shippingFee: 0,
+      totalAmount,
+    },
+    payment: {
+      method: `Manual / Offline (${params.paymentMode})`,
+      status: 'paid',
+      paidAt: dateFormatted,
+      refundedAmount: 0,
+      refunds: [],
+    },
+    fulfillment: {
+      status: 'Delivered',
+      courier: 'Manual / Offline',
+      deliveredAt: dateFormatted,
+      isDangerousGoodsApproved: true,
+      packageWeightGrams: resolvedLines.reduce(
+        (acc, l) => acc + l.quantity * (l.variant.weight_grams || 450),
+        0
+      ),
+    },
+    invoice: {
+      invoiceNumber: invoiceNum,
+      invoiceDate: dateFormatted,
+      sellerName: settings.legalEntityName || 'Luxsiva Scentura LLP',
+      sellerGSTIN: settings.gstin || '27AAHCL8829M1Z8',
+      sellerAddress:
+        settings.registeredAddress ||
+        'Unit 402, Trade Square, Senapati Bapat Marg, Lower Parel, Mumbai, Maharashtra 400013',
+      isGift: false,
+    },
+    timeline: [
+      {
+        timestamp: dateFormatted,
+        actor: params.actor?.trim() || 'Admin POS',
+        event: `Manual / Offline Sale Recorded (${params.paymentMode})`,
+        note: `Inventory deducted automatically from vault SKUs.`,
+      },
+    ],
+  }
+
+  // 2. Log order under Orders (automatically included in Sales Analytics)
+  const updatedOrders = await createStoredOrder(newOrder)
+
+  // 3. Upsert customer profile in Customer CRM if phone or name was supplied
+  if (cleanPhone !== 'Not Provided') {
+    try {
+      const existingCustomers = await getStoredCustomers()
+      const normPhone = normalizeIdentifierValue(cleanPhone, 'phone')
+      const matchedCust = existingCustomers.find(
+        (c) => normalizeIdentifierValue(c.phone, 'phone') === normPhone
+      )
+      if (matchedCust) {
+        await saveStoredCustomer({
+          ...matchedCust,
+          orderCount: (matchedCust.orderCount || 0) + 1,
+          totalSpend: (matchedCust.totalSpend || 0) + totalAmount,
+          netSpend: (matchedCust.netSpend || 0) + totalAmount,
+          notes: params.notes?.trim()
+            ? [matchedCust.notes, `[POS ${orderId}]: ${params.notes.trim()}`]
+              .filter(Boolean)
+              .join('\n')
+            : matchedCust.notes,
+        })
+      } else {
+        await saveStoredCustomer({
+          id: `cust-${now.getTime().toString(36)}`,
+          name: cleanName,
+          email: customerEmail,
+          phone: cleanPhone,
+          city: cleanCity,
+          addresses: [
+            {
+              street: `${channelText} Buyer`,
+              city: cleanCity,
+              state: 'India',
+              postcode: '000000',
+            },
+          ],
+          orderCount: 1,
+          totalSpend: totalAmount,
+          netSpend: totalAmount,
+          joinedDate: dateFormatted.split(',')[0],
+          createdAt: now.toISOString(),
+          tier: totalAmount >= 15000 ? 'VIP Sovereign' : totalAmount >= 5000 ? 'Collector' : 'Client',
+          status: 'Active',
+          wishlistIds: [],
+          marketingOptIn: { whatsapp: true, sms: true, email: false },
+          notes: params.notes?.trim() ? `[POS ${orderId}]: ${params.notes.trim()}` : undefined,
+        })
+      }
+    } catch {
+      // CRM update non-blocking
+    }
+  }
+
+  return {
+    ok: true,
+    order: newOrder,
+    orders: updatedOrders,
+    products: latestProducts,
+    ledger: latestLedger,
+  }
+}
+
+// ──────────────────────────────────────────────
+// 19. SOCIAL LINK NORMALIZER & WHOLESALE EXPENSES / COGS TRACKER
+// ──────────────────────────────────────────────
+export function normalizeSocialUrl(
+  raw: string | undefined,
+  platform: 'instagram' | 'facebook' | 'youtube' | 'whatsapp' | 'twitter'
+): string | null {
+  const val = (raw || '').trim()
+  if (!val) return null
+  if (/^https?:\/\//i.test(val)) return val
+
+  const cleanedHandle = val.replace(/^@+/, '').trim()
+  if (!cleanedHandle) return null
+
+  switch (platform) {
+    case 'instagram':
+      return `https://instagram.com/${cleanedHandle}`
+    case 'facebook':
+      return `https://facebook.com/${cleanedHandle}`
+    case 'youtube':
+      return val.startsWith('@')
+        ? `https://youtube.com/${val}`
+        : `https://youtube.com/@${cleanedHandle}`
+    case 'twitter':
+      return `https://x.com/${cleanedHandle}`
+    case 'whatsapp': {
+      const digits = val.replace(/\D/g, '')
+      return digits ? `https://wa.me/${digits}` : null
+    }
+  }
+}
+
+export interface WholesaleExpense {
+  id: string
+  supplierName: string
+  invoiceBatch: string
+  amountPaid: number
+  purchaseDate: string // YYYY-MM-DD
+  paymentMode?: string
+  notes?: string
+  createdAt?: string
+}
+
+function mapExpenseFromDb(row: Record<string, any>): WholesaleExpense {
+  return {
+    id: String(row.id),
+    supplierName: row.supplier_name ?? row.supplierName ?? '',
+    invoiceBatch: row.invoice_batch ?? row.invoiceBatch ?? '',
+    amountPaid: Number(row.amount_paid ?? row.amountPaid ?? 0),
+    purchaseDate: row.purchase_date ?? row.purchaseDate ?? '',
+    paymentMode: row.payment_mode ?? row.paymentMode ?? 'Bank Transfer',
+    notes: row.notes ?? undefined,
+    createdAt: row.created_at ?? row.createdAt ?? undefined,
+  }
+}
+
+function mapExpenseToDb(exp: WholesaleExpense): Record<string, any> {
+  return {
+    id: exp.id,
+    supplier_name: exp.supplierName,
+    invoice_batch: exp.invoiceBatch,
+    amount_paid: exp.amountPaid,
+    purchase_date: exp.purchaseDate,
+    payment_mode: exp.paymentMode || 'Bank Transfer',
+    notes: exp.notes ?? null,
+    created_at: exp.createdAt ?? new Date().toISOString(),
+  }
+}
+
+export async function getStoredExpenses(): Promise<WholesaleExpense[]> {
+  if (typeof window === 'undefined') return []
+
+  try {
+    const supabase = createClient()
+    const { data, error } = await supabase
+      .from('wholesale_expenses')
+      .select('*')
+      .order('purchase_date', { ascending: false })
+    if (!error && data) {
+      const mapped = data.map(mapExpenseFromDb)
+      recordSyncStatus('wholesale_expenses', true, 'supabase', mapped.length)
+      safeWriteLocal(STORAGE_KEYS.WHOLESALE_EXPENSES, mapped)
+      return mapped
+    }
+    recordSyncStatus('wholesale_expenses', false, 'local', 0, error?.message)
+  } catch (err: any) {
+    recordSyncStatus('wholesale_expenses', false, 'local', 0, err?.message || 'Query failed')
+  }
+
+  return safeReadLocalArray<WholesaleExpense>(STORAGE_KEYS.WHOLESALE_EXPENSES)
+}
+
+export async function saveStoredExpense(expense: WholesaleExpense): Promise<WholesaleExpense[]> {
+  const current = await getStoredExpenses()
+  const exists = current.some((e) => e.id === expense.id)
+  const withTimestamp: WholesaleExpense = {
+    ...expense,
+    createdAt: expense.createdAt || new Date().toISOString(),
+  }
+  const updatedList = (
+    exists
+      ? current.map((e) => (e.id === expense.id ? withTimestamp : e))
+      : [withTimestamp, ...current]
+  ).sort((a, b) => (b.purchaseDate || '').localeCompare(a.purchaseDate || ''))
+
+  safeWriteLocal(STORAGE_KEYS.WHOLESALE_EXPENSES, updatedList)
+
+  try {
+    const supabase = createClient()
+    const { error } = await supabase
+      .from('wholesale_expenses')
+      .upsert(mapExpenseToDb(withTimestamp))
+    if (!error) {
+      recordSyncStatus('wholesale_expenses', true, 'supabase', updatedList.length)
+    } else {
+      recordSyncStatus('wholesale_expenses', false, 'local', updatedList.length, error.message)
+    }
+  } catch (err: any) {
+    recordSyncStatus('wholesale_expenses', false, 'local', updatedList.length, err?.message)
+  }
+
+  return updatedList
+}
+
+export async function deleteStoredExpense(id: string): Promise<WholesaleExpense[]> {
+  const current = await getStoredExpenses()
+  const updatedList = current.filter((e) => e.id !== id)
+  safeWriteLocal(STORAGE_KEYS.WHOLESALE_EXPENSES, updatedList)
+
+  try {
+    const supabase = createClient()
+    const { error } = await supabase.from('wholesale_expenses').delete().eq('id', id)
+    if (!error) {
+      recordSyncStatus('wholesale_expenses', true, 'supabase', updatedList.length)
+    }
+  } catch {
+    // ignore
+  }
+
+  return updatedList
+}
+
+export interface SkuCogsSummary {
+  sku: string
+  productName: string
+  brand: string
+  unitsSold: number
+  unitLandedCost: number
+  totalCogs: number
+  revenue: number
+  grossProfit: number
+  marginPct: number
+}
+
+export interface OrdersCogsSummary {
+  validOrdersCount: number
+  unitsSold: number
+  netRevenue: number
+  totalCogs: number
+  grossProfit: number
+  grossMarginPct: number
+  skuRows: SkuCogsSummary[]
+}
+
+export function computeOrdersCogsAndProfit(
+  orders: Order[],
+  products: Product[]
+): OrdersCogsSummary {
+  let validOrdersCount = 0
+  let unitsSold = 0
+  let netRevenue = 0
+  let totalCogs = 0
+  const skuMap: Record<string, SkuCogsSummary> = {}
+
+  orders.forEach((order) => {
+    if (isOrderExcludedFromRevenue(order)) return
+    validOrdersCount += 1
+    const orderNet = getOrderNetRealizedRevenue(order)
+    netRevenue += orderNet
+
+    const lineItems =
+      order.detailedItems && order.detailedItems.length > 0
+        ? order.detailedItems.map((d) => ({
+          sku: d.sku,
+          productName: d.productName,
+          quantity: Number(d.quantity || 1),
+          revenue: Number(d.totalPrice ?? (d.unitPrice || 0) * (d.quantity || 1)),
+        }))
+        : order.items.map((it) => ({
+          sku: `SKU-${it.productName.slice(0, 6).toUpperCase().replace(/[^A-Z0-9]/g, '')}`,
+          productName: it.productName,
+          quantity: Number(it.quantity || 1),
+          revenue: Number(it.price || 0) * Number(it.quantity || 1),
+        }))
+
+    const rawLinesSum = lineItems.reduce((acc, l) => acc + l.revenue, 0)
+    const discountScale = rawLinesSum > 0 ? orderNet / rawLinesSum : 1
+
+    lineItems.forEach((line) => {
+      const matchedProd = products.find(
+        (p) =>
+          p.name.toLowerCase() === line.productName.toLowerCase() ||
+          line.productName.toLowerCase().includes(p.name.toLowerCase()) ||
+          p.variants?.some((v) => v.sku.toUpperCase() === line.sku.toUpperCase())
+      )
+      const normalizedVars = matchedProd ? getNormalizedProductVariants(matchedProd) : []
+      const matchedVar =
+        normalizedVars.find((v) => v.sku.toUpperCase() === line.sku.toUpperCase()) ||
+        normalizedVars[0]
+
+      const unitCost = Number(
+        matchedVar?.landed_cost ??
+        Math.round((matchedProd?.price || line.revenue / Math.max(1, line.quantity)) * 0.45)
+      )
+      const lineCost = unitCost * line.quantity
+      const realizedLineRev = Math.round(line.revenue * discountScale)
+      const resolvedSku = matchedVar?.sku || line.sku
+
+      unitsSold += line.quantity
+      totalCogs += lineCost
+
+      if (!skuMap[resolvedSku]) {
+        skuMap[resolvedSku] = {
+          sku: resolvedSku,
+          productName: matchedProd?.name || line.productName,
+          brand: matchedProd?.house || 'The Scent Maverick',
+          unitsSold: 0,
+          unitLandedCost: unitCost,
+          totalCogs: 0,
+          revenue: 0,
+          grossProfit: 0,
+          marginPct: 0,
+        }
+      }
+      skuMap[resolvedSku].unitsSold += line.quantity
+      skuMap[resolvedSku].totalCogs += lineCost
+      skuMap[resolvedSku].revenue += realizedLineRev
+    })
+  })
+
+  const skuRows = Object.values(skuMap)
+    .map((r) => {
+      const gp = r.revenue - r.totalCogs
+      return {
+        ...r,
+        grossProfit: gp,
+        marginPct: r.revenue > 0 ? Math.round((gp / r.revenue) * 1000) / 10 : 0,
+      }
+    })
+    .sort((a, b) => b.grossProfit - a.grossProfit)
+
+  const grossProfit = netRevenue - totalCogs
+  const grossMarginPct =
+    netRevenue > 0 ? Math.round((grossProfit / netRevenue) * 1000) / 10 : 0
+
+  return {
+    validOrdersCount,
+    unitsSold,
+    netRevenue,
+    totalCogs,
+    grossProfit,
+    grossMarginPct,
+    skuRows,
+  }
+}
+
+// ──────────────────────────────────────────────
+// 20. PRODUCTION HELPERS: WHATSAPP NORMALIZER, IST DATE, COUPON RPC & AUTO-RESTOCK
+// ──────────────────────────────────────────────
+export function formatWhatsAppNumber(rawPhone: string | undefined): string {
+  const digits = (rawPhone || '').replace(/\D/g, '').replace(/^0+/, '')
+  if (!digits) return '918858984994'
+  if (digits.length === 10) return `91${digits}`
+  if (digits.startsWith('91') && digits.length >= 12) return digits.slice(0, 12)
+  return digits
+}
+
+export function getTodayIstDateString(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+}
+
+export async function incrementCouponUsageSafely(coupon: Coupon): Promise<void> {
+  try {
+    const supabase = createClient()
+    const { error } = await supabase.rpc('increment_coupon_usage', {
+      p_coupon_id: coupon.id,
+    })
+    if (!error) return
+  } catch {
+    // fallback if RPC not provisioned
+  }
+  await saveStoredCoupon({
+    ...coupon,
+    usedCount: (coupon.usedCount || 0) + 1,
+  })
+}
+
+export async function updateOrderStatusWithStockSync(params: {
+  order: Order
+  newStatus: Order['status']
+  actor?: string
+}): Promise<{
+  orders: Order[]
+  products: Product[]
+  ledger: InventoryLedgerEntry[]
+  restockedUnits: number
+}> {
+  const { order, newStatus, actor = 'Admin Fulfillment' } = params
+  const restockTargets: Order['status'][] = ['Cancelled', 'RTO', 'Returned']
+  const shouldAttemptRestock =
+    restockTargets.includes(newStatus) && !restockTargets.includes(order.status)
+
+  const nowStr = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+  let restockedUnits = 0
+  let latestProducts = await getStoredProducts()
+  let latestLedger = await getStoredLedger()
+
+  if (shouldAttemptRestock) {
+    const alreadyRestocked = latestLedger.some(
+      (entry) =>
+        entry.orderId === order.id &&
+        (entry.reason === 'CANCEL_RESTOCK' || entry.reason === 'RETURN_RESTOCK')
+    )
+
+    if (!alreadyRestocked) {
+      const reason: InventoryLedgerEntry['reason'] =
+        newStatus === 'Cancelled' ? 'CANCEL_RESTOCK' : 'RETURN_RESTOCK'
+
+      const lines =
+        order.detailedItems && order.detailedItems.length > 0
+          ? order.detailedItems.map((d) => ({
+            sku: d.sku,
+            productName: d.productName,
+            quantity: Math.max(1, Number(d.quantity || 1)),
+          }))
+          : order.items.map((it) => ({
+            sku: '',
+            productName: it.productName,
+            quantity: Math.max(1, Number(it.quantity || 1)),
+          }))
+
+      for (const line of lines) {
+        const matchedProd = latestProducts.find(
+          (p) =>
+            p.name.toLowerCase() === line.productName.toLowerCase() ||
+            line.productName.toLowerCase().includes(p.name.toLowerCase()) ||
+            p.variants?.some((v) => v.sku.toUpperCase() === line.sku.toUpperCase())
+        )
+        if (!matchedProd) continue
+
+        const normalizedVars = getNormalizedProductVariants(matchedProd)
+        const matchedVar =
+          (line.sku &&
+            normalizedVars.find((v) => v.sku.toUpperCase() === line.sku.toUpperCase())) ||
+          normalizedVars[0]
+        if (!matchedVar) continue
+
+        const adj = await adjustProductVariantStock({
+          productId: matchedProd.id,
+          variantSku: matchedVar.sku,
+          deltaQty: line.quantity,
+          reason,
+          actor,
+          orderId: order.id,
+        })
+        latestProducts = adj.products
+        latestLedger = adj.ledger
+        restockedUnits += line.quantity
+      }
+    }
+  }
+
+  const timelineEventNote =
+    restockedUnits > 0
+      ? `Auto-restocked ${restockedUnits} bottle(s) back to vault inventory`
+      : undefined
+
+  const updatedOrder: Order = {
+    ...order,
+    status: newStatus,
+    fulfillment: order.fulfillment
+      ? {
+        ...order.fulfillment,
+        status: newStatus as any,
+      }
+      : undefined,
+    timeline: [
+      ...(order.timeline || []),
+      {
+        timestamp: nowStr,
+        actor,
+        event: `Order status changed to ${newStatus}`,
+        note: timelineEventNote,
+      },
+    ],
+  }
+
+  const orders = await updateStoredOrder(updatedOrder)
+  return { orders, products: latestProducts, ledger: latestLedger, restockedUnits }
+}
+
+const WISHLIST_STORAGE_KEY = 'tsm_wishlist_ids_v1'
+
+export function getWishlistIds(): string[] {
+  if (typeof window === 'undefined') return []
+  try {
+    const raw = localStorage.getItem(WISHLIST_STORAGE_KEY)
+    const parsed = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? parsed.map(String) : []
+  } catch {
+    return []
+  }
+}
+
+export function toggleWishlistId(productId: string): { ids: string[]; saved: boolean } {
+  const current = getWishlistIds()
+  const exists = current.includes(productId)
+  const next = exists ? current.filter((id) => id !== productId) : [productId, ...current]
+  if (typeof window !== 'undefined') {
+    safeWriteLocal(WISHLIST_STORAGE_KEY, next)
+    window.dispatchEvent(new CustomEvent('tsm-wishlist-updated', { detail: next }))
+  }
+  return { ids: next, saved: !exists }
+}
+
+export async function submitStoredProductReview(params: {
+  productId: string
+  author: string
+  location: string
+  rating: number
+  comment: string
+}): Promise<{
+  ok: boolean
+  syncedToSupabase: boolean
+  reviews: Product['reviews']
+  rating: number
+  reviewsCount: number
+  error?: string
+}> {
+  const cleanRating = Math.min(5, Math.max(1, Math.round(Number(params.rating) || 5)))
+  const cleanAuthor = params.author.trim()
+  const cleanLocation = params.location.trim() || 'India'
+  const cleanComment = params.comment.trim()
+
+  const fallbackReview = {
+    id: `rev-${Date.now()}`,
+    author: cleanAuthor,
+    location: cleanLocation,
+    rating: cleanRating,
+    date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+    comment: cleanComment,
+    verified: true,
+  }
+
+  let syncedToSupabase = false
+  let resolvedReviews: NonNullable<Product['reviews']> | null = null
+  let resolvedRating: number | null = null
+  let resolvedCount: number | null = null
+
+  try {
+    const supabase = createClient()
+    const { data, error } = await supabase.rpc('submit_product_review', {
+      p_product_id: params.productId,
+      p_author: cleanAuthor,
+      p_location: cleanLocation,
+      p_rating: cleanRating,
+      p_comment: cleanComment,
+    })
+
+    if (!error && data && (data as any).ok) {
+      syncedToSupabase = true
+      const payload = data as any
+      resolvedReviews = Array.isArray(payload.reviews) ? payload.reviews : null
+      resolvedCount = Number(payload.reviews_count ?? 0)
+      resolvedRating = Number(payload.rating ?? cleanRating)
+    }
+  } catch {
+    // RPC may not be deployed yet — fall back cleanly to local catalog state
+  }
+
+  const current = await getStoredProducts()
+  const target = current.find((p) => p.id === params.productId)
+  const existingReviews = Array.isArray(target?.reviews) ? target.reviews : []
+  const nextReviews = resolvedReviews || [fallbackReview, ...existingReviews]
+  const nextCount = resolvedCount ?? nextReviews.length
+  const nextRating =
+    resolvedRating ??
+    Number(
+      (
+        nextReviews.reduce((acc, r) => acc + Number(r.rating || 5), 0) /
+        Math.max(1, nextReviews.length)
+      ).toFixed(1)
+    )
+
+  if (target) {
+    const updatedList = current.map((p) =>
+      p.id === params.productId
+        ? {
+          ...p,
+          reviews: nextReviews,
+          reviewsCount: nextCount,
+          rating: nextRating,
+        }
+        : p
+    )
+    if (typeof window !== 'undefined') {
+      safeWriteLocal(STORAGE_KEYS.PRODUCTS, updatedList)
+      window.dispatchEvent(new CustomEvent('tsm-products-updated'))
+    }
+  }
+
+  return {
+    ok: true,
+    syncedToSupabase,
+    reviews: nextReviews,
+    rating: nextRating,
+    reviewsCount: nextCount,
+  }
 }

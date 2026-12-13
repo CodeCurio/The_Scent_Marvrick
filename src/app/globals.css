@@ -17,76 +17,76 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
 
-  /* Refined Deep Teal & Brass Luxury Palette */
-  --color-teal-bg: #0E3231;
-  --color-teal-card: #185553;
-  --color-teal-card-hover: #1D6360;
-  --color-teal-brand: #1D8280;
-  --color-teal-brand-hover: #249996;
+  /* Refined Warm Espresso & Champagne Brass Luxury Palette */
+  --color-teal-bg: #140E0A;
+  --color-teal-card: #1D150F;
+  --color-teal-card-hover: #261C14;
+  --color-teal-brand: #8C6D3F;
+  --color-teal-brand-hover: #A68450;
   --color-brass: #C8AD77;
   --color-brass-light: #F0E2C8;
   --color-brass-dark: #9A7F48;
-  --color-text-primary: #F7F2E7;
-  --color-text-secondary: #CAD8D5;
-  --color-teal-border: #2D615C;
+  --color-text-primary: #F6F0E6;
+  --color-text-secondary: #B9AB99;
+  --color-teal-border: #36291E;
 }
 
 @layer base {
   :root {
-    /* Luxury Warm Ivory & Cream Default Theme (Matching Client PDF Screenshots 1, 2, 3) */
+    /* Quiet-Luxury Warm Alabaster, Travertine & Espresso Theme (Matches Hero Aesthetic) */
     --maverick-gold: #C8AD77;
     --maverick-gold-light: #E4D5B7;
     --maverick-gold-dark: #9A7F48;
-    --maverick-onyx: #103D3C;
+    --maverick-onyx: #1E150E;
     --maverick-card: #FFFFFF;
-    --maverick-card-subtle: #F6F2E9;
-    --maverick-champagne: #FAF8F5;
-    --maverick-platinum: #5C6F6D;
-    --maverick-border: #E8E2D5;
-    --maverick-border-glow: rgba(200, 173, 119, 0.45);
+    --maverick-card-subtle: #F2ECE1;
+    --maverick-champagne: #FAF7F2;
+    --maverick-platinum: #6E6155;
+    --maverick-border: #E5DDD0;
+    --maverick-border-glow: rgba(200, 173, 119, 0.4);
 
-    --background: #FAF8F5;
-    --foreground: #102B2A;
+    --background: #FAF7F2;
+    --foreground: #1E1610;
     --card: #FFFFFF;
-    --card-foreground: #102B2A;
-    --primary: #103D3C;
-    --primary-foreground: #F7F2E7;
-    --secondary: #F3EFE6;
-    --secondary-foreground: #102B2A;
-    --muted: #EFECE4;
-    --muted-foreground: #5C6F6D;
+    --card-foreground: #1E1610;
+    --primary: #1E150E;
+    --primary-foreground: #FAF7F2;
+    --secondary: #F2ECE1;
+    --secondary-foreground: #1E1610;
+    --muted: #ECE4D7;
+    --muted-foreground: #6E6155;
     --accent: #C8AD77;
-    --accent-foreground: #103D3C;
-    --border: #E5DFD3;
+    --accent-foreground: #1E150E;
+    --border: #E5DDD0;
     --ring: #C8AD77;
   }
 
   .dark {
-    /* Refined Deep Teal & Brass Theme (Matching Client PDF Screenshot 4) */
+    /* Nocturnal Espresso & Antique Champagne Theme (Matches Hero Aesthetic) */
     --maverick-gold: #C8AD77;
     --maverick-gold-light: #F0E2C8;
     --maverick-gold-dark: #9A7F48;
-    --maverick-onyx: #0E3231;
-    --maverick-card: #185553;
-    --maverick-card-subtle: #1D8280;
-    --maverick-champagne: #F7F2E7;
-    --maverick-platinum: #CAD8D5;
-    --maverick-border: #2D615C;
-    --maverick-border-glow: rgba(200, 173, 119, 0.45);
+    --maverick-onyx: #140E0A;
+    --maverick-card: #1D150F;
+    --maverick-card-subtle: #261C14;
+    --maverick-champagne: #F6F0E6;
+    --maverick-platinum: #B9AB99;
+    --maverick-border: #36291E;
+    --maverick-border-glow: rgba(200, 173, 119, 0.35);
 
-    --background: #0E3231;
-    --foreground: #F7F2E7;
-    --card: #185553;
-    --card-foreground: #F7F2E7;
+    --background: #140E0A;
+    --foreground: #F6F0E6;
+    --card: #1D150F;
+    --card-foreground: #F6F0E6;
     --primary: #C8AD77;
-    --primary-foreground: #0E3231;
-    --secondary: #1D8280;
-    --secondary-foreground: #F7F2E7;
-    --muted: #144644;
-    --muted-foreground: #CAD8D5;
+    --primary-foreground: #140E0A;
+    --secondary: #261C14;
+    --secondary-foreground: #F6F0E6;
+    --muted: #221912;
+    --muted-foreground: #B9AB99;
     --accent: #C8AD77;
-    --accent-foreground: #0E3231;
-    --border: #2D615C;
+    --accent-foreground: #140E0A;
+    --border: #36291E;
     --ring: #C8AD77;
   }
 }
@@ -153,42 +153,39 @@ body {
 }
 
 .gold-badge {
-  background: linear-gradient(135deg, rgba(200, 173, 119, 0.25), rgba(16, 61, 60, 0.08));
-  border: 1px solid rgba(154, 127, 72, 0.55);
-  color: #102B2A;
-  box-shadow: 0 2px 8px rgba(16, 43, 42, 0.08);
+  background: rgba(200, 173, 119, 0.12);
+  border: 1px solid rgba(154, 127, 72, 0.45);
+  color: #6B5329;
 }
 
 .dark .gold-badge {
-  background: linear-gradient(135deg, rgba(200, 173, 119, 0.22), rgba(29, 130, 128, 0.2));
-  border: 1px solid rgba(200, 173, 119, 0.5);
-  color: #F0E2C8;
-  box-shadow: 0 2px 10px rgba(14, 50, 49, 0.4);
+  background: rgba(200, 173, 119, 0.12);
+  border: 1px solid rgba(200, 173, 119, 0.42);
+  color: #E7D4AE;
 }
 
 .gold-button {
-  background: linear-gradient(135deg, #F0E2C8 0%, #C8AD77 48%, #9A7F48 100%);
-  color: #0E3231 !important;
+  background: linear-gradient(180deg, #D6BC88 0%, #C2A265 100%);
+  color: #18100A !important;
   font-family: var(--font-montserrat), 'Montserrat', sans-serif;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 20px -2px rgba(200, 173, 119, 0.45);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  transition: background-color 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+  box-shadow: 0 2px 10px rgba(34, 23, 15, 0.14);
 }
 
 .gold-button:hover {
-  box-shadow: 0 6px 28px rgba(200, 173, 119, 0.65);
-  transform: translateY(-2px);
-  filter: brightness(1.06);
+  box-shadow: 0 6px 20px rgba(154, 127, 72, 0.35);
+  filter: brightness(1.04);
 }
 
-/* Luxury Glassmorphism with Jewel Teal Depth */
+/* Luxury Glassmorphism with Warm Espresso Depth */
 .glass {
-  background: rgba(24, 85, 83, 0.78);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid #2D615C;
-  box-shadow: 0 10px 30px -10px rgba(7, 24, 23, 0.4);
+  background: rgba(29, 21, 15, 0.84);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  backdrop-filter: blur(16px) saturate(135%);
+  border: 1px solid #36291E;
+  box-shadow: 0 10px 30px -10px rgba(12, 8, 5, 0.45);
 }
 
 @media (max-width: 768px) {
@@ -199,16 +196,16 @@ body {
 }
 
 .dark .glass {
-  background: rgba(24, 85, 83, 0.78);
-  border: 1px solid #2D615C;
-  box-shadow: 0 10px 30px -10px rgba(7, 24, 23, 0.5);
+  background: rgba(29, 21, 15, 0.84);
+  border: 1px solid #36291E;
+  box-shadow: 0 10px 30px -10px rgba(12, 8, 5, 0.55);
 }
 
 .glass-subtle {
-  background: rgba(14, 50, 49, 0.85);
+  background: rgba(20, 14, 10, 0.88);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  border: 1px solid #2D615C;
+  border: 1px solid #36291E;
 }
 
 @media (max-width: 768px) {
@@ -219,11 +216,11 @@ body {
 }
 
 .glass-nav {
-  background: rgba(14, 50, 49, 0.92);
+  background: rgba(20, 14, 10, 0.92);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid rgba(200, 173, 119, 0.25);
-  box-shadow: 0 8px 32px rgba(7, 24, 23, 0.55);
+  box-shadow: 0 8px 32px rgba(12, 8, 5, 0.55);
 }
 
 @media (max-width: 768px) {
@@ -239,14 +236,14 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0E3231;
+  background: #1B130D;
 }
 ::-webkit-scrollbar-thumb {
   background: #C8AD77;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #F0E2C8;
+  background: #E7D4AE;
 }
 
 .no-scrollbar::-webkit-scrollbar {

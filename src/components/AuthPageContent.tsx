@@ -24,6 +24,11 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import {
+  getStoredSettings,
+  DEFAULT_STORE_SETTINGS,
+  StoreSettings,
+} from '@/lib/services/storeService'
 
 interface AuthPageContentProps {
   initialMode?: 'signin' | 'signup'
@@ -49,6 +54,16 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
+  const [storeSettings, setStoreSettings] = useState<StoreSettings>(DEFAULT_STORE_SETTINGS)
+
+  useEffect(() => {
+    getStoredSettings().then(setStoreSettings)
+    const onSettingsUpdate = (e: CustomEvent<StoreSettings>) => {
+      if (e.detail) setStoreSettings(e.detail)
+    }
+    window.addEventListener('tsm-settings-updated' as any, onSettingsUpdate)
+    return () => window.removeEventListener('tsm-settings-updated' as any, onSettingsUpdate)
+  }, [])
 
   // Interactive Parallax mouse tracking
   const containerRef = useRef<HTMLDivElement>(null)
@@ -196,12 +211,12 @@ export default function AuthPageContent({ initialMode = 'signin' }: AuthPageCont
         {/* Brand Logo Link */}
         <Link href="/" className="flex items-center gap-2 group cursor-pointer">
           <img
-            src="/images/logo.png"
+            src={storeSettings.logoLightUrl || '/images/logo.png'}
             alt="The Scent Maverick"
             className="h-9 sm:h-12 w-auto object-contain dark:hidden transition-transform duration-300 group-hover:scale-105"
           />
           <img
-            src="/images/logo-dark.png"
+            src={storeSettings.logoDarkUrl || '/images/logo-dark.png'}
             alt="The Scent Maverick"
             className="h-9 sm:h-12 w-auto object-contain hidden dark:block transition-transform duration-300 group-hover:scale-105"
           />

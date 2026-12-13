@@ -2,13 +2,12 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import {
   ShoppingBag,
   User,
   Menu,
   X,
-  ChevronDown,
   Search,
   Heart,
   Sun,
@@ -34,17 +33,13 @@ interface NavbarProps {
   onOpenAuth?: () => void
 }
 
-// Brand Houses list for the BRANDS dropdown
-const BRANDS_LIST = [
-  { name: 'Lattafa', origin: 'UAE · Dubai', link: '/shop?q=lattafa' },
-  { name: 'Armaf', origin: 'UAE · Dubai', link: '/shop?q=armaf' },
-  { name: 'Afnan', origin: 'UAE · Dubai', link: '/shop?q=afnan' },
-  { name: 'Ahmed Al Maghribi', origin: 'UAE · Dubai', link: '/shop?q=ahmed' },
-  { name: 'Christian Dior', origin: 'Paris · France', link: '/shop?q=dior' },
-  { name: 'Tom Ford', origin: 'USA / Switzerland', link: '/shop?q=tom+ford' },
-  { name: 'Parfums de Marly', origin: 'Paris · France', link: '/shop?q=layton' },
-  { name: 'Maison Francis Kurkdjian', origin: 'Paris · France', link: '/shop?q=baccarat' },
-]
+// Fallback Brand Houses list for the BRANDS dropdown (matches curated houses)
+const BRANDS_LIST = INITIAL_BRAND_PARTNERS.filter((b) => b.showInHeader && b.active).map((b) => ({
+  name: b.name,
+  origin: b.origin,
+  link: b.link,
+  logoUrl: b.logoUrl,
+}))
 
 // Middle Eastern category list
 const MIDDLE_EASTERN_COLLECTIONS = [
@@ -71,7 +66,10 @@ const NICHE_COLLECTIONS = [
 ]
 
 export default function Navbar({ onOpenAuth }: NavbarProps) {
+  const pathname = usePathname()
   const router = useRouter()
+  const isHome = pathname === '/'
+
   const { totalCount, setIsCartOpen } = useCart()
   const { user, signOut } = useAuth()
   const { theme, setTheme, resolvedTheme } = useTheme()
@@ -85,7 +83,9 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
   const [storeSettings, setStoreSettings] = useState<StoreSettings>(DEFAULT_STORE_SETTINGS)
-  const [headerBrands, setHeaderBrands] = useState<BrandPartner[]>(INITIAL_BRAND_PARTNERS.filter((b) => b.showInHeader && b.active))
+  const [headerBrands, setHeaderBrands] = useState<BrandPartner[]>(
+    INITIAL_BRAND_PARTNERS.filter((b) => b.showInHeader && b.active)
+  )
   const [productsList, setProductsList] = useState<Product[]>(PRODUCTS)
 
   const isAdmin = user?.email === 'thescentmaverick@gmail.com' || user?.email?.includes('admin')
@@ -112,9 +112,10 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
     }
 
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 30)
+      setIsScrolled(window.scrollY > 28)
     }
-    window.addEventListener('scroll', handleScroll)
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
     window.addEventListener('tsm-settings-updated' as any, handleSettingsUpdate)
     window.addEventListener('tsm-cms-updated', loadCms)
     window.addEventListener('tsm-products-updated', loadProducts)
@@ -149,7 +150,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
     }
   }, [mobileMenuOpen])
 
-  // Click outside to close menus
+  // Click outside to close search or user menus
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (
@@ -175,13 +176,15 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
   const previewResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
     if (!q) return []
-    return productsList.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.house.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q) ||
-        p.notes?.some((n) => n.toLowerCase().includes(q))
-    ).slice(0, 4)
+    return productsList
+      .filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.house.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q) ||
+          p.notes?.some((n) => n.toLowerCase().includes(q))
+      )
+      .slice(0, 4)
   }, [searchQuery, productsList])
 
   const handleDropdownEnter = (menu: 'brands' | 'me' | 'french' | 'niche') => {
@@ -192,7 +195,7 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
   const handleDropdownLeave = () => {
     dropdownTimeoutRef.current = setTimeout(() => {
       setActiveDropdown(null)
-    }, 200)
+    }, 180)
   }
 
   const handleSearchSubmit = (e?: React.FormEvent) => {
@@ -204,400 +207,405 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
     }
   }
 
+  // On Home top: transparent editorial overlay over hero. When scrolled or on inner routes: warm espresso dark header.
+  const isTransparent = isHome && !isScrolled
+
+  const headerBgClass = isTransparent
+    ? 'bg-transparent'
+    : 'bg-[#16100C]/92 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.28)]'
+
+  const logoSrc = storeSettings.logoDarkUrl || '/images/logo-dark.png'
+
   return (
     <>
-      <header className="relative w-full z-40 bg-background transition-colors pt-2 sm:pt-3 pb-2.5">
-        {/* ── 1. PROMINENT, PRESTIGIOUS BRAND LOGO LOCKUP ── */}
-        <div className="max-w-7xl mx-auto px-4 flex flex-col items-center justify-center pb-2.5 sm:pb-3.5">
-          <Link href="/" className="group flex flex-col items-center cursor-pointer select-none">
-            {/* Authentic Brand Logo Image with light/dark adaptation matching CMS */}
-            <img
-              src={
-                isDark
-                  ? storeSettings.logoDarkUrl || '/images/logo-dark.png'
-                  : storeSettings.logoLightUrl || '/images/logo.png'
-              }
-              alt="The Scent Maverick"
-              className="h-14 sm:h-16 lg:h-20 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.02] drop-shadow-[0_4px_16px_rgba(200,173,119,0.18)]"
-            />
-          </Link>
-        </div>
-
-        {/* ── 2. EXTRA-WIDE LUXURY FLOATING CAPSULE NAVIGATION BAR (03 — Floating Navigation) ── */}
-        <div
-          className={`w-[96%] max-w-[1680px] mx-auto px-1 sm:px-2 transition-all duration-300 ${
-            isScrolled ? 'sticky top-2 sm:top-3 z-50' : 'relative'
-          }`}
-        >
-          <div className="w-full rounded-full bg-[#0E3332]/95 backdrop-blur-2xl border border-[#C8AD77]/35 shadow-[0_12px_35px_rgba(7,24,23,0.55),0_0_20px_rgba(200,173,119,0.12)] px-6 sm:px-9 lg:px-12 py-3 sm:py-3.5 flex items-center justify-between gap-6 transition-all">
-            
-            {/* ── LEFT DESKTOP NAV DROPDOWN ITEMS (Generous Horizontal Spacing) ── */}
-            <nav className="hidden lg:flex items-center gap-7 xl:gap-11 2xl:gap-14 text-xs font-bold uppercase tracking-[0.18em] text-[#CAD8D5] whitespace-nowrap">
-              {/* BRANDS ▾ */}
-              <div
-                className="relative py-1 cursor-pointer"
-                onMouseEnter={() => handleDropdownEnter('brands')}
-                onMouseLeave={handleDropdownLeave}
+      <header
+        className={`sticky top-0 w-full z-40 transition-all duration-300 ${headerBgClass}`}
+      >
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div
+            className={`h-[70px] lg:h-[80px] grid grid-cols-[1fr_auto_1fr] lg:flex items-center justify-between gap-4 border-b transition-colors duration-300 ${isTransparent ? 'border-white/25' : 'border-white/12'
+              }`}
+          >
+            {/* ── MOBILE LEFT: HAMBURGER MENU (< lg) ── */}
+            <div className="flex lg:hidden items-center justify-start">
+              <button
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Open Navigation Menu"
+                className="p-1.5 -ml-1.5 text-white/95 hover:text-[#DFCDA4] transition-colors cursor-pointer"
               >
-                <div className="flex items-center gap-1.5 hover:text-[#C8AD77] transition-colors">
-                  <span>BRANDS</span>
-                  <ChevronDown className="w-3 h-3 text-[#C8AD77]" />
-                </div>
+                <Menu className="w-6 h-6 stroke-[1.5]" />
+              </button>
+            </div>
 
-                {/* Brands Dropdown */}
-                {activeDropdown === 'brands' && (
-                  <div className="absolute top-full left-0 mt-3 w-80 rounded-3xl bg-[#0E3332] border border-[#C8AD77]/35 p-4 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
-                    <p className="text-[9px] uppercase font-black text-[#C8AD77] tracking-widest pb-2 border-b border-[#2D615C]">
-                      Curated Fragrance Houses
-                    </p>
-                    <div className="grid grid-cols-2 gap-2 mt-2.5 max-h-80 overflow-y-auto">
-                      {(headerBrands.length > 0 ? headerBrands : BRANDS_LIST).map((b) => {
-                        const logoSrc =
-                          'logoUrl' in b && typeof b.logoUrl === 'string' && b.logoUrl.trim()
-                            ? b.logoUrl
-                            : null
-                        return (
+            {/* ── DESKTOP LEFT / MOBILE CENTER: BRAND LOGO LOCKUP ── */}
+            <div className="flex items-center justify-center lg:justify-start shrink-0">
+              <Link
+                href="/"
+                className="group flex items-center cursor-pointer select-none"
+                aria-label="The Scent Maverick Home"
+              >
+                <img
+                  src={logoSrc}
+                  alt="The Scent Maverick"
+                  className="h-9 sm:h-10 lg:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+              </Link>
+            </div>
+
+            {/* ── RIGHT CLUSTER: DESKTOP NAV LINKS + DIVIDER + UTILITY ICONS ── */}
+            <div className="flex items-center justify-end gap-5 xl:gap-7">
+              {/* Desktop Dropdown Navigation Links */}
+              <nav className="hidden lg:flex items-center gap-6 xl:gap-8">
+                {/* 1. BRANDS */}
+                <div
+                  className="relative"
+                  onMouseEnter={() => handleDropdownEnter('brands')}
+                  onMouseLeave={handleDropdownLeave}
+                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveDropdown(activeDropdown === 'brands' ? null : 'brands')
+                    }
+                    className={`py-2 text-[11px] xl:text-xs font-medium tracking-[0.16em] uppercase transition-colors cursor-pointer whitespace-nowrap ${activeDropdown === 'brands'
+                        ? 'text-[#DFCDA4]'
+                        : 'text-white/90 hover:text-[#DFCDA4]'
+                      }`}
+                  >
+                    BRANDS
+                  </button>
+
+                  {activeDropdown === 'brands' && (
+                    <div className="absolute top-full left-0 mt-3 w-72 p-4 rounded-xl bg-[#16100C]/98 backdrop-blur-xl border border-[#C8AD77]/35 shadow-2xl z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#C8AD77] mb-3 px-1">
+                        Curated Fragrance Houses
+                      </p>
+                      <div className="grid grid-cols-1 gap-0.5 max-h-72 overflow-y-auto pr-1">
+                        {(headerBrands.length > 0
+                          ? headerBrands.map((hb) => ({
+                            name: hb.name,
+                            origin: hb.origin,
+                            link: hb.link,
+                            logoUrl: hb.logoUrl,
+                          }))
+                          : BRANDS_LIST
+                        ).map((b) => (
                           <Link
                             key={b.name}
                             href={b.link}
                             onClick={() => setActiveDropdown(null)}
-                            className="p-2 rounded-xl bg-white/[0.03] hover:bg-[#C8AD77]/15 border border-transparent hover:border-[#C8AD77]/30 transition-all text-left group flex items-center gap-2"
+                            className="flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg hover:bg-white/[0.08] transition-colors group"
                           >
-                            {logoSrc && (
-                              <img
-                                src={logoSrc}
-                                alt={b.name}
-                                className="w-6 h-6 rounded-md object-contain bg-white/90 p-0.5 shrink-0"
-                              />
-                            )}
-                            <div className="min-w-0">
-                              <span className="text-xs font-bold text-[#F7F2E7] group-hover:text-[#F0E2C8] block truncate">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              {b.logoUrl && (
+                                <span className="w-7 h-5 rounded bg-[#FAF7F2] px-1 flex items-center justify-center shrink-0 border border-[#C9A96B]/25">
+                                  <img
+                                    src={b.logoUrl}
+                                    alt={b.name}
+                                    className="max-h-3.5 max-w-full object-contain mix-blend-multiply"
+                                  />
+                                </span>
+                              )}
+                              <span className="text-xs font-semibold text-[#F7F2E7] group-hover:text-[#DFCDA4] truncate">
                                 {b.name}
                               </span>
-                              <span className="text-[9px] text-[#CAD8D5]/70 block truncate">
-                                {b.origin}
-                              </span>
                             </div>
-                          </Link>
-                        )
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* MIDDLE EASTERN ▾ */}
-              <div
-                className="relative py-1 cursor-pointer"
-                onMouseEnter={() => handleDropdownEnter('me')}
-                onMouseLeave={handleDropdownLeave}
-              >
-                <div className="flex items-center gap-1.5 hover:text-[#C8AD77] transition-colors">
-                  <span>MIDDLE EASTERN</span>
-                  <ChevronDown className="w-3 h-3 text-[#C8AD77]" />
-                </div>
-
-                {/* Middle Eastern Dropdown */}
-                {activeDropdown === 'me' && (
-                  <div className="absolute top-full left-0 mt-3 w-80 rounded-3xl bg-[#0E3332] border border-[#C8AD77]/35 p-4 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 space-y-2">
-                    <p className="text-[9px] uppercase font-black text-[#C8AD77] tracking-widest pb-2 border-b border-[#2D615C]">
-                      Arabian Oud & Extrait Collections
-                    </p>
-                    {MIDDLE_EASTERN_COLLECTIONS.map((c) => (
-                      <Link
-                        key={c.title}
-                        href={c.href}
-                        onClick={() => setActiveDropdown(null)}
-                        className="p-2 rounded-xl bg-white/[0.03] hover:bg-[#C8AD77]/15 block transition-all group"
-                      >
-                        <span className="text-xs font-bold text-[#F7F2E7] group-hover:text-[#F0E2C8] block">
-                          {c.title}
-                        </span>
-                        <span className="text-[10px] text-[#CAD8D5]/70 block">
-                          {c.sub}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* FRENCH ▾ */}
-              <div
-                className="relative py-1 cursor-pointer"
-                onMouseEnter={() => handleDropdownEnter('french')}
-                onMouseLeave={handleDropdownLeave}
-              >
-                <div className="flex items-center gap-1.5 hover:text-[#C8AD77] transition-colors">
-                  <span>FRENCH</span>
-                  <ChevronDown className="w-3 h-3 text-[#C8AD77]" />
-                </div>
-
-                {/* French Dropdown */}
-                {activeDropdown === 'french' && (
-                  <div className="absolute top-full left-0 mt-3 w-80 rounded-3xl bg-[#0E3332] border border-[#C8AD77]/35 p-4 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 space-y-2">
-                    <p className="text-[9px] uppercase font-black text-[#C8AD77] tracking-widest pb-2 border-b border-[#2D615C]">
-                      Parisian Haute Parfumerie
-                    </p>
-                    {FRENCH_COLLECTIONS.map((c) => (
-                      <Link
-                        key={c.title}
-                        href={c.href}
-                        onClick={() => setActiveDropdown(null)}
-                        className="p-2 rounded-xl bg-white/[0.03] hover:bg-[#C8AD77]/15 block transition-all group"
-                      >
-                        <span className="text-xs font-bold text-[#F7F2E7] group-hover:text-[#F0E2C8] block">
-                          {c.title}
-                        </span>
-                        <span className="text-[10px] text-[#CAD8D5]/70 block">
-                          {c.sub}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* NICHE ▾ */}
-              <div
-                className="relative py-1 cursor-pointer"
-                onMouseEnter={() => handleDropdownEnter('niche')}
-                onMouseLeave={handleDropdownLeave}
-              >
-                <div className="flex items-center gap-1.5 hover:text-[#C8AD77] transition-colors">
-                  <span>NICHE</span>
-                  <ChevronDown className="w-3 h-3 text-[#C8AD77]" />
-                </div>
-
-                {/* Niche Dropdown */}
-                {activeDropdown === 'niche' && (
-                  <div className="absolute top-full left-0 mt-3 w-80 rounded-3xl bg-[#0E3332] border border-[#C8AD77]/35 p-4 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 space-y-2">
-                    <p className="text-[9px] uppercase font-black text-[#C8AD77] tracking-widest pb-2 border-b border-[#2D615C]">
-                      Beast-Mode & Private Blends
-                    </p>
-                    {NICHE_COLLECTIONS.map((c) => (
-                      <Link
-                        key={c.title}
-                        href={c.href}
-                        onClick={() => setActiveDropdown(null)}
-                        className="p-2 rounded-xl bg-white/[0.03] hover:bg-[#C8AD77]/15 block transition-all group"
-                      >
-                        <span className="text-xs font-bold text-[#F7F2E7] group-hover:text-[#F0E2C8] block">
-                          {c.title}
-                        </span>
-                        <span className="text-[10px] text-[#CAD8D5]/70 block">
-                          {c.sub}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </nav>
-
-            {/* ── MOBILE MENU TRIGGER (< lg screens) ── */}
-            <div className="lg:hidden flex items-center">
-              <button
-                onClick={() => setMobileMenuOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] text-xs font-bold text-[#F7F2E7] hover:text-[#C8AD77] border border-[#C8AD77]/30 cursor-pointer"
-                aria-label="Open Mobile Menu"
-              >
-                <Menu className="w-3.5 h-3.5 text-[#C8AD77]" />
-                <span className="text-[10px] uppercase font-extrabold tracking-wider">MENU</span>
-              </button>
-            </div>
-
-            {/* ── VERTICAL HAIRLINE DIVIDER ── */}
-            <div className="hidden lg:block h-5 w-px bg-[#C8AD77]/35 shrink-0" />
-
-            {/* ── RIGHT UTILITY CONTROLS ── */}
-            <div className="flex items-center gap-2.5 sm:gap-4 xl:gap-5">
-              {/* 1. Search Icon / Button */}
-              <div ref={searchContainerRef} className="relative">
-                <button
-                  onClick={() => setIsSearchOpen(!isSearchOpen)}
-                  aria-label="Open Search"
-                  className="w-8 h-8 rounded-full bg-white/[0.05] hover:bg-[#C8AD77]/20 border border-[#C8AD77]/30 flex items-center justify-center text-[#C8AD77] hover:scale-105 transition-all cursor-pointer"
-                >
-                  <Search className="w-3.5 h-3.5" />
-                </button>
-
-                {/* Inline Search Flyout */}
-                {isSearchOpen && (
-                  <div className="absolute top-full right-0 mt-3 w-72 sm:w-80 p-3 rounded-2xl bg-[#0E3332] border border-[#C8AD77]/40 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
-                    <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
-                      <input
-                        ref={searchInputRef}
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search perfumes, oud, notes..."
-                        className="w-full bg-white/[0.08] border border-[#2D615C] rounded-xl px-3 py-1.5 text-xs text-[#F7F2E7] placeholder-[#CAD8D5]/75 focus:outline-none focus:border-[#C8AD77] caret-[#C8AD77]"
-                      />
-                      <button
-                        type="submit"
-                        className="gold-button px-3 py-1.5 rounded-xl text-[10px] font-black uppercase cursor-pointer shrink-0"
-                      >
-                        Find
-                      </button>
-                    </form>
-
-                    {/* Quick Suggestions */}
-                    {previewResults.length > 0 && (
-                      <div className="mt-2.5 pt-2 border-t border-[#2D615C] space-y-1">
-                        {previewResults.map((p) => (
-                          <Link
-                            key={p.id}
-                            href={`/product/${p.id}`}
-                            onClick={() => {
-                              setIsSearchOpen(false)
-                              setSearchQuery('')
-                            }}
-                            className="flex items-center justify-between p-1.5 rounded-lg hover:bg-white/[0.08] text-xs font-bold text-[#F7F2E7]"
-                          >
-                            <span className="truncate">{p.name}</span>
-                            <span className="text-[10px] text-[#C8AD77] font-semibold">{formatINR(p.price)}</span>
+                            <span className="text-[10px] text-[#CAD8D5]/70 shrink-0">{b.origin}</span>
                           </Link>
                         ))}
                       </div>
-                    )}
-                  </div>
-                )}
-              </div>
+                    </div>
+                  )}
+                </div>
 
-              {/* 2. Wishlist Icon / Link */}
-              <Link
-                href="/shop?saved=1"
-                aria-label="Wishlist"
-                className="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-bold text-[#CAD8D5] hover:text-[#F0E2C8] hover:bg-white/[0.06] transition-colors group cursor-pointer"
-              >
-                <Heart className="w-3.5 h-3.5 text-[#C8AD77] group-hover:scale-110 transition-transform" />
-                <span className="text-[10px] font-extrabold uppercase tracking-wider hidden md:inline">
-                  WISHLIST
-                </span>
-              </Link>
-
-              {/* 3. Luxury Sun / Moon Pill Switch (☀️ ⚬ 🌙 matching Client Mockup) */}
-              {mounted ? (
-                <button
-                  onClick={() => setTheme(isDark ? 'light' : 'dark')}
-                  aria-label="Toggle Theme"
-                  className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-[#C8AD77]/30 transition-all cursor-pointer group"
-                  title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                {/* 2. MIDDLE EASTERN */}
+                <div
+                  className="relative"
+                  onMouseEnter={() => handleDropdownEnter('me')}
+                  onMouseLeave={handleDropdownLeave}
                 >
-                  <Sun
-                    className={`w-3.5 h-3.5 transition-all ${
-                      !isDark
-                        ? 'text-[#F0E2C8] scale-110 drop-shadow-[0_0_8px_rgba(200,173,119,0.8)]'
-                        : 'text-[#CAD8D5]/50 group-hover:text-[#CAD8D5]'
-                    }`}
-                  />
-                  <div className="relative w-7 h-3.5 rounded-full bg-black/60 border border-[#C8AD77]/40 p-0.5 flex items-center transition-colors">
-                    <div
-                      className={`w-2.5 h-2.5 rounded-full bg-gradient-to-r from-[#DFCDA4] to-[#C8AD77] shadow-[0_1px_4px_rgba(0,0,0,0.5)] transition-transform duration-300 ease-out ${
-                        isDark ? 'translate-x-3.5' : 'translate-x-0'
+                  <Link
+                    href="/shop?category=middle-eastern"
+                    className={`py-2 text-[11px] xl:text-xs font-medium tracking-[0.16em] uppercase transition-colors whitespace-nowrap ${activeDropdown === 'me'
+                        ? 'text-[#DFCDA4]'
+                        : 'text-white/90 hover:text-[#DFCDA4]'
                       }`}
-                    />
-                  </div>
-                  <Moon
-                    className={`w-3.5 h-3.5 transition-all ${
-                      isDark
-                        ? 'text-[#C8AD77] scale-110 drop-shadow-[0_0_8px_rgba(200,173,119,0.8)]'
-                        : 'text-[#CAD8D5]/50 group-hover:text-[#CAD8D5]'
-                    }`}
-                  />
-                </button>
-              ) : (
-                <div className="w-16 h-7" />
-              )}
+                  >
+                    MIDDLE EASTERN
+                  </Link>
 
-              {/* 4. Profile / Concierge Button (L / User) */}
-              <div ref={userMenuRef} className="relative">
-                <button
-                  onClick={() => {
-                    if (user) {
-                      setUserMenuOpen(!userMenuOpen)
-                    } else if (onOpenAuth) {
-                      onOpenAuth()
-                    } else {
-                      router.push('/login')
-                    }
-                  }}
-                  aria-label="User Account"
-                  className="w-7.5 h-7.5 rounded-full bg-white/[0.05] hover:bg-[#C8AD77]/20 border border-[#C8AD77]/30 flex items-center justify-center text-[#C8AD77] hover:scale-105 transition-all cursor-pointer font-bold text-xs"
+                  {activeDropdown === 'me' && (
+                    <div className="absolute top-full left-0 mt-3 w-72 p-3 rounded-xl bg-[#16100C]/98 backdrop-blur-xl border border-[#C8AD77]/35 shadow-2xl z-50 space-y-1 animate-in fade-in slide-in-from-top-1 duration-150">
+                      {MIDDLE_EASTERN_COLLECTIONS.map((item) => (
+                        <Link
+                          key={item.title}
+                          href={item.href}
+                          onClick={() => setActiveDropdown(null)}
+                          className="block p-2.5 rounded-lg hover:bg-white/[0.08] transition-colors group"
+                        >
+                          <span className="block text-xs font-semibold text-[#F7F2E7] group-hover:text-[#DFCDA4]">
+                            {item.title}
+                          </span>
+                          <span className="block text-[10px] text-[#CAD8D5]/75 mt-0.5">
+                            {item.sub}
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* 3. FRENCH */}
+                <div
+                  className="relative"
+                  onMouseEnter={() => handleDropdownEnter('french')}
+                  onMouseLeave={handleDropdownLeave}
                 >
-                  {user ? (
-                    <span className="text-[10px] font-black text-[#F0E2C8]">
-                      {(user.user_metadata?.full_name || user.email || 'U')[0].toUpperCase()}
+                  <Link
+                    href="/shop?category=french-niche"
+                    className={`py-2 text-[11px] xl:text-xs font-medium tracking-[0.16em] uppercase transition-colors whitespace-nowrap ${activeDropdown === 'french'
+                        ? 'text-[#DFCDA4]'
+                        : 'text-white/90 hover:text-[#DFCDA4]'
+                      }`}
+                  >
+                    FRENCH
+                  </Link>
+
+                  {activeDropdown === 'french' && (
+                    <div className="absolute top-full left-0 mt-3 w-72 p-3 rounded-xl bg-[#16100C]/98 backdrop-blur-xl border border-[#C8AD77]/35 shadow-2xl z-50 space-y-1 animate-in fade-in slide-in-from-top-1 duration-150">
+                      {FRENCH_COLLECTIONS.map((item) => (
+                        <Link
+                          key={item.title}
+                          href={item.href}
+                          onClick={() => setActiveDropdown(null)}
+                          className="block p-2.5 rounded-lg hover:bg-white/[0.08] transition-colors group"
+                        >
+                          <span className="block text-xs font-semibold text-[#F7F2E7] group-hover:text-[#DFCDA4]">
+                            {item.title}
+                          </span>
+                          <span className="block text-[10px] text-[#CAD8D5]/75 mt-0.5">
+                            {item.sub}
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* 4. NICHE */}
+                <div
+                  className="relative"
+                  onMouseEnter={() => handleDropdownEnter('niche')}
+                  onMouseLeave={handleDropdownLeave}
+                >
+                  <Link
+                    href="/shop?q=elixir"
+                    className={`py-2 text-[11px] xl:text-xs font-medium tracking-[0.16em] uppercase transition-colors whitespace-nowrap ${activeDropdown === 'niche'
+                        ? 'text-[#DFCDA4]'
+                        : 'text-white/90 hover:text-[#DFCDA4]'
+                      }`}
+                  >
+                    NICHE
+                  </Link>
+
+                  {activeDropdown === 'niche' && (
+                    <div className="absolute top-full right-0 mt-3 w-72 p-3 rounded-xl bg-[#16100C]/98 backdrop-blur-xl border border-[#C8AD77]/35 shadow-2xl z-50 space-y-1 animate-in fade-in slide-in-from-top-1 duration-150">
+                      {NICHE_COLLECTIONS.map((item) => (
+                        <Link
+                          key={item.title}
+                          href={item.href}
+                          onClick={() => setActiveDropdown(null)}
+                          className="block p-2.5 rounded-lg hover:bg-white/[0.08] transition-colors group"
+                        >
+                          <span className="block text-xs font-semibold text-[#F7F2E7] group-hover:text-[#DFCDA4]">
+                            {item.title}
+                          </span>
+                          <span className="block text-[10px] text-[#CAD8D5]/75 mt-0.5">
+                            {item.sub}
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </nav>
+
+              {/* Vertical Hairline Divider */}
+              <div className="h-5 w-px bg-white/30 shrink-0" />
+
+              {/* Utility Icons Cluster */}
+              <div className="flex items-center gap-4 sm:gap-5">
+                {/* 1. Search */}
+                <div ref={searchContainerRef} className="relative flex items-center">
+                  <button
+                    onClick={() => setIsSearchOpen(!isSearchOpen)}
+                    aria-label="Open Search"
+                    className="p-1 text-white/90 hover:text-[#DFCDA4] transition-colors cursor-pointer"
+                  >
+                    <Search className="w-[18px] h-[18px] sm:w-5 sm:h-5 stroke-[1.5]" />
+                  </button>
+
+                  {isSearchOpen && (
+                    <div className="absolute top-full right-0 mt-4 w-72 sm:w-80 p-3.5 rounded-xl bg-[#16100C]/98 backdrop-blur-xl border border-[#C8AD77]/40 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
+                      <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
+                        <input
+                          ref={searchInputRef}
+                          type="text"
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          placeholder="Search perfumes, oud, notes..."
+                          className="w-full bg-white/[0.08] border border-white/20 rounded-lg px-3 py-1.5 text-xs text-[#F7F2E7] placeholder-[#CAD8D5]/75 focus:outline-none focus:border-[#C8AD77] caret-[#C8AD77]"
+                        />
+                        <button
+                          type="submit"
+                          className="gold-button px-3 py-1.5 rounded-lg text-[10px] font-black uppercase cursor-pointer shrink-0"
+                        >
+                          Find
+                        </button>
+                      </form>
+
+                      {previewResults.length > 0 && (
+                        <div className="mt-2.5 pt-2 border-t border-white/15 space-y-1">
+                          {previewResults.map((p) => (
+                            <Link
+                              key={p.id}
+                              href={`/product/${p.id}`}
+                              onClick={() => {
+                                setIsSearchOpen(false)
+                                setSearchQuery('')
+                              }}
+                              className="flex items-center justify-between p-1.5 rounded-lg hover:bg-white/[0.08] text-xs font-semibold text-[#F7F2E7]"
+                            >
+                              <span className="truncate pr-2">{p.name}</span>
+                              <span className="text-[10px] text-[#DFCDA4] font-semibold shrink-0">
+                                {formatINR(p.price)}
+                              </span>
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* 2. Wishlist (Desktop) */}
+                <Link
+                  href="/shop?saved=1"
+                  aria-label="Wishlist"
+                  className="hidden lg:flex items-center p-1 text-white/90 hover:text-[#DFCDA4] transition-colors cursor-pointer"
+                >
+                  <Heart className="w-5 h-5 stroke-[1.5]" />
+                </Link>
+
+                {/* 3. Account (Desktop) */}
+                <div ref={userMenuRef} className="hidden lg:flex items-center relative">
+                  <button
+                    onClick={() => {
+                      if (user) {
+                        setUserMenuOpen(!userMenuOpen)
+                      } else if (onOpenAuth) {
+                        onOpenAuth()
+                      } else {
+                        router.push('/login')
+                      }
+                    }}
+                    aria-label="User Account"
+                    className="p-1 text-white/90 hover:text-[#DFCDA4] transition-colors cursor-pointer flex items-center justify-center"
+                  >
+                    {user ? (
+                      <span className="w-6 h-6 rounded-full border border-[#DFCDA4]/60 bg-white/10 text-[10px] font-bold text-[#F7F2E7] flex items-center justify-center">
+                        {(user.user_metadata?.full_name || user.email || 'U')[0].toUpperCase()}
+                      </span>
+                    ) : (
+                      <User className="w-5 h-5 stroke-[1.5]" />
+                    )}
+                  </button>
+
+                  {user && userMenuOpen && (
+                    <div className="absolute top-full right-0 mt-4 w-56 p-3 rounded-xl bg-[#16100C]/98 backdrop-blur-xl border border-[#C8AD77]/40 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 space-y-2">
+                      <div className="pb-2 border-b border-white/15">
+                        <p className="text-xs font-bold text-[#F7F2E7] truncate">
+                          {user.user_metadata?.full_name || 'VIP Member'}
+                        </p>
+                        <p className="text-[10px] text-[#CAD8D5]/75 truncate">{user.email}</p>
+                      </div>
+
+                      {mounted && (
+                        <button
+                          onClick={() => setTheme(isDark ? 'light' : 'dark')}
+                          className="w-full flex items-center justify-between p-1.5 rounded-lg hover:bg-white/[0.08] text-xs font-semibold text-[#F7F2E7] cursor-pointer"
+                        >
+                          <span>Theme Appearance</span>
+                          <span className="flex items-center gap-1 text-[10px] text-[#DFCDA4] uppercase">
+                            {isDark ? (
+                              <>
+                                <Moon className="w-3 h-3" /> Dark
+                              </>
+                            ) : (
+                              <>
+                                <Sun className="w-3 h-3" /> Light
+                              </>
+                            )}
+                          </span>
+                        </button>
+                      )}
+
+                      {isAdmin && (
+                        <Link
+                          href="/admin"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white/[0.08] text-xs font-bold text-[#DFCDA4]"
+                        >
+                          <Shield className="w-3.5 h-3.5" />
+                          <span>Admin Portal</span>
+                        </Link>
+                      )}
+
+                      <button
+                        onClick={() => {
+                          signOut()
+                          setUserMenuOpen(false)
+                        }}
+                        className="w-full flex items-center gap-2 p-1.5 rounded-lg hover:bg-red-500/10 text-xs font-bold text-red-400 cursor-pointer text-left"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        <span>Sign Out</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* 4. Bag / Cart Icon */}
+                <button
+                  onClick={() => setIsCartOpen(true)}
+                  aria-label={`Open Bag with ${totalCount} items`}
+                  className="relative p-1 text-white/90 hover:text-[#DFCDA4] transition-colors cursor-pointer"
+                >
+                  <ShoppingBag className="w-[18px] h-[18px] sm:w-5 sm:h-5 stroke-[1.5]" />
+                  {totalCount > 0 && (
+                    <span className="absolute -top-1 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#C8AD77] text-[#16100C] text-[9px] font-black flex items-center justify-center shadow-sm">
+                      {totalCount}
                     </span>
-                  ) : (
-                    <User className="w-3.5 h-3.5 text-[#C8AD77]" />
                   )}
                 </button>
-
-                {/* User Dropdown */}
-                {user && userMenuOpen && (
-                  <div className="absolute top-full right-0 mt-3 w-52 p-3 rounded-2xl bg-[#0E3332] border border-[#C8AD77]/40 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 space-y-2">
-                    <div className="pb-2 border-b border-[#2D615C]">
-                      <p className="text-xs font-bold text-[#F7F2E7] truncate">
-                        {user.user_metadata?.full_name || 'VIP Member'}
-                      </p>
-                      <p className="text-[10px] text-[#CAD8D5]/70 truncate">{user.email}</p>
-                    </div>
-
-                    {isAdmin && (
-                      <Link
-                        href="/admin"
-                        onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white/[0.06] text-xs font-bold text-[#C8AD77]"
-                      >
-                        <Shield className="w-3.5 h-3.5" />
-                        <span>Admin Portal</span>
-                      </Link>
-                    )}
-
-                    <button
-                      onClick={() => {
-                        signOut()
-                        setUserMenuOpen(false)
-                      }}
-                      className="w-full flex items-center gap-2 p-1.5 rounded-lg hover:bg-red-500/10 text-xs font-bold text-red-400 cursor-pointer text-left"
-                    >
-                      <LogOut className="w-3.5 h-3.5" />
-                      <span>Sign Out</span>
-                    </button>
-                  </div>
-                )}
               </div>
-
-              {/* 5. Golden Brass Bag Pill: [ 👜 BAG (count) ] */}
-              <button
-                onClick={() => setIsCartOpen(true)}
-                aria-label={`Open Bag with ${totalCount} items`}
-                className="gold-button rounded-full px-3 sm:px-4 py-1.5 flex items-center gap-1.5 text-xs font-black tracking-wider shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer shrink-0"
-              >
-                <ShoppingBag className="w-3.5 h-3.5 text-[#0E3231]" />
-                <span className="hidden xs:inline text-[11px] font-extrabold uppercase">BAG</span>
-                <span className="w-4 h-4 rounded-full bg-[#0E3231] text-[#F0E2C8] text-[10px] font-black flex items-center justify-center">
-                  {totalCount}
-                </span>
-              </button>
-
             </div>
-
           </div>
         </div>
       </header>
 
-      {/* ── 3. FULL-SCREEN MOBILE NAVIGATION OVERLAY ── */}
+      {/* ── FULL-SCREEN MOBILE NAVIGATION OVERLAY ── */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 bg-[#0E3231]/98 backdrop-blur-2xl flex flex-col justify-between p-6 animate-in fade-in duration-200">
-          <div className="flex items-center justify-between pb-4 border-b border-[#2D615C]">
-            <span className="font-display text-lg font-bold tracking-widest text-[#F0E2C8]">
-              THE SCENT MAVERICK
-            </span>
+        <div className="fixed inset-0 z-50 bg-[#16100C]/98 backdrop-blur-2xl flex flex-col justify-between p-6 animate-in fade-in duration-200">
+          <div className="flex items-center justify-between pb-4 border-b border-white/15">
+            <img
+              src={logoSrc}
+              alt="The Scent Maverick"
+              className="h-8 w-auto object-contain"
+            />
             <button
               onClick={() => setMobileMenuOpen(false)}
+              aria-label="Close Menu"
               className="p-2 rounded-full bg-white/[0.08] text-[#F7F2E7] hover:text-[#C8AD77] cursor-pointer"
             >
               <X className="w-5 h-5" />
@@ -606,52 +614,55 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
 
           <div className="space-y-6 overflow-y-auto py-6">
             <div>
-              <p className="text-[10px] uppercase font-black tracking-widest text-[#C8AD77] mb-3">
+              <p className="text-[10px] uppercase font-black tracking-[0.22em] text-[#C8AD77] mb-3">
                 Collections
               </p>
-              <div className="space-y-3 text-lg font-display font-bold">
+              <div className="space-y-3 text-lg font-display font-medium">
                 <Link
                   href="/shop?category=middle-eastern"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-[#F7F2E7] hover:text-[#C8AD77]"
+                  className="block text-[#F7F2E7] hover:text-[#DFCDA4]"
                 >
                   Middle Eastern Extraits
                 </Link>
                 <Link
                   href="/shop?category=french-niche"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-[#F7F2E7] hover:text-[#C8AD77]"
+                  className="block text-[#F7F2E7] hover:text-[#DFCDA4]"
                 >
-                  French Niche & Parisian Drops
+                  French Niche &amp; Parisian Drops
                 </Link>
                 <Link
                   href="/shop?q=elixir"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-[#F7F2E7] hover:text-[#C8AD77]"
+                  className="block text-[#F7F2E7] hover:text-[#DFCDA4]"
                 >
-                  Beast-Mode Extraits
+                  Niche &amp; Beast-Mode Extraits
                 </Link>
                 <Link
                   href="/shop"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-[#F7F2E7] hover:text-[#C8AD77]"
+                  className="block text-[#F7F2E7] hover:text-[#DFCDA4]"
                 >
-                  View All Masterpieces ({PRODUCTS.length})
+                  View All Fragrances ({productsList.length})
                 </Link>
               </div>
             </div>
 
             <div>
-              <p className="text-[10px] uppercase font-black tracking-widest text-[#C8AD77] mb-3">
+              <p className="text-[10px] uppercase font-black tracking-[0.22em] text-[#C8AD77] mb-3">
                 Featured Houses
               </p>
-              <div className="grid grid-cols-2 gap-2 text-xs font-semibold text-[#CAD8D5]">
-                {BRANDS_LIST.map((b) => (
+              <div className="grid grid-cols-2 gap-2 text-xs font-semibold text-[#F7F2E7]/85">
+                {(headerBrands.length > 0
+                  ? headerBrands.map((hb) => ({ name: hb.name, link: hb.link }))
+                  : BRANDS_LIST
+                ).map((b) => (
                   <Link
                     key={b.name}
                     href={b.link}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="p-2.5 rounded-xl bg-white/[0.04] border border-[#2D615C]"
+                    className="p-2.5 rounded-lg bg-white/[0.05] border border-white/10 hover:border-[#C8AD77]/50"
                   >
                     {b.name}
                   </Link>
@@ -659,29 +670,93 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[#2D615C] space-y-2">
+            {/* Quick Account & Wishlist Links in Mobile Drawer */}
+            <div className="pt-4 border-t border-white/15 space-y-3">
               <Link
-                href="/about"
+                href="/shop?saved=1"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block text-sm font-bold text-[#F7F2E7]"
+                className="flex items-center gap-2.5 text-sm font-semibold text-[#F7F2E7] hover:text-[#DFCDA4]"
               >
-                The Maverick Manifesto (About)
+                <Heart className="w-4 h-4 text-[#C8AD77]" />
+                <span>Saved Wishlist</span>
               </Link>
-              <Link
-                href="/contact"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-sm font-bold text-[#F7F2E7]"
-              >
-                Concierge Contact
-              </Link>
+
+              {user ? (
+                <Link
+                  href="/shop"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2.5 text-sm font-semibold text-[#F7F2E7] hover:text-[#DFCDA4]"
+                >
+                  <User className="w-4 h-4 text-[#C8AD77]" />
+                  <span>
+                    Signed in as {user.user_metadata?.full_name || user.email}
+                  </span>
+                </Link>
+              ) : (
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false)
+                    if (onOpenAuth) {
+                      onOpenAuth()
+                    } else {
+                      router.push('/login')
+                    }
+                  }}
+                  className="flex items-center gap-2.5 text-sm font-semibold text-[#F7F2E7] hover:text-[#DFCDA4] cursor-pointer"
+                >
+                  <User className="w-4 h-4 text-[#C8AD77]" />
+                  <span>Sign In / Create Account</span>
+                </button>
+              )}
+
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2.5 text-sm font-bold text-[#DFCDA4]"
+                >
+                  <Shield className="w-4 h-4" />
+                  <span>Admin Portal</span>
+                </Link>
+              )}
+
+              {user && (
+                <button
+                  onClick={() => {
+                    signOut()
+                    setMobileMenuOpen(false)
+                  }}
+                  className="flex items-center gap-2.5 text-sm font-bold text-red-400 cursor-pointer"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Sign Out</span>
+                </button>
+              )}
+
+              <div className="pt-2 space-y-2 border-t border-white/10">
+                <Link
+                  href="/about"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block text-sm font-medium text-[#CAD8D5] hover:text-white"
+                >
+                  The Maverick Manifesto (About)
+                </Link>
+                <Link
+                  href="/contact"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block text-sm font-medium text-[#CAD8D5] hover:text-white"
+                >
+                  Concierge Contact
+                </Link>
+              </div>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#2D615C] flex items-center justify-between">
+          <div className="pt-4 border-t border-white/15 flex items-center justify-between">
             {mounted ? (
               <button
                 onClick={() => setTheme(isDark ? 'light' : 'dark')}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.05] border border-[#C8AD77]/30 text-xs font-bold text-[#CAD8D5] hover:text-[#F0E2C8] cursor-pointer"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/20 text-xs font-semibold text-[#F7F2E7] hover:border-[#C8AD77] cursor-pointer"
               >
                 {isDark ? (
                   <>
@@ -703,9 +778,9 @@ export default function Navbar({ onOpenAuth }: NavbarProps) {
                 setMobileMenuOpen(false)
                 setIsCartOpen(true)
               }}
-              className="gold-button px-4 py-2 rounded-xl text-xs font-black uppercase flex items-center gap-2"
+              className="gold-button px-4 py-2 rounded-lg text-xs font-black uppercase flex items-center gap-2"
             >
-              <ShoppingBag className="w-3.5 h-3.5 text-[#0E3231]" />
+              <ShoppingBag className="w-3.5 h-3.5 text-[#16100C]" />
               <span>Bag ({totalCount})</span>
             </button>
           </div>

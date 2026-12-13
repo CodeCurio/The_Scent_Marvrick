@@ -147,25 +147,25 @@ export default function SeasonPicker() {
   return (
     <section
       id="seasons"
-      className="max-w-[1500px] mx-auto px-3 sm:px-6 lg:px-8 py-14 lg:py-22 scroll-mt-20 select-none overflow-x-clip"
+      className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-12 lg:py-18 scroll-mt-20 select-none overflow-x-clip"
     >
       {/* ════════════ SECTION HEADER ════════════ */}
       <div className="text-center max-w-3xl mx-auto space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full gold-badge text-[9px] sm:text-[10px] uppercase font-bold tracking-[0.25em]">
-          <Sparkles className="w-3 h-3 text-[#C8AD77]" />
-          <span>Scent Concierge</span>
-        </div>
-        <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight">
-          Find Your <span className="gold-text">Signature Scent</span>
+        <p className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] uppercase font-semibold tracking-[0.26em] text-[#8C6D3F] dark:text-[#C8AD77]">
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>SCENT CONCIERGE</span>
+        </p>
+        <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-semibold text-foreground tracking-tight">
+          Find Your <span className="italic font-normal text-[#8C6D3F] dark:text-[#DFCDA4]">Signature Scent</span>
         </h2>
         <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed px-2">
-          Select your vibe to reveal your optimal olfactive match with guaranteed beast-mode sillage.
+          Select your vibe to reveal your optimal olfactive match with guaranteed longevity and projection.
         </p>
       </div>
 
-      {/* ════════════ 4-VIBE SELECTOR (2x2 Grid on Mobile, Flex on Desktop - NEVER CUTS OFF) ════════════ */}
+      {/* ════════════ 4-VIBE SELECTOR ════════════ */}
       <div className="mt-6 sm:mt-8 max-w-3xl mx-auto">
-        <div className="grid grid-cols-2 md:flex md:flex-row gap-2 p-1.5 rounded-2xl md:rounded-full bg-secondary/90 border border-[#C8AD77]/25 shadow-xl backdrop-blur-md">
+        <div className="grid grid-cols-2 md:flex md:flex-row gap-1.5 p-1.5 rounded-lg bg-secondary/85 border border-[#E5DDD0] dark:border-[#36291E] shadow-xs">
           {VIBE_PROFILES.map((profile) => {
             const isActive = activeTab === profile.id
             const Icon = profile.icon
@@ -174,13 +174,13 @@ export default function SeasonPicker() {
               <button
                 key={profile.id}
                 onClick={() => handleTabChange(profile.id)}
-                className={`w-full py-2.5 sm:py-3 px-2 sm:px-4 rounded-xl md:rounded-full flex items-center justify-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-bold transition-all duration-200 cursor-pointer ${
+                className={`w-full py-2.5 sm:py-3 px-2 sm:px-4 rounded-md flex items-center justify-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] transition-colors duration-200 cursor-pointer ${
                   isActive
-                    ? 'bg-gradient-to-r from-[#DFCDA4] via-[#C8AD77] to-[#9C824E] text-[#103D3C] shadow-[0_4px_16px_rgba(200, 173, 119,0.35)] font-black scale-[1.02]'
+                    ? 'bg-[#1E150E] dark:bg-[#C8AD77] text-[#FAF7F2] dark:text-[#16100C]'
                     : 'text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04]'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${isActive ? 'text-[#103D3C]' : 'text-[#C8AD77]'}`} />
+                <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-[#DFCDA4] dark:text-[#16100C]' : 'text-[#8C6D3F] dark:text-[#C8AD77]'}`} />
                 <span className="truncate">{profile.shortLabel}</span>
               </button>
             )
@@ -189,14 +189,14 @@ export default function SeasonPicker() {
       </div>
 
       {/* ════════════ BESPOKE MATCH SHOWCASE ════════════ */}
-      <div className="mt-6 sm:mt-8 rounded-3xl p-4 sm:p-7 lg:p-10 bg-card border border-[#C8AD77]/30 shadow-2xl relative overflow-hidden">
+      <div className="mt-6 sm:mt-8 rounded-xl p-5 sm:p-7 lg:p-10 bg-card border border-[#E5DDD0] dark:border-[#36291E] shadow-sm relative overflow-hidden">
         {/* Background Ambient Aura */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-[#C8AD77]/[0.08] blur-[100px] rounded-full pointer-events-none" />
+        <div className="absolute top-0 right-0 w-80 h-80 bg-[#C8AD77]/[0.06] blur-[100px] rounded-full pointer-events-none" />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-center">
           {/* ── LEFT: BOTTLE SPOTLIGHT (lg: 5 cols) ── */}
           <div className="lg:col-span-5 flex flex-col items-center">
-            <div className="relative w-full max-w-[280px] sm:max-w-[320px] aspect-[3/4] rounded-3xl bg-gradient-to-b from-[#1C605E] via-[#165250] to-[#103D3C] border border-[#C8AD77]/30 p-4 sm:p-6 flex items-center justify-center shadow-lg dark:shadow-[0_20px_60px_rgba(10,38,37,0.8),0_0_30px_rgba(200,173,119,0.18)] group overflow-hidden">
+            <div className="relative w-full max-w-[280px] sm:max-w-[320px] aspect-[3/4] rounded-xl bg-gradient-to-b from-[#2B1F16] via-[#1F160F] to-[#140E0A] border border-[#C8AD77]/35 p-4 sm:p-6 flex items-center justify-center shadow-lg group overflow-hidden">
               {/* Match Rating Pill */}
               <div className="absolute top-3 left-3 z-20 flex items-center gap-1 bg-card/95 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-[#C8AD77]/40 text-[9px] font-extrabold text-foreground shadow-lg">
                 <Zap className="w-2.5 h-2.5 text-[#C8AD77] fill-current" />
@@ -313,10 +313,10 @@ export default function SeasonPicker() {
 
               <button
                 onClick={() => handleAdd(activeProduct)}
-                className={`px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer shadow-lg ${
+                className={`px-6 py-3 rounded-sm text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer ${
                   addedId === activeProduct.id
-                    ? 'bg-primary text-primary-foreground scale-105 shadow-primary/20'
-                    : 'gold-button hover:scale-105'
+                    ? 'bg-emerald-800 text-white'
+                    : 'bg-[#1E150E] dark:bg-[#C8AD77] text-[#FAF7F2] dark:text-[#16100C] hover:bg-[#332419] dark:hover:bg-[#DFCDA4]'
                 }`}
               >
                 {addedId === activeProduct.id ? (
@@ -325,7 +325,7 @@ export default function SeasonPicker() {
                   </>
                 ) : (
                   <>
-                    <ShoppingBag className="w-3.5 h-3.5 text-[#103D3C]" /> Add to Bag
+                    <ShoppingBag className="w-3.5 h-3.5" /> Add to Bag
                   </>
                 )}
               </button>
