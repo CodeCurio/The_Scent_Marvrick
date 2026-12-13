@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react'
 import Image from 'next/image'
+import { useRouter, usePathname } from 'next/navigation'
 import {
   X,
   ShoppingBag,
@@ -24,6 +25,8 @@ import {
   Percent,
   FileText,
   ShieldBan,
+  Lock,
+  UserCheck,
 } from 'lucide-react'
 import { useCart, getCartLineKey, resolveCartVariant } from '@/context/CartContext'
 import { useAuth } from '@/context/AuthContext'
@@ -48,7 +51,9 @@ import {
 } from '@/lib/services/storeService'
 
 export default function CartDrawer() {
-  const { user } = useAuth()
+  const router = useRouter()
+  const pathname = usePathname()
+  const { user, loading: authLoading } = useAuth()
   const {
     cart,
     isCartOpen,
@@ -87,7 +92,7 @@ export default function CartDrawer() {
     paymentMethod: 'Prepaid UPI / Bank Transfer (Instant Dispatch)',
   })
 
-  // Pre-fill user data if authenticated
+  // Pre-fill user data if authenticated & auto-resume checkout after login
   useEffect(() => {
     if (user) {
       setFormData((prev) => ({
@@ -98,6 +103,29 @@ export default function CartDrawer() {
       }))
     }
   }, [user])
+
+  useEffect(() => {
+    if (authLoading) return
+    if (!user && step === 'shipping') {
+      setStep('bag')
+    }
+    if (user && typeof window !== 'undefined') {
+      if (sessionStorage.getItem('tsm_resume_checkout') === '1') {
+        sessionStorage.removeItem('tsm_resume_checkout')
+        setIsCartOpen(true)
+        if (cart.length > 0) setStep('shipping')
+      }
+    }
+  }, [user, authLoading, step, cart.length, setIsCartOpen])
+
+  const handleRequireLogin = () => {
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('tsm_resume_checkout', '1')
+    }
+    setIsCartOpen(false)
+    const nextPath = pathname || '/'
+    router.push(`/login?next=${encodeURIComponent(nextPath)}`)
+  }
 
   // Fetch live store settings (hotline, shipping rules, GST/legal invoice info)
   useEffect(() => {
@@ -259,6 +287,11 @@ export default function CartDrawer() {
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setCheckoutError(null)
+    if (!user) {
+      setCheckoutError('Please sign in before placing an order so you can track it anytime.')
+      setStep('bag')
+      return
+    }
     if (cart.length === 0) return
     if (!formData.name.trim() || !formData.phone.trim() || !formData.address.trim() || !formData.city.trim() || !formData.pincode.trim()) {
       setCheckoutError('Please fill in all required shipping address details.')
@@ -423,7 +456,7 @@ export default function CartDrawer() {
       }
 
       // Sync customer record cleanly (increment stats if returning client)
-      const customerEmail = formData.email.trim() || 'client@scentmaverick.in'
+      const customerEmail = formData.email.trim() || user.email || 'client@scentmaverick.in'
       const existingCustomers = await getStoredCustomers()
       const prevCust = existingCustomers.find(
         (c) => c.email.toLowerCase() === customerEmail.toLowerCase()
@@ -508,9 +541,8 @@ export default function CartDrawer() {
 
   return (
     <div
-      className={`fixed inset-0 z-50 transition-opacity duration-300 ${
-        isCartOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
-      }`}
+      className={`fixed inset-0 z-50 transition-opacity duration-300 ${isCartOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
     >
       {/* Backdrop */}
       <div
@@ -520,9 +552,8 @@ export default function CartDrawer() {
 
       {/* Slide-over Panel */}
       <aside
-        className={`absolute top-0 right-0 flex h-full w-full max-w-md flex-col p-5 sm:p-7 transition-transform duration-300 ease-out border-l border-[#C8AD77]/30 bg-background shadow-2xl ${
-          isCartOpen ? 'translate-x-0' : 'translate-x-full'
-        }`}
+        className={`absolute top-0 right-0 flex h-full w-full max-w-md flex-col p-5 sm:p-7 transition-transform duration-300 ease-out border-l border-[#C8AD77]/30 bg-background shadow-2xl ${isCartOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#C8AD77]/20 pb-4">
@@ -542,8 +573,8 @@ export default function CartDrawer() {
               {orderComplete
                 ? 'Order Placed'
                 : step === 'shipping'
-                ? 'Delivery Address'
-                : 'Your Bag'}
+                  ? 'Delivery Address'
+                  : 'Your Bag'}
             </h2>
           </div>
           <button
@@ -637,10 +668,41 @@ export default function CartDrawer() {
               </button>
             </div>
           </div>
+        ) : step === 'shipping' && !user ? (
+          <div className="flex-1 flex flex-col items-center justify-center text-center px-4 space-y-4">
+            <div className="w-14 h-14 rounded-full bg-[#C8AD77]/15 border border-[#C8AD77]/40 flex items-center justify-center text-[#C8AD77]">
+              <Lock className="w-6 h-6" />
+            </div>
+            <div className="space-y-1.5 max-w-xs">
+              <h3 className="font-display text-xl font-bold text-foreground">
+                Sign In Required
+              </h3>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Please sign in to your account before placing an order so you can track delivery and manage returns anytime.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleRequireLogin}
+              className="w-full max-w-xs gold-button py-3.5 rounded-full flex items-center justify-center gap-2 text-xs font-extrabold uppercase tracking-wider cursor-pointer shadow-lg"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              <span>Sign In to Continue</span>
+            </button>
+          </div>
         ) : step === 'shipping' ? (
           /* Step 2: Customer Shipping & Payment Form */
           <form onSubmit={handleCheckoutSubmit} className="flex-1 flex flex-col justify-between overflow-y-auto pr-1 pt-3">
             <div className="space-y-4">
+              {user && (
+                <div className="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between gap-2 text-[11px] text-emerald-700 dark:text-emerald-300">
+                  <span className="flex items-center gap-1.5 font-semibold truncate">
+                    <UserCheck className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">Ordering as {user.email}</span>
+                  </span>
+                  <span className="text-[10px] uppercase tracking-wider font-bold shrink-0">Verified</span>
+                </div>
+              )}
               <div className="p-3 rounded-xl bg-foreground/[0.03] border border-[#C8AD77]/20 flex items-center gap-2.5 text-xs text-foreground">
                 <MapPin className="w-4 h-4 text-[#C8AD77] shrink-0" />
                 <span>
@@ -765,9 +827,8 @@ export default function CartDrawer() {
                       className="sr-only"
                     />
                     <div
-                      className={`w-4 h-4 rounded-md border flex items-center justify-center transition-colors ${
-                        isGiftOrder ? 'bg-[#C8AD77] border-[#C8AD77] text-[#16100C]' : 'border-foreground/30'
-                      }`}
+                      className={`w-4 h-4 rounded-md border flex items-center justify-center transition-colors ${isGiftOrder ? 'bg-[#C8AD77] border-[#C8AD77] text-[#16100C]' : 'border-foreground/30'
+                        }`}
                     >
                       {isGiftOrder && <Check className="w-3 h-3 stroke-[3]" />}
                     </div>
@@ -820,11 +881,10 @@ export default function CartDrawer() {
                           paymentMethod: 'Prepaid UPI / Bank Transfer (Instant Dispatch)',
                         })
                       }
-                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
-                        formData.paymentMethod.startsWith('Prepaid')
+                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${formData.paymentMethod.startsWith('Prepaid')
                           ? 'bg-[#C8AD77]/15 border-[#C8AD77]'
                           : 'bg-secondary border-foreground/10 hover:border-foreground/20'
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center gap-2.5">
                         <CreditCard className="w-4 h-4 text-[#C8AD77]" />
@@ -838,11 +898,10 @@ export default function CartDrawer() {
                         </div>
                       </div>
                       <div
-                        className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                          formData.paymentMethod.startsWith('Prepaid')
+                        className={`w-4 h-4 rounded-full border flex items-center justify-center ${formData.paymentMethod.startsWith('Prepaid')
                             ? 'border-[#C8AD77] bg-[#C8AD77]'
                             : 'border-foreground/30'
-                        }`}
+                          }`}
                       >
                         {formData.paymentMethod.startsWith('Prepaid') && (
                           <div className="w-1.5 h-1.5 rounded-full bg-[#16100C]" />
@@ -857,11 +916,10 @@ export default function CartDrawer() {
                           paymentMethod: 'Cash on Delivery (COD) / Pay upon Arrival',
                         })
                       }
-                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
-                        formData.paymentMethod.startsWith('Cash')
+                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${formData.paymentMethod.startsWith('Cash')
                           ? 'bg-[#C8AD77]/15 border-[#C8AD77]'
                           : 'bg-secondary border-foreground/10 hover:border-foreground/20'
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center gap-2.5">
                         <Banknote className="w-4 h-4 text-[#C8AD77]" />
@@ -875,11 +933,10 @@ export default function CartDrawer() {
                         </div>
                       </div>
                       <div
-                        className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                          formData.paymentMethod.startsWith('Cash')
+                        className={`w-4 h-4 rounded-full border flex items-center justify-center ${formData.paymentMethod.startsWith('Cash')
                             ? 'border-[#C8AD77] bg-[#C8AD77]'
                             : 'border-foreground/30'
-                        }`}
+                          }`}
                       >
                         {formData.paymentMethod.startsWith('Cash') && (
                           <div className="w-1.5 h-1.5 rounded-full bg-[#16100C]" />
@@ -1171,13 +1228,30 @@ export default function CartDrawer() {
                   </span>
                 </div>
 
-                <button
-                  onClick={() => setStep('shipping')}
-                  className="w-full gold-button py-3 rounded-full flex items-center justify-center gap-2 text-xs font-extrabold uppercase tracking-wider cursor-pointer shadow-lg"
-                >
-                  <span>Proceed to Delivery Details</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+                {user ? (
+                  <button
+                    onClick={() => setStep('shipping')}
+                    className="w-full gold-button py-3 rounded-full flex items-center justify-center gap-2 text-xs font-extrabold uppercase tracking-wider cursor-pointer shadow-lg"
+                  >
+                    <span>Proceed to Delivery Details</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      disabled={authLoading}
+                      onClick={handleRequireLogin}
+                      className="w-full gold-button py-3 rounded-full flex items-center justify-center gap-2 text-xs font-extrabold uppercase tracking-wider cursor-pointer shadow-lg disabled:opacity-60"
+                    >
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>{authLoading ? 'Checking Session...' : 'Sign In to Place Order'}</span>
+                    </button>
+                    <p className="text-[11px] text-center text-muted-foreground">
+                      Login required to track your order &amp; manage returns
+                    </p>
+                  </div>
+                )}
 
                 <div className="flex items-center justify-center gap-2 text-[10px] text-muted-foreground">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#C8AD77]" />
