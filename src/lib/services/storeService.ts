@@ -1,5 +1,6 @@
 import { Product, PRODUCTS, COMMUNITY_REELS } from '@/data/fragrances'
 import { createClient } from '@/lib/supabase/client'
+import { sendOrderLifecycleEmail, OrderEmailEvent } from '@/lib/services/emailService'
 
 // ──────────────────────────────────────────────
 // 0. COMPREHENSIVE BUSINESS DATA MODELS (Client Specification)
@@ -1557,6 +1558,17 @@ function mapProductToDb(p: Product): Record<string, any> {
 }
 
 export function mapOrderFromDb(row: Record<string, any>): Order {
+  const fallbackDate =
+    row.created_at
+      ? new Date(row.created_at).toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      : ''
+
   return {
     id: String(row.id),
     customerName: row.customer_name ?? row.customerName ?? '',
@@ -1566,7 +1578,7 @@ export function mapOrderFromDb(row: Record<string, any>): Order {
     items: Array.isArray(row.items) ? row.items : [],
     totalAmount: Number(row.total_amount ?? row.totalAmount ?? 0),
     status: row.status || 'Processing',
-    date: row.date || '',
+    date: row.date || fallbackDate,
     createdAt: row.created_at ?? row.createdAt ?? undefined,
     paymentMethod: row.payment_method ?? row.paymentMethod ?? 'Prepaid UPI',
     customerNote: row.customer_note ?? row.customerNote ?? undefined,
@@ -1921,10 +1933,19 @@ export async function createStoredOrder(order: Order): Promise<Order[]> {
 
   try {
     const supabase = createClient()
-    const { error } = await supabase.from('orders').insert(mapOrderToDb(withTimestamp))
+    const payload = mapOrderToDb(withTimestamp)
+    let { error } = await supabase.from('orders').insert(payload)
+
+    // Graceful retry if live Supabase table is missing optional `date` column
+    if (error && error.message?.includes("'date' column")) {
+      const { date: _omitDate, ...withoutDate } = payload
+      const retry = await supabase.from('orders').insert(withoutDate)
+      error = retry.error
+    }
+
     if (error) {
       recordSyncStatus('orders', false, 'local', updatedList.length, error.message)
-      console.error('Supabase order insert failed:', error.message)
+      console.warn('Supabase order insert fallback:', error.message)
     } else {
       recordSyncStatus('orders', true, 'supabase', updatedList.length)
     }
@@ -1935,8 +1956,25 @@ export async function createStoredOrder(order: Order): Promise<Order[]> {
   return updatedList
 }
 
+function mapStatusToEmailEvent(status: Order['status']): OrderEmailEvent | null {
+  switch (status) {
+    case 'Dispatched':
+      return 'order_dispatched'
+    case 'Delivered':
+      return 'order_delivered'
+    case 'Cancelled':
+      return 'order_cancelled'
+    case 'Returned':
+    case 'RTO':
+      return 'order_returned'
+    default:
+      return null
+  }
+}
+
 export async function updateStoredOrderStatus(orderId: string, newStatus: Order['status']): Promise<Order[]> {
   const current = await getStoredOrders()
+  const targetOrder = current.find((o) => o.id === orderId)
   const updatedList = current.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
 
   safeWriteLocal(STORAGE_KEYS.ORDERS, updatedList)
@@ -1952,6 +1990,23 @@ export async function updateStoredOrderStatus(orderId: string, newStatus: Order[
     }
   } catch {
     // fallback handled
+  }
+
+  const emailEvent = mapStatusToEmailEvent(newStatus)
+  if (emailEvent && targetOrder && targetOrder.status !== newStatus) {
+    void sendOrderLifecycleEmail({
+      event: emailEvent,
+      orderId: targetOrder.id,
+      customerName: targetOrder.customerName,
+      customerEmail: targetOrder.email,
+      items: targetOrder.items,
+      totalAmount: targetOrder.totalAmount,
+      paymentMethod: targetOrder.paymentMethod,
+      paymentId: targetOrder.payment?.razorpayPaymentId,
+      shippingCity: targetOrder.city,
+      courier: targetOrder.fulfillment?.courier,
+      trackingId: targetOrder.fulfillment?.awb,
+    })
   }
 
   return updatedList
@@ -2307,7 +2362,13 @@ export async function updateStoredOrder(updatedOrder: Order): Promise<Order[]> {
 
   try {
     const supabase = createClient()
-    const { error } = await supabase.from('orders').upsert(mapOrderToDb(updatedOrder))
+    const payload = mapOrderToDb(updatedOrder)
+    let { error } = await supabase.from('orders').upsert(payload)
+    if (error && error.message?.includes("'date' column")) {
+      const { date: _omitDate, ...withoutDate } = payload
+      const retry = await supabase.from('orders').upsert(withoutDate)
+      error = retry.error
+    }
     if (error) {
       recordSyncStatus('orders', false, 'local', updatedList.length, error.message)
     } else {
@@ -4529,6 +4590,24 @@ export async function updateOrderStatusWithStockSync(params: {
   }
 
   const orders = await updateStoredOrder(updatedOrder)
+
+  const emailEvent = mapStatusToEmailEvent(newStatus)
+  if (emailEvent && order.status !== newStatus) {
+    void sendOrderLifecycleEmail({
+      event: emailEvent,
+      orderId: updatedOrder.id,
+      customerName: updatedOrder.customerName,
+      customerEmail: updatedOrder.email,
+      items: updatedOrder.items,
+      totalAmount: updatedOrder.totalAmount,
+      paymentMethod: updatedOrder.paymentMethod,
+      paymentId: updatedOrder.payment?.razorpayPaymentId,
+      shippingCity: updatedOrder.city,
+      courier: updatedOrder.fulfillment?.courier,
+      trackingId: updatedOrder.fulfillment?.awb,
+    })
+  }
+
   return { orders, products: latestProducts, ledger: latestLedger, restockedUnits }
 }
 

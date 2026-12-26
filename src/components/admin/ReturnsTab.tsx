@@ -24,6 +24,7 @@ import {
   updateStoredOrder,
 } from '@/lib/services/storeService'
 import { formatINR } from '@/data/fragrances'
+import { sendOrderLifecycleEmail } from '@/lib/services/emailService'
 
 interface ReturnsTabProps {
   returns: OrderReturn[]
@@ -298,6 +299,26 @@ export default function ReturnsTab({
       }
       const nextReturns = await updateStoredReturn(updatedReturn)
       onReturnsUpdated(nextReturns)
+
+      // Send customer email notification for Approved Refund / Replacement / Rejected
+      const returnNote =
+        action === 'Approved Refund'
+          ? `Your return claim (${ret.id}) has been approved for a refund of ${formatINR(refundAmountInput)}. The amount will be credited to your original payment method within 5–7 business days.`
+          : action === 'Approved Replacement'
+            ? `Your replacement request (${ret.id}) has been approved! A fresh factory-sealed bottle for ${ret.productName} will be dispatched shortly.`
+            : `Your return claim (${ret.id}) could not be approved after inspection. Note: ${resolutionReasonInput.trim() || ret.reason}`
+
+      void sendOrderLifecycleEmail({
+        event: 'order_returned',
+        orderId: snapshot.order.id,
+        customerName: snapshot.order.customerName,
+        customerEmail: snapshot.order.email,
+        items: snapshot.order.items,
+        totalAmount: action === 'Approved Refund' ? Number(refundAmountInput) : snapshot.order.totalAmount,
+        paymentMethod: snapshot.order.paymentMethod,
+        shippingCity: snapshot.order.city,
+        customNote: returnNote,
+      })
 
       setNotice(
         `${ret.orderId} marked as ${action}${

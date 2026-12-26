@@ -103,6 +103,7 @@ CREATE TABLE IF NOT EXISTS public.orders (
 ALTER TABLE public.orders DROP CONSTRAINT IF EXISTS orders_status_check;
 ALTER TABLE public.orders ADD CONSTRAINT orders_status_check
   CHECK (status IN ('Processing', 'Dispatched', 'Delivered', 'Returned', 'RTO', 'Cancelled'));
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS date TEXT;
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS customer_note TEXT;
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS shipping_address JSONB;
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS detailed_items JSONB;

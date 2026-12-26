@@ -32,6 +32,7 @@ import {
 import { useCart, getCartLineKey, resolveCartVariant } from '@/context/CartContext'
 import { useAuth } from '@/context/AuthContext'
 import { formatINR } from '@/data/fragrances'
+import { sendOrderLifecycleEmail } from '@/lib/services/emailService'
 import {
   createStoredOrder,
   getStoredSettings,
@@ -573,6 +574,19 @@ export default function CartDrawer() {
       }
 
       await createStoredOrder(newOrder)
+
+      // Fire non-blocking EmailJS confirmation (Prepaid or COD)
+      void sendOrderLifecycleEmail({
+        event: isPrepaid ? 'order_paid' : 'order_cod',
+        orderId: newOrder.id,
+        customerName: newOrder.customerName,
+        customerEmail: newOrder.email,
+        items: newOrder.items,
+        totalAmount: newOrder.totalAmount,
+        paymentMethod: newOrder.paymentMethod,
+        paymentId: verifiedPayment?.razorpayPaymentId,
+        shippingCity: newOrder.city,
+      })
 
       // Increment usedCount safely in Supabase (via RPC or storeService)
       if (appliedCoupon) {
