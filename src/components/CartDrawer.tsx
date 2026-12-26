@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import Image from 'next/image'
 import { useRouter, usePathname } from 'next/navigation'
+import { load } from '@cashfreepayments/cashfree-js'
 import {
   X,
   ShoppingBag,
@@ -138,6 +139,16 @@ export default function CartDrawer() {
       }
     }
   }, [user, authLoading, step, cart.length, setIsCartOpen])
+
+  // Lock background page scroll when cart drawer is open
+  useEffect(() => {
+    if (!isCartOpen) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prevOverflow
+    }
+  }, [isCartOpen])
 
   const handleRequireLogin = () => {
     if (typeof window !== 'undefined') {
@@ -376,6 +387,97 @@ export default function CartDrawer() {
       return { item, variantId, variantSku, variantLabel, weightGrams }
     })
 
+    const isPrepaid = formData.paymentMethod.startsWith('Prepaid')
+    let verifiedPayment: Order['payment'] = {
+      method: 'Cash on Delivery',
+      status: 'cod_unconfirmed',
+      refundedAmount: 0,
+      refunds: [],
+    }
+
+    if (isPrepaid) {
+      try {
+        const createRes = await fetch('/api/cashfree/create-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderId,
+            amount: payableTotal,
+            customerId: user.id,
+            customerName: formData.name.trim(),
+            customerEmail: formData.email.trim() || user.email || 'client@thescentmaverick.com',
+            customerPhone: formData.phone.trim(),
+          }),
+        })
+        const sessionData = await createRes.json()
+        if (!createRes.ok || !sessionData?.payment_session_id) {
+          setCheckoutError(sessionData?.error || 'Could not start online payment. Please try again.')
+          setIsCheckingOut(false)
+          return
+        }
+
+        const cashfree = await load({
+          mode: sessionData.mode === 'production' ? 'production' : 'sandbox',
+        })
+        if (!cashfree) {
+          setCheckoutError('Unable to load Cashfree payment modal. Please disable ad-blockers or try again.')
+          setIsCheckingOut(false)
+          return
+        }
+
+        const checkoutResult = await cashfree.checkout({
+          paymentSessionId: sessionData.payment_session_id,
+          redirectTarget: '_modal',
+        })
+
+        if (checkoutResult?.error) {
+          setCheckoutError(
+            checkoutResult.error.message || 'Payment was cancelled or could not be completed.'
+          )
+          setIsCheckingOut(false)
+          return
+        }
+
+        const verifyRes = await fetch('/api/cashfree/verify-payment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderId }),
+        })
+        const verifyData = await verifyRes.json()
+
+        if (!verifyRes.ok || !verifyData?.verified) {
+          setCheckoutError(
+            `Payment not completed (${verifyData?.order_status || 'PENDING'}). No order was placed.`
+          )
+          setIsCheckingOut(false)
+          return
+        }
+
+        const group = String(verifyData.payment_group || '').toUpperCase()
+        const methodLabel: NonNullable<Order['payment']>['method'] =
+          group.includes('CARD')
+            ? 'Prepaid Cards'
+            : group.includes('NET_BANKING')
+              ? 'Prepaid NetBanking'
+              : 'Prepaid UPI'
+
+        verifiedPayment = {
+          method: methodLabel,
+          status: 'paid',
+          razorpayOrderId: sessionData.cf_order_id ? String(sessionData.cf_order_id) : orderId,
+          razorpayPaymentId: verifyData.cf_payment_id,
+          paidAt: verifyData.payment_time || now.toISOString(),
+          refundedAmount: 0,
+          refunds: [],
+        }
+      } catch (cfErr) {
+        console.error('Cashfree checkout error:', cfErr)
+        setCheckoutError('Network error while connecting to Cashfree. Please try again.')
+        setIsCheckingOut(false)
+        return
+      }
+    }
+
     const newOrder: Order = {
       id: orderId,
       customerName: formData.name.trim(),
@@ -425,6 +527,7 @@ export default function CartDrawer() {
         shippingFee,
         totalAmount: payableTotal,
       },
+      payment: verifiedPayment,
       fulfillment: {
         status: 'Processing',
         courier: porterDelivery ? 'Porter Local' : 'Shiprocket Bluedart',
@@ -573,7 +676,8 @@ export default function CartDrawer() {
 
       {/* Slide-over Panel */}
       <aside
-        className={`absolute top-0 right-0 flex h-full w-full max-w-md flex-col p-5 sm:p-7 transition-transform duration-300 ease-out border-l border-[#C8AD77]/30 bg-background shadow-2xl ${isCartOpen ? 'translate-x-0' : 'translate-x-full'
+        data-lenis-prevent
+        className={`absolute top-0 right-0 flex h-full w-full max-w-md flex-col p-5 sm:p-7 transition-transform duration-300 ease-out border-l border-[#C8AD77]/30 bg-background shadow-2xl overscroll-contain ${isCartOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
       >
         {/* Header */}
@@ -609,7 +713,7 @@ export default function CartDrawer() {
 
         {orderComplete && lastOrderDetails ? (
           /* Order Confirmation Screen */
-          <div className="flex-1 flex flex-col justify-between py-6 overflow-y-auto pr-1">
+          <div data-lenis-prevent className="min-h-0 flex-1 flex flex-col justify-between py-6 overflow-y-auto overscroll-contain pr-1">
             <div className="flex flex-col items-center justify-center text-center space-y-4">
               <div className="w-16 h-16 rounded-full bg-[#C8AD77]/20 border border-[#C8AD77] flex items-center justify-center text-[#C8AD77] shadow-lg shadow-[#C8AD77]/20 animate-bounce">
                 <CheckCircle2 className="w-8 h-8" />
@@ -723,7 +827,7 @@ export default function CartDrawer() {
           </div>
         ) : step === 'shipping' ? (
           /* Step 2: Customer Shipping & Payment Form */
-          <form onSubmit={handleCheckoutSubmit} className="flex-1 flex flex-col justify-between overflow-y-auto pr-1 pt-3">
+          <form onSubmit={handleCheckoutSubmit} data-lenis-prevent className="min-h-0 flex-1 flex flex-col justify-between overflow-y-auto overscroll-contain pr-1 pt-3">
             <div className="space-y-4">
               {user && (
                 <div className="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between gap-2 text-[11px] text-emerald-700 dark:text-emerald-300">
@@ -1026,10 +1130,18 @@ export default function CartDrawer() {
                   className="flex-1 gold-button py-3 rounded-xl flex items-center justify-center gap-2 text-xs font-extrabold uppercase tracking-wider cursor-pointer shadow-lg"
                 >
                   {isCheckingOut ? (
-                    <span className="animate-pulse">Confirming Allocation...</span>
+                    <span className="animate-pulse">
+                      {formData.paymentMethod.startsWith('Prepaid')
+                        ? 'Processing Payment...'
+                        : 'Confirming Allocation...'}
+                    </span>
                   ) : (
                     <>
-                      <span>Place Express Order</span>
+                      <span>
+                        {formData.paymentMethod.startsWith('Prepaid')
+                          ? `Pay ${formatINR(payableTotal)} Online`
+                          : 'Place COD Order'}
+                      </span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
@@ -1055,7 +1167,7 @@ export default function CartDrawer() {
             </div>
 
             {/* Cart Items List */}
-            <div className="mt-5 flex-1 space-y-3.5 overflow-y-auto pr-1">
+            <div data-lenis-prevent className="mt-5 min-h-0 flex-1 space-y-3.5 overflow-y-auto overscroll-contain pr-1">
               {cart.length === 0 ? (
                 <div className="py-20 text-center flex flex-col items-center justify-center space-y-3">
                   <div className="w-12 h-12 rounded-full bg-foreground/[0.04] flex items-center justify-center text-muted-foreground border border-[#C8AD77]/25">
